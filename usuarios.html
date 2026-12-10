@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usuarios · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-10e">
+<link rel="stylesheet" href="portal.css?v=2026-12-10f">
 <style>
 .u-in{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);width:100%;min-width:140px}
 .u-in:disabled{opacity:.55}
@@ -13,6 +13,9 @@ tr.chg td{background:var(--blight)}
 .chip{border:1px solid var(--bdr);background:var(--surf);border-radius:20px;padding:5px 13px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted)}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .sub{font-size:11px;color:var(--muted)}
+.t .btn.sm{padding:4px 9px;font-size:11px;border-radius:7px;font-weight:500;line-height:1.3}
+.chip{padding:4px 11px;font-size:11px}
+.acts{display:flex;gap:5px;flex-wrap:nowrap;align-items:center}
 </style>
 </head>
 <body>
@@ -35,7 +38,7 @@ tr.chg td{background:var(--blight)}
 <datalist id="dl-dist"></datalist>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-ui.js?v=2026-12-10e"></script>
+<script src="portal-ui.js?v=2026-12-10f"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let me=null, rows=[], filt='pending';
@@ -59,7 +62,7 @@ function render(){
     '<td><select class="u-in f-role"'+(self?' disabled':'')+'><option value="user"'+(r.role==='user'?' selected':'')+'>Usuario</option><option value="admin"'+(r.role==='admin'?' selected':'')+'>Administrador</option></select></td>'+
     '<td><select class="u-in f-st"'+(self?' disabled':'')+'>'+['pending','approved','rejected'].map(s=>'<option value="'+s+'"'+(r.status===s?' selected':'')+'>'+LBL[s]+'</option>').join('')+'</select></td>'+
     '<td class="sub" style="white-space:nowrap">'+U.fmtDate(r.created_at)+'</td>'+
-    '<td style="white-space:nowrap">'+(r.status!=='approved'&&!self?'<button class="btn sm ok" data-a="ok">✔ Aprobar</button> ':'')+(r.status==='pending'&&!self?'<button class="btn sm bad" data-a="no">✖</button> ':'')+'<button class="btn sm" data-a="save" disabled>Guardar</button></td></tr>';
+    '<td><div class="acts">'+(r.status!=='approved'&&!self?'<button class="btn sm ok" data-a="ok">✔ Aprobar</button> ':'')+(r.status==='pending'&&!self?'<button class="btn sm bad" data-a="no">✖</button> ':'')+'<button class="btn sm" data-a="save" disabled>Guardar</button>'+(self?'':'<button class="btn sm bad" data-a="del" title="Eliminar usuario">🗑 Eliminar</button>')+'</div></td></tr>';
   }).join('');
   $('empty').style.display=list.length?'none':'';
 }
@@ -87,6 +90,15 @@ document.addEventListener('click',async e=>{
   if(b.dataset.a==='ok'){
     if(v.role==='user'&&!v.distribuidor&&!confirm('Este usuario no tiene distribuidor asignado, así que "Mis RMAs" le saldrá vacío.\n¿Aprobar de todos modos?'))return;
     return save(tr,Object.assign(v,{status:'approved'}));
+  }
+  if(b.dataset.a==='del'){
+    if(!confirm('¿ELIMINAR al usuario '+r.email+'?\n\nSe borrará su cuenta de acceso y también sus incidencias y solicitudes de RMA. No se puede deshacer.'))return;
+    if(prompt('Para confirmar, escribe ELIMINAR')!=='ELIMINAR'){U.toast('Eliminación cancelada');return;}
+    try{
+      await A.rest('rpc/eliminar_usuario',{method:'POST',body:{uid:r.id}});
+      rows=rows.filter(x=>x.id!==r.id);render();U.toast('Usuario eliminado','ok');
+    }catch(e){U.toast('No se pudo eliminar: '+e.message,'err');}
+    return;
   }
   if(b.dataset.a==='no'){if(confirm('¿Rechazar la solicitud de '+(r.email)+'?'))return save(tr,Object.assign(v,{status:'rejected'}));}
 });
