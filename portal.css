@@ -91,3 +91,9 @@ body.dark table.t tr:hover td{background:var(--blight)}
 .toast{background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:340px}
 .toast.ok{background:#15803d}.toast.err{background:#b91c1c}
 @media(max-width:700px){.fgrid{grid-template-columns:1fr}.who{display:none}.wrap{padding:16px 12px 50px}table.t{font-size:13px}}
+
+/* selector de colores más grande (solo aparece en acceso y página principal) */
+.pal-btn{font-size:22px;padding:8px 15px;border-radius:10px}
+.pal-sw{width:48px;height:48px}
+.pal-menu{min-width:220px}
+#auth-pal .pal-btn{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);color:#fff}

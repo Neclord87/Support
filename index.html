@@ -41,6 +41,7 @@ body.dark .msg.err{background:#7f1d1d;color:#fecaca}body.dark .msg.ok{background
 <body>
 
 <header id="hdr" class="hide"></header>
+<div id="auth-pal" style="position:fixed;top:14px;right:16px;z-index:200"></div>
 
 <!-- ACCESO -->
 <div id="v-auth" class="auth-wrap hide">
@@ -103,7 +104,8 @@ body.dark .msg.err{background:#7f1d1d;color:#fecaca}body.dark .msg.ok{background
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
-const show=v=>['v-auth','v-state','v-home'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+const show=v=>{['v-auth','v-state','v-home'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+  if(v==='v-auth')U.mountPal($('auth-pal'));};
 const setMsg=(id,txt,kind)=>{const m=$(id);m.className='msg'+(txt?' '+kind:'');m.textContent=txt||'';};
 function form(which){['f-in','f-up','f-rec','f-new'].forEach(f=>$(f).classList.toggle('hide',f!==which));
   $('tab-in').classList.toggle('on',which==='f-in');$('tab-up').classList.toggle('on',which==='f-up');
@@ -157,7 +159,7 @@ async function boot(){
     return;
   }
   $('hdr').classList.remove('hide');
-  U.header({title:'Portal de Soporte',sub:'Grupo Epelsa',me:me||{email:(A.session().user||{}).email}});
+  U.header({title:'Portal de Soporte',sub:'Grupo Epelsa',pal:true,logout:true,me:me||{email:(A.session().user||{}).email}});
   if(!me||me.status!=='approved'){
     show('v-state');
     const rej=me&&me.status==='rejected';

@@ -57,7 +57,17 @@ const UI={
     const t=document.createElement('div');t.className='toast'+(kind?' '+kind:'');t.textContent=msg;c.appendChild(t);
     setTimeout(()=>t.remove(),kind==='err'?6000:3200);
   },
-  // Cabecera común. opts: {title, sub, me, back:true|false, extra:'<html>'}
+  // Selector de colores: se monta en un hueco (solo en la pantalla de acceso y en la principal)
+  mountPal(slot){
+    document.querySelectorAll('.pal-wrap').forEach(n=>n.remove());
+    if(!slot)return;
+    slot.innerHTML=palHTML();
+    document.getElementById('pal-btn').onclick=e=>{e.stopPropagation();document.getElementById('pal-menu').classList.toggle('open');document.getElementById('pal-btn').classList.toggle('open');};
+    document.getElementById('pal-menu').onclick=e=>{e.stopPropagation();const sw=e.target.closest('.pal-sw');if(sw)applyTheme(+sw.dataset.i,true);};
+    document.getElementById('pal-mode').onclick=toggleDark;
+    initTheme();syncMode();
+  },
+  // Cabecera común. opts: {title, sub, me, icon, back, pal (selector de colores), logout (botón Cerrar sesión), extra}
   header(opts){
     opts=opts||{};const me=opts.me;
     const el=document.getElementById('hdr');if(!el)return;
@@ -66,12 +76,10 @@ const UI={
       (opts.sub?'<small>'+esc(opts.sub)+'</small>':'')+'</span></h1>'+
       (opts.extra||'')+
       (opts.back?'<a class="nb" href="'+PortalAuth.HOME+'">🏠 Inicio</a>':'')+
-      palHTML()+
-      (me?'<div class="who"><b>'+esc(me.nombre||me.email)+'</b>'+(me.role==='admin'?'Administrador':esc(me.distribuidor||'Usuario'))+'</div>'+
-         '<button class="nb" id="btn-out">⎋ Salir</button>':'')+'</div>';
-    document.getElementById('pal-btn').onclick=e=>{e.stopPropagation();document.getElementById('pal-menu').classList.toggle('open');document.getElementById('pal-btn').classList.toggle('open');};
-    document.getElementById('pal-menu').onclick=e=>{e.stopPropagation();const sw=e.target.closest('.pal-sw');if(sw)applyTheme(+sw.dataset.i,true);};
-    document.getElementById('pal-mode').onclick=toggleDark;
+      (opts.pal?'<span id="pal-slot"></span>':'')+
+      (me?'<div class="who"><b>'+esc(me.nombre||me.email)+'</b>'+(me.role==='admin'?'Administrador':esc(me.distribuidor||'Usuario'))+'</div>':'')+
+      (me&&opts.logout?'<button class="nb" id="btn-out">⎋ Cerrar sesión</button>':'')+'</div>';
+    if(opts.pal)UI.mountPal(document.getElementById('pal-slot'));
     const out=document.getElementById('btn-out');
     if(out)out.onclick=async()=>{await PortalAuth.signOut();location.replace(PortalAuth.HOME);};
     initTheme();syncMode();

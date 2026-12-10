@@ -5,10 +5,9 @@
 <script>
 /* Portal de Soporte: acceso solo para administradores aprobados */
 (function(){PortalAuth.patchFetch();
-PortalAuth.guard({roles:['admin']}).then(function(me){
-  function m(){PortalAuth.mountBar(me);}
-  if(document.body)m();else document.addEventListener('DOMContentLoaded',m);});})();
+PortalAuth.guard({roles:['admin']});})();
 </script>
+<style>.pal-wrap{display:none!important}</style>
 
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Grupo Epelsa – Control de hojas de claves</title>
@@ -16,7 +15,7 @@ PortalAuth.guard({roles:['admin']}).then(function(me){
 <script>
 // ══ MODO DÍA/NOCHE + TEMAS DE COLOR ══
 // Cada página guarda su propio tema y modo (claves distintas), para que sean independientes
-const _PG='claves';
+const _PG='portal';
 function toggleDarkMode(){
   const isDark=document.body.classList.toggle('dark');
   try{localStorage.setItem('epelsa_dark_'+_PG,isDark?'1':'0');}catch(e){}
@@ -355,6 +354,7 @@ body{transition:background-color .3s,color .3s}
     <div><h1>Grupo Epelsa S.L.U.</h1><p>Control de hojas de claves</p></div>
   </div>
   <div class="hnav">
+    <a class="nb ng" href="index.html" id="btn-home" title="Volver a la página principal del portal" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px">🏠 Inicio</a>
     <button class="nb ng" id="btnE" onclick="reqAuth(()=>sv('e'))" title="Editar registros (requiere PIN)" style="padding:6px 10px">
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
@@ -375,7 +375,7 @@ body{transition:background-color .3s,color .3s}
         <div class="pal-mode" onclick="toggleDarkMode()" title="Cambiar entre modo día y noche"><span id="pm-label">☀️ Día</span><div class="pm-track"><div class="pm-thumb" id="pm-thumb">☀️</div></div></div>
       </div>
     </div>
-    <button class="nb ng" id="btn-logout" onclick="doLogout()" style="display:none;background:rgba(220,252,231,.15);border-color:#86efac;color:#86efac">⎋ Salir</button>
+    <button class="nb ng" id="btn-logout" onclick="doLogout()" style="display:none;background:rgba(220,252,231,.15);border-color:#86efac;color:#86efac" title="Cerrar el modo edición (no cierra la sesión del portal)">🔒 Cerrar edición</button>
 </div>
 </header>
 

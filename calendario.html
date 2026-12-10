@@ -5,10 +5,9 @@
 <script>
 /* Portal de Soporte: acceso solo para administradores aprobados */
 (function(){PortalAuth.patchFetch();
-PortalAuth.guard({roles:['admin']}).then(function(me){
-  function m(){PortalAuth.mountBar(me);}
-  if(document.body)m();else document.addEventListener('DOMContentLoaded',m);});})();
+PortalAuth.guard({roles:['admin']});})();
 </script>
+<style>.pal-wrap{display:none!important}</style>
 
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Grupo Epelsa – Calendario de Vacaciones</title>
@@ -263,6 +262,7 @@ body{transition:background-color .3s,color .3s}
     </div>
   </div>
   <div class="hnav">
+    <a class="nb ng" href="index.html" id="btn-home" title="Volver a la página principal del portal" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px">🏠 Inicio</a>
     <button class="nb ng" id="btnE" onclick="reqAuth(enterEditMode)" title="Modo edición (PIN)" style="padding:6px 9px">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
     </button>
@@ -280,9 +280,9 @@ body{transition:background-color .3s,color .3s}
         <div class="pal-mode" onclick="toggleDarkMode()" title="Cambiar entre modo día y noche"><span id="pm-label">☀️ Día</span><div class="pm-track"><div class="pm-thumb" id="pm-thumb">☀️</div></div></div>
       </div>
     </div>
-    <button class="nb ng" id="btn-logout" style="display:none" onclick="handleSalir()">⎋ Salir</button>
+    <button class="nb ng" id="btn-logout" style="display:none" onclick="handleSalir()" title="Cerrar el modo edición (no cierra la sesión del portal)">🔒 Cerrar edición</button>
   </div>
-    <button class="nb ng" id="btn-logout" style="display:none" onclick="handleSalir()">⎋ Salir</button>
+    <button class="nb ng" id="btn-logout" style="display:none" onclick="handleSalir()" title="Cerrar el modo edición (no cierra la sesión del portal)">🔒 Cerrar edición</button>
   </div>
 </header>
 
@@ -291,7 +291,7 @@ body{transition:background-color .3s,color .3s}
   <div class="edit-mode-banner" id="edit-mode-banner">
     <span style="font-size:20px">✏️</span>
     <div style="flex:1"><div style="font-weight:600;font-size:13px;color:#92400e">Modo edición activo</div><div style="font-size:11px;color:#78350f">Puedes añadir, modificar y eliminar solicitudes y usuarios.</div></div>
-    <button class="btn bs" onclick="exitEditMode()" style="background:#92400e;color:#fff">✕ Salir</button>
+    <button class="btn bs" onclick="exitEditMode()" style="background:#92400e;color:#fff">✕ Salir del modo edición</button>
   </div>
 </div>
 
@@ -1690,7 +1690,7 @@ function sbSetDot(s){var d=document.getElementById('sb-dot');if(d)d.className='s
 // ══════ INIT ══════
 // ══════ DARK MODE ══════
 // Cada página guarda su propio tema y modo (claves distintas), para que sean independientes
-const _PG='calendario';
+const _PG='portal';
 function toggleDarkMode(){
   const isDark=document.body.classList.toggle('dark');
   try{localStorage.setItem('epelsa_dark_'+_PG,isDark?'1':'0');}catch(e){}
