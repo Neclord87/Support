@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis RMAs · Portal de Soporte</title>
+<link rel="stylesheet" href="portal.css">
+<style>
+.ann{border-left:3px solid var(--blue);background:var(--blight);border-radius:0 9px 9px 0;padding:9px 12px;margin-bottom:8px}
+.ann .h{font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin-bottom:16px}
+.kv b{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding-top:2px}
+.sn{white-space:pre-line}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main class="wrap">
+  <div class="card" style="padding:18px">
+    <div class="toolbar">
+      <input id="q" class="grow" placeholder="Buscar por nº de RMA, modelo o nº de serie…">
+      <select id="fe"><option value="">Todos los estados</option><option>Abierto</option><option>En observación</option><option>Cerrado</option></select>
+      <button class="btn sm" id="reload">↻ Actualizar</button>
+    </div>
+    <div id="count" class="muted" style="font-size:12px;margin-bottom:8px"></div>
+    <div style="overflow-x:auto"><table class="t">
+      <thead><tr><th>Nº RMA</th><th>Fecha</th><th>Estado</th><th>Modelo</th><th>Nº de serie</th><th></th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <div id="empty" class="empty" style="display:none"></div>
+  </div>
+</main>
+
+<div class="ov" id="ov-d"><div class="mb" id="d-body"></div></div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="portal-core.js"></script>
+<script src="portal-ui.js"></script>
+<script>
+const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc;
+let me=null, rows=[];
+const ST={'Abierto':'b-ok','En observación':'b-warn','Cerrado':'b-gray'};
+
+function models(r){
+  if(Array.isArray(r.modelos)&&r.modelos.length)return r.modelos.map(x=>({m:x.m,c:Math.max(1,parseInt(x.c)||1)}));
+  return r.modelo?[{m:r.modelo,c:Math.max(1,parseInt(r.cantidad)||1)}]:[];
+}
+const modTxt=r=>models(r).map(x=>x.m+(x.c>1?' ×'+x.c:'')).join(', ');
+const series=r=>String(r.num_serie||'').split(/[\s,;]+/).filter(Boolean);
+
+function render(){
+  const q=$('q').value.trim().toLowerCase(), fe=$('fe').value;
+  const list=rows.filter(r=>(!fe||r.estado===fe)&&(!q||[r.id,modTxt(r),r.num_serie].some(v=>String(v||'').toLowerCase().includes(q))));
+  $('count').textContent=list.length+' RMA'+(list.length===1?'':'s')+(list.length!==rows.length?' (de '+rows.length+')':'');
+  $('tb').innerHTML=list.map(r=>'<tr><td class="mono"><b>'+esc(r.id)+'</b></td><td>'+U.fmtRma(r.fecha_apertura)+'</td>'+
+    '<td><span class="badge '+(ST[r.estado]||'b-gray')+'">'+esc(r.estado||'—')+'</span></td><td>'+esc(modTxt(r)||'—')+'</td>'+
+    '<td class="mono sn">'+esc(series(r).join('\n')||'—')+'</td>'+
+    '<td style="white-space:nowrap"><button class="btn sm" data-d="'+esc(r.id)+'">Ver</button> <button class="btn sm" data-l="'+esc(r.id)+'" title="Descargar etiqueta PDF">⬇ Etiqueta</button></td></tr>').join('');
+  const e=$('empty');
+  if(!list.length){e.style.display='';e.textContent=rows.length?'Ningún RMA coincide con la búsqueda.':
+    (me.distribuidor?'Todavía no hay RMAs registrados para '+me.distribuidor+'.':'Tu cuenta aún no tiene un distribuidor asignado. Contacta con Soporte para que lo vinculen.');}
+  else e.style.display='none';
+}
+function detail(id){
+  const r=rows.find(x=>x.id===id);if(!r)return;
+  const an=(r.anotaciones||[]).slice().reverse();
+  $('d-body').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h2 style="margin:0" class="mono">'+esc(r.id)+'</h2>'+
+    '<span class="badge '+(ST[r.estado]||'b-gray')+'">'+esc(r.estado||'—')+'</span></div>'+
+    '<div class="kv"><b>Fecha de creación</b><span>'+U.fmtRma(r.fecha_apertura)+'</span><b>Modelo</b><span>'+esc(modTxt(r)||'—')+'</span>'+
+    '<b>Nº de serie</b><span class="mono sn">'+esc(series(r).join('\n')||'—')+'</span></div>'+
+    '<h3 style="font-size:13px;color:var(--navy);margin-bottom:8px">Anotaciones</h3>'+
+    (an.length?an.map(a=>'<div class="ann"><div class="h">'+esc(a.departamento||'Soporte')+' · '+U.fmtRma(a.fecha)+(a.hora?' '+esc(a.hora):'')+'</div>'+esc(a.texto||'').replace(/\n/g,'<br>')+'</div>').join(''):'<p class="muted">Aún no hay anotaciones.</p>')+
+    '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn" data-l="'+esc(r.id)+'">⬇ Descargar etiqueta</button><button class="btn pri" onclick="PortalUI.closeOv(\'ov-d\')">Cerrar</button></div>';
+  U.openOv('ov-d');
+}
+
+// Etiqueta PDF (mismo diseño que la del servicio técnico)
+function label(r){
+  if(!window.jspdf){U.toast('No se pudo cargar el generador de PDF. Revisa tu conexión.','err');return;}
+  const {jsPDF}=window.jspdf, W=105,H=148,ML=10,MR=10,CW=W-ML-MR, doc=new jsPDF({unit:'mm',format:[W,H]});
+  doc.setFillColor(12,36,97);doc.rect(0,0,W,18,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(255,255,255);doc.text('GRUPO EPELSA S.L.U.',ML,9);
+  doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(180,210,255);doc.text('AUTORIZACIÓN DE DEVOLUCIÓN · RMA',ML,14);
+  doc.setFillColor(240,244,255);doc.rect(0,18,W,24,'F');doc.setDrawColor(12,36,97);doc.setLineWidth(.5);doc.line(0,42,W,42);
+  doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(100,110,140);doc.text('N° DE RMA',W/2,24,{align:'center'});
+  doc.setFont('courier','bold');doc.setFontSize(20);doc.setTextColor(12,36,97);doc.text(String(r.id),W/2,36,{align:'center'});
+  let y=50;
+  const field=(lab,val,mono)=>{
+    doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(130,140,160);doc.text(lab,ML,y);
+    doc.setFont(mono?'courier':'helvetica',mono?'bold':'normal');doc.setFontSize(mono?9:10);doc.setTextColor(17,24,39);
+    const lines=[].concat(val&&val.length?val:['—']).flatMap(v=>doc.splitTextToSize(String(v),CW)).slice(0,8);
+    doc.text(lines,ML,y+5.5);const h=5.5+(lines.length-1)*4.4;
+    doc.setDrawColor(230,232,236);doc.setLineWidth(.2);doc.line(ML,y+h+2.5,W-MR,y+h+2.5);y+=h+7.5;
+  };
+  field('FECHA',[U.fmtRma(r.fecha_apertura)]);
+  field('MODELO',models(r).map(x=>x.m+(x.c>1?' ×'+x.c:'')));
+  field('Nº DE SERIE',series(r),true);
+  const iy=H-22;
+  doc.setFillColor(255,243,243);doc.rect(0,iy,W,15,'F');doc.setLineDashPattern([1.5,1],0);doc.setDrawColor(252,165,165);doc.setLineWidth(.4);doc.line(0,iy,W,iy);doc.setLineDashPattern([],0);
+  doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.setTextColor(185,28,28);doc.text('INSTRUCCIONES DE ENVÍO',ML,iy+5);
+  doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(55,65,81);
+  doc.text(doc.splitTextToSize('Por favor, pegue esta etiqueta por fuera de la caja junto con la etiqueta de la mensajería. Gracias.',CW),ML,iy+10);
+  doc.setFillColor(248,250,252);doc.rect(0,H-7,W,7,'F');doc.setFont('helvetica','normal');doc.setFontSize(5.5);doc.setTextColor(160,160,170);
+  doc.text('Grupo Epelsa S.L.U. · Soporte Técnico',ML,H-2.5);doc.setFont('courier','normal');doc.setTextColor(100,100,110);doc.text(String(r.id),W-MR,H-2.5,{align:'right'});
+  doc.save(r.id+'_etiqueta.pdf');
+}
+
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-d]'),l=e.target.closest('[data-l]');
+  if(d)detail(d.dataset.d);
+  if(l){const r=rows.find(x=>x.id===l.dataset.l);if(r)label(r);}
+});
+async function load(){
+  try{rows=(await PortalAuth.rpc('mis_rmas'))||[];render();}
+  catch(e){$('empty').style.display='';$('empty').textContent='No se pudieron cargar tus RMAs: '+e.message;$('tb').innerHTML='';}
+}
+$('q').oninput=render;$('fe').onchange=render;$('reload').onclick=async()=>{await load();U.toast('Actualizado');};
+(async()=>{
+  me=await PortalAuth.guard({roles:['user']});
+  U.header({title:'Mis RMAs',sub:me.distribuidor||'Sin distribuidor asignado',icon:'📦',me,back:true});
+  await load();
+})();
+</script>
+</body>
+</html>

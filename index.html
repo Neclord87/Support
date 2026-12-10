@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal de Soporte · Grupo Epelsa</title>
+<link rel="stylesheet" href="portal.css">
+<style>
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(135deg,var(--hd1),var(--hd2) 55%,var(--hd3))}
+body.dark .auth-wrap{background:linear-gradient(135deg,var(--hdd1),var(--hdd2) 55%,var(--hdd3))}
+.auth-card{width:100%;max-width:430px;padding:28px 26px}
+.auth-card h1{font-size:22px;color:var(--navy);text-align:center}
+.auth-card .sub{text-align:center;color:var(--muted);font-size:13px;margin:4px 0 18px}
+.tabs{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:18px}
+.tabs button{flex:1;border:0;background:transparent;padding:8px;border-radius:7px;font-weight:600;cursor:pointer;color:var(--muted)}
+.tabs button.on{background:var(--surf);color:var(--blue);box-shadow:var(--sh)}
+.auth-card form{display:grid;gap:13px}
+.msg{padding:10px 12px;border-radius:9px;font-size:13px;display:none}
+.msg.err{display:block;background:#fee2e2;color:#991b1b}
+.msg.ok{display:block;background:#dcfce7;color:#166534}
+body.dark .msg.err{background:#7f1d1d;color:#fecaca}body.dark .msg.ok{background:#14532d;color:#bbf7d0}
+.link{background:none;border:0;color:var(--blue);cursor:pointer;font-size:13px;text-decoration:underline;padding:0}
+.apps{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:860px;margin:0 auto}
+.app{display:flex;gap:16px;align-items:center;padding:22px;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s,box-shadow .15s;position:relative}
+.app:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 10px 28px rgba(var(--rgb),.18)}
+.app .ic{font-size:36px;width:64px;height:64px;border-radius:16px;background:var(--blight);display:flex;align-items:center;justify-content:center;flex:none}
+.app b{display:block;font-size:17px;color:var(--navy)}
+.app span.d{font-size:12.5px;color:var(--muted)}
+.app .pend{position:absolute;top:10px;right:12px}
+.apps .app:last-child:nth-child(odd){grid-column:1/-1}
+.hello{max-width:860px;margin:6px auto 22px}
+.hello h2{font-size:22px;color:var(--navy)}
+.hello p{color:var(--muted)}
+.state{max-width:520px;margin:50px auto;padding:34px 28px;text-align:center}
+.state .big{font-size:52px;margin-bottom:8px}
+.hide{display:none!important}
+@media(max-width:700px){.apps{grid-template-columns:1fr}.app{padding:16px}}
+</style>
+</head>
+<body>
+
+<header id="hdr" class="hide"></header>
+
+<!-- ACCESO -->
+<div id="v-auth" class="auth-wrap hide">
+  <div class="card auth-card">
+    <h1>🛡️ Portal de Soporte</h1>
+    <p class="sub">Grupo Epelsa · Acceso solo para usuarios registrados</p>
+    <div class="tabs"><button id="tab-in" class="on">Entrar</button><button id="tab-up">Crear cuenta</button></div>
+
+    <form id="f-in" autocomplete="on">
+      <div class="fg"><label>Correo electrónico</label><input id="in-email" type="email" required autocomplete="username"></div>
+      <div class="fg"><label>Contraseña</label><input id="in-pass" type="password" required autocomplete="current-password"></div>
+      <div id="in-msg" class="msg"></div>
+      <button class="btn pri" style="justify-content:center" id="in-btn">Entrar</button>
+      <div style="text-align:center"><button type="button" class="link" id="lnk-rec">¿Has olvidado la contraseña?</button></div>
+    </form>
+
+    <form id="f-up" class="hide" autocomplete="on">
+      <div class="fg"><label>Nombre y apellidos</label><input id="up-nombre" required maxlength="120" autocomplete="name"></div>
+      <div class="fg"><label>Empresa / Distribuidor</label><input id="up-empresa" required maxlength="160" placeholder="Nombre de tu empresa"></div>
+      <div class="fg"><label>Correo electrónico</label><input id="up-email" type="email" required autocomplete="username"></div>
+      <div class="fg"><label>Contraseña (mínimo 8 caracteres)</label><input id="up-pass" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div class="fg"><label>Repite la contraseña</label><input id="up-pass2" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div id="up-msg" class="msg"></div>
+      <button class="btn pri" style="justify-content:center" id="up-btn">Solicitar cuenta</button>
+      <p class="muted" style="font-size:12px;text-align:center">Tu cuenta quedará pendiente hasta que un administrador la apruebe.</p>
+    </form>
+
+    <form id="f-rec" class="hide">
+      <p class="muted" style="font-size:13px">Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.</p>
+      <div class="fg"><label>Correo electrónico</label><input id="rec-email" type="email" required></div>
+      <div id="rec-msg" class="msg"></div>
+      <button class="btn pri" style="justify-content:center" id="rec-btn">Enviar enlace</button>
+      <div style="text-align:center"><button type="button" class="link" id="lnk-back">← Volver</button></div>
+    </form>
+
+    <form id="f-new" class="hide">
+      <p style="font-weight:600;color:var(--navy)">Crea tu nueva contraseña</p>
+      <div class="fg"><label>Nueva contraseña (mínimo 8)</label><input id="new-pass" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div class="fg"><label>Repítela</label><input id="new-pass2" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div id="new-msg" class="msg"></div>
+      <button class="btn pri" style="justify-content:center" id="new-btn">Guardar contraseña</button>
+    </form>
+  </div>
+</div>
+
+<!-- CUENTA PENDIENTE / RECHAZADA -->
+<main id="v-state" class="wrap hide">
+  <div class="card state" id="state-card"></div>
+</main>
+
+<!-- INICIO -->
+<main id="v-home" class="wrap hide">
+  <div class="hello"><h2 id="hello"></h2><p id="hello-sub"></p></div>
+  <div class="apps" id="apps"></div>
+</main>
+
+<div id="toast"></div>
+<script src="portal-core.js"></script>
+<script src="portal-ui.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const A=PortalAuth, U=PortalUI;
+const show=v=>['v-auth','v-state','v-home'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+const setMsg=(id,txt,kind)=>{const m=$(id);m.className='msg'+(txt?' '+kind:'');m.textContent=txt||'';};
+function form(which){['f-in','f-up','f-rec','f-new'].forEach(f=>$(f).classList.toggle('hide',f!==which));
+  $('tab-in').classList.toggle('on',which==='f-in');$('tab-up').classList.toggle('on',which==='f-up');
+  document.querySelector('.tabs').classList.toggle('hide',which==='f-rec'||which==='f-new');}
+const params=new URLSearchParams(location.search);
+const nextPage=params.get('next');
+
+$('tab-in').onclick=()=>form('f-in');$('tab-up').onclick=()=>form('f-up');
+$('lnk-rec').onclick=()=>{$('rec-email').value=$('in-email').value;form('f-rec');};
+$('lnk-back').onclick=()=>form('f-in');
+
+async function busy(btn,fn){const t=btn.textContent;btn.disabled=true;btn.textContent='Un momento…';try{await fn();}finally{btn.disabled=false;btn.textContent=t;}}
+
+$('f-in').onsubmit=e=>{e.preventDefault();busy($('in-btn'),async()=>{
+  setMsg('in-msg','');
+  try{await A.signIn($('in-email').value,$('in-pass').value);await boot();}
+  catch(err){setMsg('in-msg',err.message,'err');}
+});};
+$('f-up').onsubmit=e=>{e.preventDefault();busy($('up-btn'),async()=>{
+  setMsg('up-msg','');
+  if($('up-pass').value!==$('up-pass2').value){setMsg('up-msg','Las contraseñas no coinciden.','err');return;}
+  if($('up-pass').value.length<8){setMsg('up-msg','La contraseña debe tener al menos 8 caracteres.','err');return;}
+  try{
+    const r=await A.signUp($('up-email').value,$('up-pass').value,{nombre:$('up-nombre').value.trim(),empresa:$('up-empresa').value.trim()});
+    if(r.needsConfirm){
+      setMsg('up-msg','Cuenta creada. Revisa tu correo y pulsa el enlace de confirmación (mira también el spam). Después, un administrador aprobará tu acceso.','ok');
+      $('f-up').reset();
+    }else await boot();
+  }catch(err){setMsg('up-msg',err.message,'err');}
+});};
+$('f-rec').onsubmit=e=>{e.preventDefault();busy($('rec-btn'),async()=>{
+  setMsg('rec-msg','');
+  try{await A.recover($('rec-email').value);setMsg('rec-msg','Si el correo existe, recibirás un enlace en unos minutos.','ok');}
+  catch(err){setMsg('rec-msg',err.message,'err');}
+});};
+$('f-new').onsubmit=e=>{e.preventDefault();busy($('new-btn'),async()=>{
+  setMsg('new-msg','');
+  if($('new-pass').value!==$('new-pass2').value){setMsg('new-msg','Las contraseñas no coinciden.','err');return;}
+  try{await A.updatePassword($('new-pass').value);U.toast('Contraseña actualizada','ok');await boot();}
+  catch(err){setMsg('new-msg',err.message,'err');}
+});};
+
+async function boot(){
+  if(!A.session()){document.getElementById('hdr').classList.add('hide');show('v-auth');form('f-in');return;}
+  let me=null;
+  try{me=await A.getProfile();}
+  catch(err){
+    if(!A.session()){show('v-auth');form('f-in');return;}
+    $('hdr').classList.add('hide');show('v-state');
+    $('state-card').innerHTML='<div class="big">📡</div><h2>No se pudo cargar tu cuenta</h2><p class="muted" style="margin:10px 0 18px">'+U.esc(err.message)+'</p><button class="btn pri" onclick="boot()">Reintentar</button> <button class="btn" onclick="out()">Salir</button>';
+    return;
+  }
+  $('hdr').classList.remove('hide');
+  U.header({title:'Portal de Soporte',sub:'Grupo Epelsa',me:me||{email:(A.session().user||{}).email}});
+  if(!me||me.status!=='approved'){
+    show('v-state');
+    const rej=me&&me.status==='rejected';
+    $('state-card').innerHTML=rej
+      ?'<div class="big">⛔</div><h2>Solicitud no aprobada</h2><p class="muted" style="margin:10px 0">Un administrador no ha aprobado esta cuenta. Si crees que es un error, contacta con Soporte.</p><button class="btn" onclick="out()">Salir</button>'
+      :'<div class="big">⏳</div><h2>Cuenta pendiente de aprobación</h2><p class="muted" style="margin:10px 0 18px">Hemos recibido tu solicitud'+(me?' (<b>'+U.esc(me.email)+'</b>)':'')+'. Un administrador la revisará y asignará tu acceso. Vuelve más tarde o pulsa «Comprobar».</p><button class="btn pri" onclick="boot()">Comprobar de nuevo</button> <button class="btn" onclick="out()">Salir</button>';
+    return;
+  }
+  // Redirección a la página que se intentaba abrir
+  if(nextPage){const ap=A.appsFor(me.role).find(a=>a.file===nextPage);if(ap){location.replace(ap.file);return;}}
+  show('v-home');
+  $('hello').textContent='Hola, '+(me.nombre||me.email.split('@')[0]);
+  $('hello-sub').textContent=me.role==='admin'?'Panel de administración · elige una sección':
+     'Desde aquí puedes crear incidencias y consultar tus RMAs'+(me.distribuidor?' ('+me.distribuidor+')':'');
+  const apps=A.appsFor(me.role);
+  $('apps').innerHTML=apps.map(a=>'<a class="card app" href="'+a.file+'" data-id="'+a.id+'"><div class="ic">'+a.icon+'</div><div><b>'+U.esc(a.name)+'</b><span class="d">'+U.esc(a.desc)+'</span></div></a>').join('');
+  if(me.role==='admin'){
+    try{const p=await A.rest('profiles?status=eq.pending&select=id');
+      if(p&&p.length){const c=document.querySelector('.app[data-id="usuarios"]');
+        if(c)c.insertAdjacentHTML('beforeend','<span class="badge b-warn pend">'+p.length+' pendiente'+(p.length>1?'s':'')+'</span>');}}catch(e){}
+  }
+  if(params.get('denied'))U.toast('No tienes acceso a esa sección','err');
+}
+async function out(){await A.signOut();location.replace(A.HOME);}
+
+(async function(){
+  const t=A.consumeHash();
+  if(t==='recovery'){show('v-auth');form('f-new');return;}
+  if(t==='signup'||t==='email'){U.toast('Correo confirmado ✔','ok');}
+  await boot();
+})();
+</script>
+</body>
+</html>

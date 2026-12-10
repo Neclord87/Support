@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incidencias · Portal de Soporte</title>
+<link rel="stylesheet" href="portal.css">
+<style>
+.msg-i{border-radius:12px;padding:10px 13px;margin-bottom:9px;max-width:92%}
+.msg-i.mine{background:var(--blight);margin-left:auto;border:1px solid var(--bdr)}
+.msg-i.other{background:var(--surf);border:1px solid var(--bdr)}
+.msg-i.adm{border-left:4px solid var(--blue)}
+.msg-i .h{font-size:11px;color:var(--muted);margin-bottom:3px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:5px 12px;margin-bottom:14px;font-size:13px}
+.kv b{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding-top:2px}
+tr.row{cursor:pointer}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--bdr);background:var(--surf);border-radius:20px;padding:5px 13px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main class="wrap">
+  <div class="card" style="padding:18px">
+    <div class="toolbar">
+      <button class="btn pri" id="btn-new">＋ Nueva incidencia</button>
+      <div class="chips" id="chips"></div>
+      <input id="q" class="grow" placeholder="Buscar…">
+      <button class="btn sm" id="reload">↻ Actualizar</button>
+    </div>
+    <div style="overflow-x:auto"><table class="t">
+      <thead><tr id="thr"></tr></thead><tbody id="tb"></tbody>
+    </table></div>
+    <div id="empty" class="empty" style="display:none"></div>
+  </div>
+</main>
+
+<div class="ov" id="ov-n"><div class="mb">
+  <h2>🛠️ Nueva incidencia</h2>
+  <form id="f-n" class="fgrid">
+    <div class="fg full"><label>Asunto *</label><input id="n-asunto" required minlength="3" maxlength="200" placeholder="Resumen breve del problema"></div>
+    <div class="fg"><label>Categoría</label><select id="n-cat"><option>Avería de equipo</option><option>Software / actualización</option><option>Consulta técnica</option><option>Etiquetas y plantillas</option><option>Otro</option></select></div>
+    <div class="fg"><label>Prioridad</label><select id="n-pri"><option>Baja</option><option selected>Normal</option><option>Alta</option><option>Urgente</option></select></div>
+    <div class="fg"><label>Modelo de equipo</label><input id="n-mod" maxlength="120" placeholder="Ej. TouchScale XS 22 RL"></div>
+    <div class="fg"><label>Nº de serie</label><input id="n-ser" maxlength="120" placeholder="909090ABC"></div>
+    <div class="fg full"><label>Descripción *</label><textarea id="n-desc" required maxlength="8000" placeholder="Explica qué ocurre, desde cuándo y qué has probado…"></textarea></div>
+    <div class="full" style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" onclick="PortalUI.closeOv('ov-n')">Cancelar</button><button class="btn pri" id="n-send">Enviar incidencia</button></div>
+  </form>
+</div></div>
+
+<div class="ov" id="ov-d"><div class="mb" id="d-body"></div></div>
+<div id="toast"></div>
+<script src="portal-core.js"></script>
+<script src="portal-ui.js"></script>
+<script>
+const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
+let me=null, rows=[], filt='open', admin=false, cur=null;
+const ESTADOS=['Abierta','En curso','Resuelta','Cerrada'];
+const EB={'Abierta':'b-blue','En curso':'b-amb','Resuelta':'b-ok','Cerrada':'b-gray'};
+const PB={'Baja':'b-gray','Normal':'b-blue','Alta':'b-amb','Urgente':'b-warn'};
+const FILTERS=[['open','Activas'],['done','Resueltas / cerradas'],['all','Todas']];
+const isOpen=r=>r.estado==='Abierta'||r.estado==='En curso';
+
+function render(){
+  const c=k=>k==='all'?rows.length:rows.filter(r=>k==='open'?isOpen(r):!isOpen(r)).length;
+  $('chips').innerHTML=FILTERS.map(([k,n])=>'<button class="chip'+(filt===k?' on':'')+'" data-f="'+k+'">'+n+' ('+c(k)+')</button>').join('');
+  const q=$('q').value.trim().toLowerCase();
+  const list=rows.filter(r=>(filt==='all'||(filt==='open'?isOpen(r):!isOpen(r)))&&(!q||[r.id,r.asunto,r.user_email,r.distribuidor,r.modelo,r.num_serie,r.categoria].some(v=>String(v||'').toLowerCase().includes(q))));
+  $('thr').innerHTML='<th>Nº</th><th>Fecha</th><th>Asunto</th>'+(admin?'<th>Usuario</th>':'')+'<th>Prioridad</th><th>Estado</th><th>Actualizada</th>';
+  $('tb').innerHTML=list.map(r=>'<tr class="row" data-id="'+r.id+'"><td class="mono">#'+r.id+'</td><td>'+U.fmtDate(r.created_at)+'</td><td><b>'+esc(r.asunto)+'</b><div class="muted" style="font-size:12px">'+esc(r.categoria||'')+(r.modelo?' · '+esc(r.modelo):'')+'</div></td>'+
+    (admin?'<td>'+esc(r.distribuidor||'—')+'<div class="muted" style="font-size:12px">'+esc(r.user_email||'')+'</div></td>':'')+
+    '<td><span class="badge '+PB[r.prioridad]+'">'+r.prioridad+'</span></td><td><span class="badge '+EB[r.estado]+'">'+r.estado+'</span></td><td class="muted">'+U.fmtDT(r.updated_at)+'</td></tr>').join('');
+  const e=$('empty');e.style.display=list.length?'none':'';
+  e.textContent=rows.length?'No hay incidencias en esta vista.':(admin?'Aún no hay incidencias.':'Todavía no has creado ninguna incidencia. Pulsa «Nueva incidencia».');
+}
+async function openDetail(id){
+  const r=rows.find(x=>x.id==id);if(!r)return;cur=r;
+  let msgs=[];
+  try{msgs=await A.rest('incidencia_msgs?incidencia_id=eq.'+id+'&select=*&order=created_at.asc');}catch(e){U.toast(e.message,'err');}
+  $('d-body').innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px"><h2 style="margin:0">#'+r.id+' · '+esc(r.asunto)+'</h2><span class="badge '+EB[r.estado]+'">'+r.estado+'</span></div>'+
+    '<div class="kv"><b>Creada</b><span>'+U.fmtDT(r.created_at)+'</span>'+(admin?'<b>Usuario</b><span>'+esc(r.user_email||'')+(r.distribuidor?' · '+esc(r.distribuidor):'')+'</span>':'')+
+    '<b>Categoría</b><span>'+esc(r.categoria||'—')+'</span><b>Prioridad</b><span><span class="badge '+PB[r.prioridad]+'">'+r.prioridad+'</span></span>'+
+    '<b>Modelo</b><span>'+esc(r.modelo||'—')+'</span><b>Nº de serie</b><span class="mono">'+esc(r.num_serie||'—')+'</span></div>'+
+    '<div class="msg-i other"><div class="h">Descripción inicial</div>'+esc(r.descripcion||'').replace(/\n/g,'<br>')+'</div>'+
+    msgs.map(m=>'<div class="msg-i '+(m.user_id===me.id?'mine':'other')+(m.es_admin?' adm':'')+'"><div class="h">'+esc(m.autor||'')+(m.es_admin?' · Soporte':'')+' · '+U.fmtDT(m.created_at)+'</div>'+esc(m.texto).replace(/\n/g,'<br>')+'</div>').join('')+
+    (r.estado==='Cerrada'&&!admin?'<p class="muted" style="margin-top:10px">Esta incidencia está cerrada. Crea una nueva si el problema continúa.</p>':
+      '<div class="fg" style="margin-top:12px"><label>Añadir respuesta</label><textarea id="d-reply" maxlength="8000" style="min-height:70px"></textarea></div>')+
+    '<div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:12px">'+
+    (admin?'<label class="muted" style="font-size:12px">Estado</label><select id="d-st" class="btn sm" style="font-weight:600">'+ESTADOS.map(s=>'<option'+(s===r.estado?' selected':'')+'>'+s+'</option>').join('')+'</select><button class="btn sm bad" id="d-del">Eliminar</button>':'')+
+    '<button class="btn" onclick="PortalUI.closeOv(\'ov-d\')">Cerrar</button>'+
+    (r.estado==='Cerrada'&&!admin?'':'<button class="btn pri" id="d-send">Enviar respuesta</button>')+'</div>';
+  U.openOv('ov-d');
+  const s=$('d-send');if(s)s.onclick=reply;
+  const st=$('d-st');if(st)st.onchange=async()=>{await patch({estado:st.value});};
+  const dl=$('d-del');if(dl)dl.onclick=async()=>{if(!confirm('¿Eliminar definitivamente la incidencia #'+r.id+'?'))return;
+    try{await A.rest('incidencias?id=eq.'+r.id,{method:'DELETE'});U.closeOv('ov-d');await load();U.toast('Eliminada','ok');}catch(e){U.toast(e.message,'err');}};
+}
+async function patch(p){
+  try{const res=await A.rest('incidencias?id=eq.'+cur.id,{method:'PATCH',body:p,prefer:'return=representation'});
+    if(!res||!res.length)throw new Error('No se pudo actualizar.');
+    Object.assign(cur,res[0]);const i=rows.findIndex(x=>x.id===cur.id);rows[i]=cur;render();U.toast('Estado: '+cur.estado,'ok');}
+  catch(e){U.toast(e.message,'err');}
+}
+async function reply(){
+  const t=($('d-reply').value||'').trim();if(!t){U.toast('Escribe una respuesta','err');return;}
+  $('d-send').disabled=true;
+  try{await A.rest('incidencia_msgs',{method:'POST',body:{incidencia_id:cur.id,texto:t}});
+    if(admin&&cur.estado==='Abierta')await patch({estado:'En curso'});
+    await load();await openDetail(cur.id);U.toast('Respuesta enviada','ok');}
+  catch(e){U.toast(e.message,'err');$('d-send').disabled=false;}
+}
+async function load(){
+  try{rows=await A.rest('incidencias?select=*&order=updated_at.desc')||[];render();}
+  catch(e){U.toast('No se pudieron cargar las incidencias: '+e.message,'err');}
+}
+$('f-n').onsubmit=async e=>{
+  e.preventDefault();const b=$('n-send');b.disabled=true;
+  try{
+    const body={asunto:$('n-asunto').value.trim(),categoria:$('n-cat').value,prioridad:$('n-pri').value,
+      modelo:$('n-mod').value.trim()||null,num_serie:$('n-ser').value.trim()||null,descripcion:$('n-desc').value.trim()};
+    await A.rest('incidencias',{method:'POST',body,prefer:'return=representation'});
+    $('f-n').reset();U.closeOv('ov-n');filt='open';await load();U.toast('Incidencia enviada. Te responderemos desde aquí.','ok');
+  }catch(err){U.toast(err.message,'err');}finally{b.disabled=false;}
+};
+$('btn-new').onclick=()=>U.openOv('ov-n');
+$('q').oninput=render;$('reload').onclick=async()=>{await load();U.toast('Actualizado');};
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return;}
+  const tr=e.target.closest('tr.row');if(tr)openDetail(tr.dataset.id);
+});
+(async()=>{
+  me=await A.guard();admin=me.role==='admin';
+  U.header({title:admin?'Gestión de incidencias':'Mis incidencias',sub:admin?'Todas las incidencias recibidas':(me.distribuidor||'Soporte técnico'),icon:'🛠️',me,back:true});
+  await load();
+})();
+</script>
+</body>
+</html>
