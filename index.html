@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portal de Soporte · Grupo Epelsa</title>
-<link rel="stylesheet" href="portal.css">
+<link rel="stylesheet" href="portal.css?v=2026-12-10b">
 <style>
 .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
   background:linear-gradient(135deg,var(--hd1),var(--hd2) 55%,var(--hd3))}
@@ -84,6 +84,7 @@ body.dark .msg.err{background:#7f1d1d;color:#fecaca}body.dark .msg.ok{background
       <div id="new-msg" class="msg"></div>
       <button class="btn pri" style="justify-content:center" id="new-btn">Guardar contraseña</button>
     </form>
+    <p id="ver" class="muted" style="text-align:center;font-size:11px;margin-top:16px"></p>
   </div>
 </div>
 
@@ -100,10 +101,11 @@ body.dark .msg.err{background:#7f1d1d;color:#fecaca}body.dark .msg.ok{background
 
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-ui.js"></script>
+<script src="portal-ui.js?v=2026-12-10b"></script>
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
+setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión del portal: '+(U.version||'antigua (sube portal-ui.js)');},0);
 const show=v=>{['v-auth','v-state','v-home'].forEach(x=>$(x).classList.toggle('hide',x!==v));
   if(v==='v-auth')U.mountPal($('auth-pal'));};
 const setMsg=(id,txt,kind)=>{const m=$(id);m.className='msg'+(txt?' '+kind:'');m.textContent=txt||'';};
