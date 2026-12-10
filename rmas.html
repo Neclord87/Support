@@ -416,6 +416,7 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
     <button class="nb ng on" id="btnL" onclick="sv('l')">📋 RMAs</button>
     <button class="nb ns" id="btnN" onclick="sv('n')">＋ Nuevo RMA</button>
     <button class="nb ng" id="btnS" onclick="sv('s')">📊 Estadísticas RMAs</button>
+    <button class="nb ng" id="btnSol" onclick="openSols()" title="Solicitudes de RMA enviadas por distribuidores">📥 Solicitudes <span id="sol-count" style="display:none;background:#dc2626;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:3px"></span></button>
     <div class="pal-wrap">
       <button class="nb ng pal-btn" id="pal-btn" onclick="togglePalMenu(event)" title="Colores y modo día/noche" aria-haspopup="true" aria-expanded="false">🎨</button>
       <div class="pal-menu" id="pal-menu" onclick="event.stopPropagation()">
@@ -765,6 +766,19 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
   </div>
 </div>
 <!-- Distribuidores y modelos -->
+<div class="overlay" id="sol-overlay" onclick="if(event.target===this)closeOverlay('sol-overlay')">
+  <div class="mbox" style="max-width:900px;max-height:90vh;overflow:auto;padding:24px 26px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <div style="font-size:26px">📥</div>
+      <div style="flex:1"><h3 style="margin:0">Solicitudes de RMA</h3>
+        <div style="font-size:12px;color:var(--muted)">Enviadas por distribuidores desde el portal. Al aprobar se crea el RMA y el distribuidor podrá ver y descargar su etiqueta.</div></div>
+      <button class="btn bo bs" onclick="openSols()">↻</button>
+      <button class="btn bo bs" onclick="closeOverlay('sol-overlay')">✕</button>
+    </div>
+    <div id="sol-list" style="margin-top:14px"></div>
+  </div>
+</div>
+
 <div class="overlay" id="cat-overlay" onclick="if(event.target===this)closeOverlay('cat-overlay')">
   <div class="mbox cat-box">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
@@ -2206,6 +2220,92 @@ function comboInit(inp){
   document.addEventListener('mousedown',e=>{if(!wrap.contains(e.target))closeAll();});
 }
 function initCombos(){document.querySelectorAll('input[data-combo]').forEach(comboInit);}
+
+// ══════════════ SOLICITUDES DE RMA (portal) ══════════════
+let _sols=[];
+function solDate(t){const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('es-ES')+' '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});}
+async function refreshSolCount(){
+  try{
+    const r=await PortalAuth.rest('rma_solicitudes?estado=eq.Pendiente&select=id');
+    const b=document.getElementById('sol-count');if(!b)return;
+    b.textContent=r.length;b.style.display=r.length?'inline-block':'none';
+  }catch(e){}
+}
+async function openSols(){
+  document.getElementById('sol-overlay').classList.add('open');
+  const box=document.getElementById('sol-list');
+  box.innerHTML='<p style="color:var(--muted)">Cargando…</p>';
+  try{_sols=await PortalAuth.rest('rma_solicitudes?select=*&order=created_at.desc&limit=100');}
+  catch(e){box.innerHTML='<p style="color:#b91c1c">No se pudieron cargar las solicitudes: '+esc(e.message)+'</p>';return;}
+  renderSols();refreshSolCount();
+}
+// Los adjuntos los controla el distribuidor: solo se aceptan data-URL en base64 y nombres sin caracteres peligrosos
+function solSafeFiles(arr){
+  const ok=/^data:[A-Za-z0-9.+\-\/]*(;[A-Za-z0-9=.\-]+)*;base64,[A-Za-z0-9+\/=]*$/;
+  return (Array.isArray(arr)?arr:[]).slice(0,3).filter(f=>f&&typeof f.datos==='string'&&f.datos.length<3200000&&ok.test(f.datos)&&!/^data:(text\/html|image\/svg|application\/xhtml)/i.test(f.datos))
+    .map(f=>({nombre:String(f.nombre||'archivo').replace(/[<>"'&\\\/`]/g,'_').slice(0,120),tipo:String(f.tipo||'').replace(/[^A-Za-z0-9.+\-\/]/g,'').slice(0,80),
+      'tamaño':Math.min(parseInt(f['tamaño'])||0,2097152),datos:f.datos,fecha:String(f.fecha||'').replace(/[^0-9\-]/g,'').slice(0,10)}));
+}
+function solCard(s){
+  const mods=(s.modelos||[]).map(x=>esc(x.m)+(x.c>1?' ×'+x.c:'')).join(', ');
+  const col=s.estado==='Pendiente'?'#d97706':s.estado==='Aprobada'?'#15803d':'#b91c1c';
+  const files=solSafeFiles(s.archivos).map(f=>'<a href="'+f.datos+'" download="'+esc(f.nombre)+'" style="margin-right:10px">📎 '+esc(f.nombre)+'</a>').join('');
+  return '<div style="border:1px solid var(--bdr);border-left:4px solid '+col+';border-radius:10px;padding:14px 16px;margin-bottom:12px;background:var(--surf)">'+
+    '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px"><div><b>#'+s.id+' · '+esc(s.distribuidor||'—')+'</b> <span style="color:var(--muted);font-size:12px">· '+esc(s.user_email||'')+' · '+solDate(s.created_at)+'</span></div>'+
+    '<b style="color:'+col+'">'+s.estado+(s.rma_id?' · '+esc(s.rma_id):'')+'</b></div>'+
+    '<div style="display:grid;grid-template-columns:120px 1fr;gap:4px 10px;font-size:13px">'+
+    '<span style="color:var(--muted)">Modelo</span><span>'+mods+'</span>'+
+    '<span style="color:var(--muted)">Nº de serie</span><span style="font-family:JetBrains Mono,monospace">'+esc(s.num_serie)+'</span>'+
+    '<span style="color:var(--muted)">Contacto</span><span>'+esc(s.contacto||'—')+'</span>'+
+    '<span style="color:var(--muted)">Motivo</span><span>'+esc(s.fallo).replace(/\n/g,'<br>')+'</span>'+
+    '<span style="color:var(--muted)">Descripción</span><span>'+esc(s.descripcion).replace(/\n/g,'<br>')+'</span>'+
+    (files?'<span style="color:var(--muted)">Ficheros</span><span>'+files+'</span>':'')+
+    (s.motivo_rechazo?'<span style="color:var(--muted)">Rechazo</span><span>'+esc(s.motivo_rechazo)+'</span>':'')+'</div>'+
+    (s.estado==='Pendiente'?'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn bo bs" style="color:#b91c1c;border-color:#fca5a5" onclick="solReject('+s.id+')">✖ Rechazar</button><button class="btn bs" style="background:#16a34a;color:#fff;border-color:#16a34a" onclick="solApprove('+s.id+')">✔ Aprobar y crear RMA</button></div>':'')+'</div>';
+}
+function renderSols(){
+  const box=document.getElementById('sol-list');
+  const pend=_sols.filter(s=>s.estado==='Pendiente'),rest=_sols.filter(s=>s.estado!=='Pendiente');
+  box.innerHTML=(pend.length?'<div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Pendientes ('+pend.length+')</div>'+pend.map(solCard).join(''):'<p style="color:var(--muted);padding:10px 0">No hay solicitudes pendientes. 🎉</p>')+
+    (rest.length?'<div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);margin:18px 0 8px">Resueltas</div>'+rest.map(solCard).join(''):'');
+}
+async function solApprove(id){
+  const s=_sols.find(x=>x.id===id);if(!s||s.estado!=='Pendiente')return;
+  if(!confirm('¿Aprobar la solicitud #'+id+' de '+(s.distribuidor||'')+' y crear el RMA?'))return;
+  // Idempotente: si ya se creó el RMA de esta solicitud (p. ej. falló el aviso), se reutiliza
+  let all=getRMAs(),rma=all.find(r=>String(r.solicitud)===String(id));
+  if(!rma){
+    const cat=getCatalog();
+    const mods=(s.modelos||[]).map(x=>{const nm=String(x.m||'').trim();return {m:catMatch(cat.modelos,nm)||nm,c:Math.max(1,parseInt(x.c)||1)};});
+    rma={id:nextRMANum(),uid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),fecha_apertura:today(),fecha_mod:today(),
+      estado:'Abierto',num_serie:s.num_serie,cliente:catMatch(cat.distribuidores,s.distribuidor)||s.distribuidor,
+      telefono:s.contacto||'',fallo:s.fallo,descripcion:s.descripcion,anotaciones:[],archivos:solSafeFiles(s.archivos),
+      origen:'solicitud',solicitud:id};
+    setModelos(rma,mods);
+    all.unshift(rma);saveRMAs(all);
+    if(typeof renderTbl==='function')renderTbl();
+  }
+  try{
+    const r=await PortalAuth.rest('rma_solicitudes?id=eq.'+id,{method:'PATCH',body:{estado:'Aprobada',rma_id:rma.id},prefer:'return=representation'});
+    if(!r||!r.length)throw new Error('sin permisos');
+    showToast('Solicitud aprobada · '+rma.id,'ok');
+  }catch(e){
+    alert('El RMA '+rma.id+' se ha creado, pero no se pudo marcar la solicitud como aprobada ('+e.message+').\nPulsa «Aprobar» otra vez: no se duplicará el RMA.');
+  }
+  openSols();
+}
+async function solReject(id){
+  const s=_sols.find(x=>x.id===id);if(!s||s.estado!=='Pendiente')return;
+  const m=prompt('Motivo del rechazo (el distribuidor lo verá):','');
+  if(m===null)return;
+  try{
+    const r=await PortalAuth.rest('rma_solicitudes?id=eq.'+id,{method:'PATCH',body:{estado:'Rechazada',motivo_rechazo:(m||'').trim()||null},prefer:'return=representation'});
+    if(!r||!r.length)throw new Error('sin permisos');
+    showToast('Solicitud rechazada','info');
+  }catch(e){alert('No se pudo rechazar: '+e.message);}
+  openSols();
+}
+setTimeout(refreshSolCount,2000);setInterval(refreshSolCount,60000);
 
 // ══════════════ CATÁLOGO: DISTRIBUIDORES Y MODELOS ══════════════
 // Listas editables en modo edición. Alimentan los desplegables del formulario de RMA y evitan

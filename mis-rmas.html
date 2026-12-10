@@ -11,35 +11,100 @@
 .kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin-bottom:16px}
 .kv b{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding-top:2px}
 .sn{white-space:pre-line}
+.tabs2{display:flex;gap:6px;margin-bottom:14px;border-bottom:2px solid var(--bdr)}
+.tabs2 button{border:0;background:transparent;padding:9px 16px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs2 button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.rows{display:flex;flex-direction:column;gap:6px}
+.rrow{display:flex;gap:6px;align-items:center}
+.rrow input{flex:1;min-width:0}
+.rrow input.cant{flex:none;width:76px;text-align:center;font-weight:700}
+.rrow input.ser{font-family:'JetBrains Mono',monospace}
+.xbtn{border:1px solid var(--bdr);background:var(--surf);color:var(--muted);border-radius:8px;width:32px;height:34px;cursor:pointer;flex:none}
+.xbtn:hover{color:#dc2626;border-color:#dc2626}
+.addbtn{align-self:flex-start;border:1px dashed var(--blue);background:transparent;color:var(--blue);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.addbtn:hover{background:var(--blight)}
+.req{color:#dc2626}
+.ferr{background:#fee2e2;color:#991b1b;border-radius:9px;padding:9px 12px;font-size:13px;display:none}
+body.dark .ferr{background:#7f1d1d;color:#fecaca}
+.fl{display:flex;gap:8px;align-items:center;background:var(--blight);border-radius:8px;padding:6px 10px;font-size:12px;margin-top:6px}
+.note{border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:14px}
+.note.ok{background:#dcfce7;color:#166534}.note.no{background:#fee2e2;color:#991b1b}.note.wait{background:#fef3c7;color:#92400e}
+body.dark .note.ok{background:#14532d;color:#bbf7d0}body.dark .note.no{background:#7f1d1d;color:#fecaca}body.dark .note.wait{background:#78350f;color:#fde68a}
 </style>
 </head>
 <body>
 <header id="hdr"></header>
 <main class="wrap">
   <div class="card" style="padding:18px">
-    <div class="toolbar">
-      <input id="q" class="grow" placeholder="Buscar por nº de RMA, modelo o nº de serie…">
-      <select id="fe"><option value="">Todos los estados</option><option>Abierto</option><option>En observación</option><option>Cerrado</option></select>
-      <button class="btn sm" id="reload">↻ Actualizar</button>
+    <div class="toolbar" style="justify-content:space-between">
+      <div class="tabs2" style="margin:0;border:0">
+        <button id="tab-r" class="on">📦 Mis RMAs <span id="n-r"></span></button>
+        <button id="tab-s">📨 Mis solicitudes <span id="n-s"></span></button>
+      </div>
+      <button class="btn pri" id="btn-sol">＋ Solicitar RMA</button>
     </div>
-    <div id="count" class="muted" style="font-size:12px;margin-bottom:8px"></div>
-    <div style="overflow-x:auto"><table class="t">
-      <thead><tr><th>Nº RMA</th><th>Fecha</th><th>Estado</th><th>Modelo</th><th>Nº de serie</th><th></th></tr></thead>
-      <tbody id="tb"></tbody>
-    </table></div>
-    <div id="empty" class="empty" style="display:none"></div>
+
+    <!-- LISTA DE RMAs -->
+    <section id="p-r">
+      <div class="toolbar">
+        <input id="q" class="grow" placeholder="Buscar por nº de RMA, modelo o nº de serie…">
+        <select id="fe"><option value="">Todos los estados</option><option>Abierto</option><option>En observación</option><option>Cerrado</option></select>
+        <button class="btn sm" id="reload">↻ Actualizar</button>
+      </div>
+      <div id="count" class="muted" style="font-size:12px;margin-bottom:8px"></div>
+      <div style="overflow-x:auto"><table class="t">
+        <thead><tr><th>Nº RMA</th><th>Fecha</th><th>Estado</th><th>Modelo</th><th>Nº de serie</th><th></th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table></div>
+      <div id="empty" class="empty" style="display:none"></div>
+    </section>
+
+    <!-- SOLICITUDES -->
+    <section id="p-s" style="display:none">
+      <p class="muted" style="font-size:13px;margin-bottom:10px">Aquí ves el estado de tus solicitudes. Cuando Soporte aprueba una, se crea el RMA y aparece en <b>Mis RMAs</b> para descargar su etiqueta.</p>
+      <div style="overflow-x:auto"><table class="t">
+        <thead><tr><th>Solicitud</th><th>Fecha</th><th>Modelo</th><th>Nº de serie</th><th>Estado</th><th></th></tr></thead>
+        <tbody id="tb-s"></tbody>
+      </table></div>
+      <div id="empty-s" class="empty" style="display:none">Todavía no has enviado ninguna solicitud. Pulsa «Solicitar RMA».</div>
+    </section>
   </div>
 </main>
 
+<!-- DETALLE -->
 <div class="ov" id="ov-d"><div class="mb" id="d-body"></div></div>
+
+<!-- FORMULARIO DE SOLICITUD -->
+<div class="ov" id="ov-f"><div class="mb" style="max-width:760px">
+  <h2>📨 Solicitar RMA</h2>
+  <p class="muted" style="font-size:13px;margin:-6px 0 14px">Rellena los datos del equipo. Soporte revisará la solicitud y, si la aprueba, se creará el RMA y podrás descargar su etiqueta. Los campos con <span class="req">*</span> son obligatorios.</p>
+  <form id="f-sol" class="fgrid" novalidate>
+    <div class="fg"><label>Nº de serie <span class="req">*</span></label>
+      <div class="rows" id="r-ser"></div></div>
+    <div class="fg"><label>Modelo · cantidad <span class="req">*</span></label>
+      <div class="rows" id="r-mod"></div></div>
+    <div class="fg"><label>Distribuidor</label><input id="f-dist" disabled></div>
+    <div class="fg"><label>Contacto (email o teléfono)</label><input id="f-con" maxlength="200" placeholder="Email o teléfono de contacto"></div>
+    <div class="fg full"><label>Motivo del RMA <span class="req">*</span></label><textarea id="f-fallo" rows="3" maxlength="2000" style="min-height:70px" placeholder="Motivo por el que se solicita el RMA…"></textarea></div>
+    <div class="fg full"><label>Descripción del problema <span class="req">*</span></label><textarea id="f-desc" rows="4" maxlength="8000" placeholder="Describe el problema en detalle…"></textarea></div>
+    <div class="fg full"><label>Ficheros (opcional · máx. 3, 2 MB cada uno)</label>
+      <input type="file" id="f-files" multiple>
+      <div id="f-fl"></div></div>
+    <div class="full ferr" id="f-err"></div>
+    <div class="full" style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" onclick="PortalUI.closeOv('ov-f')">Cancelar</button><button class="btn pri" id="f-send">Enviar solicitud</button></div>
+  </form>
+  <datalist id="dl-mod"></datalist>
+</div></div>
+
 <div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="portal-core.js"></script>
 <script src="portal-ui.js"></script>
 <script>
-const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc;
-let me=null, rows=[];
+const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
+let me=null, rows=[], sols=[], files=[], tab='r';
 const ST={'Abierto':'b-ok','En observación':'b-warn','Cerrado':'b-gray'};
+const SB={'Pendiente':'b-amb','Aprobada':'b-ok','Rechazada':'b-warn'};
 
 function models(r){
   if(Array.isArray(r.modelos)&&r.modelos.length)return r.modelos.map(x=>({m:x.m,c:Math.max(1,parseInt(x.c)||1)}));
@@ -48,9 +113,17 @@ function models(r){
 const modTxt=r=>models(r).map(x=>x.m+(x.c>1?' ×'+x.c:'')).join(', ');
 const series=r=>String(r.num_serie||'').split(/[\s,;]+/).filter(Boolean);
 
+function setTab(t){
+  tab=t;$('tab-r').classList.toggle('on',t==='r');$('tab-s').classList.toggle('on',t==='s');
+  $('p-r').style.display=t==='r'?'':'none';$('p-s').style.display=t==='s'?'':'none';
+}
+$('tab-r').onclick=()=>setTab('r');$('tab-s').onclick=()=>setTab('s');
+
+/* ───── MIS RMAs ───── */
 function render(){
   const q=$('q').value.trim().toLowerCase(), fe=$('fe').value;
   const list=rows.filter(r=>(!fe||r.estado===fe)&&(!q||[r.id,modTxt(r),r.num_serie].some(v=>String(v||'').toLowerCase().includes(q))));
+  $('n-r').textContent=rows.length?'('+rows.length+')':'';
   $('count').textContent=list.length+' RMA'+(list.length===1?'':'s')+(list.length!==rows.length?' (de '+rows.length+')':'');
   $('tb').innerHTML=list.map(r=>'<tr><td class="mono"><b>'+esc(r.id)+'</b></td><td>'+U.fmtRma(r.fecha_apertura)+'</td>'+
     '<td><span class="badge '+(ST[r.estado]||'b-gray')+'">'+esc(r.estado||'—')+'</span></td><td>'+esc(modTxt(r)||'—')+'</td>'+
@@ -58,7 +131,7 @@ function render(){
     '<td style="white-space:nowrap"><button class="btn sm" data-d="'+esc(r.id)+'">Ver</button> <button class="btn sm" data-l="'+esc(r.id)+'" title="Descargar etiqueta PDF">⬇ Etiqueta</button></td></tr>').join('');
   const e=$('empty');
   if(!list.length){e.style.display='';e.textContent=rows.length?'Ningún RMA coincide con la búsqueda.':
-    (me.distribuidor?'Todavía no hay RMAs registrados para '+me.distribuidor+'.':'Tu cuenta aún no tiene un distribuidor asignado. Contacta con Soporte para que lo vinculen.');}
+    (me.distribuidor?'Todavía no hay RMAs registrados para '+me.distribuidor+'. Puedes pedir uno con «Solicitar RMA».':'Tu cuenta aún no tiene un distribuidor asignado. Contacta con Soporte para que lo vinculen.');}
   else e.style.display='none';
 }
 function detail(id){
@@ -74,7 +147,96 @@ function detail(id){
   U.openOv('ov-d');
 }
 
-// Etiqueta PDF (mismo diseño que la del servicio técnico)
+/* ───── MIS SOLICITUDES ───── */
+function renderSols(){
+  const pend=sols.filter(s=>s.estado==='Pendiente').length;
+  $('n-s').textContent=sols.length?'('+sols.length+(pend?' · '+pend+' pendiente'+(pend>1?'s':''):'')+')':'';
+  $('tb-s').innerHTML=sols.map(s=>'<tr><td class="mono">#'+s.id+'</td><td>'+U.fmtDate(s.created_at)+'</td><td>'+esc(modTxt({modelos:s.modelos}))+'</td>'+
+    '<td class="mono sn">'+esc(series(s).join('\n'))+'</td>'+
+    '<td><span class="badge '+SB[s.estado]+'">'+s.estado+'</span>'+(s.estado==='Aprobada'&&s.rma_id?'<div class="mono" style="font-size:12px;margin-top:3px">'+esc(s.rma_id)+'</div>':'')+'</td>'+
+    '<td><button class="btn sm" data-s="'+s.id+'">Ver</button></td></tr>').join('');
+  $('empty-s').style.display=sols.length?'none':'';
+}
+function solDetail(id){
+  const s=sols.find(x=>x.id==id);if(!s)return;
+  const note=s.estado==='Aprobada'?'<div class="note ok">✅ Solicitud aprobada. Se ha creado el RMA <b class="mono">'+esc(s.rma_id||'')+'</b>: ya puedes verlo y descargar su etiqueta en «Mis RMAs».</div>':
+    s.estado==='Rechazada'?'<div class="note no">❌ Solicitud rechazada.'+(s.motivo_rechazo?'<br><b>Motivo:</b> '+esc(s.motivo_rechazo):'')+'</div>':
+    '<div class="note wait">⏳ Pendiente de revisión por Soporte. Te avisaremos aquí cuando se resuelva.</div>';
+  $('d-body').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h2 style="margin:0">Solicitud #'+s.id+'</h2><span class="badge '+SB[s.estado]+'">'+s.estado+'</span></div>'+note+
+    '<div class="kv"><b>Enviada</b><span>'+U.fmtDT(s.created_at)+'</span><b>Modelo</b><span>'+esc(modTxt({modelos:s.modelos}))+'</span>'+
+    '<b>Nº de serie</b><span class="mono sn">'+esc(series(s).join('\n'))+'</span><b>Contacto</b><span>'+esc(s.contacto||'—')+'</span>'+
+    '<b>Motivo</b><span>'+esc(s.fallo||'').replace(/\n/g,'<br>')+'</span><b>Descripción</b><span>'+esc(s.descripcion||'').replace(/\n/g,'<br>')+'</span></div>'+
+    '<div style="display:flex;gap:8px;justify-content:flex-end">'+(s.estado==='Aprobada'?'<button class="btn" id="go-rma">Ir a Mis RMAs</button>':'')+'<button class="btn pri" onclick="PortalUI.closeOv(\'ov-d\')">Cerrar</button></div>';
+  U.openOv('ov-d');
+  const g=$('go-rma');if(g)g.onclick=()=>{U.closeOv('ov-d');setTab('r');$('q').value=s.rma_id||'';render();};
+}
+
+/* ───── FORMULARIO ───── */
+function serRow(v){
+  const d=document.createElement('div');d.className='rrow';
+  d.innerHTML='<input class="ser" maxlength="20" placeholder="909090ABC" autocomplete="off"><button type="button" class="xbtn" title="Quitar">✕</button>';
+  const i=d.querySelector('input');i.value=v||'';
+  i.oninput=()=>{i.value=i.value.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,20);};
+  i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const n=serRow('');d.after(n);n.querySelector('input').focus();}};
+  d.querySelector('.xbtn').onclick=()=>{if($('r-ser').querySelectorAll('.rrow').length>1)d.remove();else i.value='';};
+  return d;
+}
+function modRow(m,c){
+  const d=document.createElement('div');d.className='rrow';
+  d.innerHTML='<input class="mod" list="dl-mod" maxlength="120" placeholder="Selecciona o escribe el modelo" autocomplete="off"><input class="cant" type="number" min="1" max="999" value="1" title="Cantidad"><button type="button" class="xbtn" title="Quitar">✕</button>';
+  d.querySelector('.mod').value=m||'';d.querySelector('.cant').value=c||1;
+  d.querySelector('.xbtn').onclick=()=>{if($('r-mod').querySelectorAll('.rrow').length>1)d.remove();else{d.querySelector('.mod').value='';d.querySelector('.cant').value=1;}};
+  return d;
+}
+function addBtn(box,label,mk){
+  const b=document.createElement('button');b.type='button';b.className='addbtn';b.textContent=label;
+  b.onclick=()=>{const n=mk();box.insertBefore(n,b);n.querySelector('input').focus();};box.appendChild(b);
+}
+function resetForm(){
+  $('r-ser').innerHTML='';$('r-ser').appendChild(serRow(''));addBtn($('r-ser'),'＋ Añadir',()=>serRow(''));
+  $('r-mod').innerHTML='';$('r-mod').appendChild(modRow('',1));addBtn($('r-mod'),'＋ Añadir',()=>modRow('',1));
+  $('f-dist').value=me.distribuidor||'';$('f-con').value=me.email||'';
+  $('f-fallo').value='';$('f-desc').value='';$('f-files').value='';files=[];drawFiles();showErr('');
+}
+function showErr(m){const e=$('f-err');e.textContent=m;e.style.display=m?'block':'none';}
+function drawFiles(){
+  $('f-fl').innerHTML=files.map((f,i)=>'<div class="fl"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📎 '+esc(f.nombre)+'</span><span class="muted">'+Math.round(f['tamaño']/1024)+' KB</span><button type="button" class="xbtn" style="width:26px;height:26px" data-rf="'+i+'">✕</button></div>').join('');
+}
+$('f-files').onchange=e=>{
+  for(const f of e.target.files){
+    if(files.length>=3){U.toast('Máximo 3 ficheros','err');break;}
+    if(f.size>2097152){U.toast(f.name+': supera los 2 MB','err');continue;}
+    const rd=new FileReader();
+    rd.onload=ev=>{files.push({nombre:f.name,tipo:f.type||f.name.split('.').pop(),'tamaño':f.size,datos:ev.target.result,fecha:new Date().toISOString().split('T')[0]});drawFiles();};
+    rd.readAsDataURL(f);
+  }
+  e.target.value='';
+};
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rf]');if(r){files.splice(+r.dataset.rf,1);drawFiles();}});
+
+$('btn-sol').onclick=async()=>{
+  if(!me.distribuidor){U.toast('Tu cuenta aún no tiene un distribuidor asignado. Contacta con Soporte.','err');return;}
+  resetForm();U.openOv('ov-f');
+  try{const m=await A.rpc('catalogo_modelos');$('dl-mod').innerHTML=(m||[]).map(x=>'<option value="'+esc(x)+'">').join('');}catch(e){}
+};
+$('f-sol').onsubmit=async e=>{
+  e.preventDefault();showErr('');
+  const ser=[...$('r-ser').querySelectorAll('input.ser')].map(i=>i.value.trim()).filter(Boolean);
+  const mods=[...$('r-mod').querySelectorAll('.rrow')].map(r=>({m:r.querySelector('.mod').value.trim().replace(/\s+/g,' '),c:Math.max(1,parseInt(r.querySelector('.cant').value)||1)})).filter(x=>x.m);
+  const fallo=$('f-fallo').value.trim(),desc=$('f-desc').value.trim();
+  const miss=[];
+  if(!ser.length)miss.push('nº de serie');if(!mods.length)miss.push('modelo');
+  if(fallo.length<3)miss.push('motivo del RMA');if(desc.length<3)miss.push('descripción del problema');
+  if(miss.length){showErr('Completa los campos obligatorios: '+miss.join(', ')+'.');return;}
+  const b=$('f-send');b.disabled=true;b.textContent='Enviando…';
+  try{
+    await A.rest('rma_solicitudes',{method:'POST',body:{num_serie:ser.join(', '),modelos:mods,contacto:$('f-con').value.trim()||null,fallo,descripcion:desc,archivos:files}});
+    U.closeOv('ov-f');await load();setTab('s');U.toast('Solicitud enviada. Soporte la revisará en breve.','ok');
+  }catch(err){showErr(err.message);}
+  finally{b.disabled=false;b.textContent='Enviar solicitud';}
+};
+
+/* ───── ETIQUETA PDF ───── */
 function label(r){
   if(!window.jspdf){U.toast('No se pudo cargar el generador de PDF. Revisa tu conexión.','err');return;}
   const {jsPDF}=window.jspdf, W=105,H=148,ML=10,MR=10,CW=W-ML-MR, doc=new jsPDF({unit:'mm',format:[W,H]});
@@ -106,19 +268,25 @@ function label(r){
 }
 
 document.addEventListener('click',e=>{
-  const d=e.target.closest('[data-d]'),l=e.target.closest('[data-l]');
+  const d=e.target.closest('[data-d]'),l=e.target.closest('[data-l]'),s=e.target.closest('[data-s]');
   if(d)detail(d.dataset.d);
+  if(s)solDetail(s.dataset.s);
   if(l){const r=rows.find(x=>x.id===l.dataset.l);if(r)label(r);}
 });
 async function load(){
-  try{rows=(await PortalAuth.rpc('mis_rmas'))||[];render();}
-  catch(e){$('empty').style.display='';$('empty').textContent='No se pudieron cargar tus RMAs: '+e.message;$('tb').innerHTML='';}
+  const [a,b]=await Promise.allSettled([A.rpc('mis_rmas'),
+    A.rest('rma_solicitudes?select=id,created_at,num_serie,modelos,contacto,fallo,descripcion,estado,motivo_rechazo,rma_id,resuelta_at&order=created_at.desc')]);
+  if(a.status==='fulfilled'){rows=a.value||[];render();}
+  else{$('empty').style.display='';$('empty').textContent='No se pudieron cargar tus RMAs: '+a.reason.message;$('tb').innerHTML='';}
+  if(b.status==='fulfilled'){sols=b.value||[];renderSols();}
+  else{U.toast('No se pudieron cargar tus solicitudes: '+b.reason.message,'err');}
 }
 $('q').oninput=render;$('fe').onchange=render;$('reload').onclick=async()=>{await load();U.toast('Actualizado');};
 (async()=>{
-  me=await PortalAuth.guard({roles:['user']});
+  me=await A.guard({roles:['user']});
   U.header({title:'Mis RMAs',sub:me.distribuidor||'Sin distribuidor asignado',icon:'📦',me,back:true});
   await load();
+  if(!rows.length&&sols.some(s=>s.estado==='Pendiente'))setTab('s');
 })();
 </script>
 </body>
