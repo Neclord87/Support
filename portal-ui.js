@@ -51,7 +51,7 @@ function palHTML(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-10f',
+  version:'2026-12-10g',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -77,9 +77,9 @@ const UI={
       (opts.sub?'<small>'+esc(opts.sub)+'</small>':'')+'</span></h1>'+
       (opts.back?'<a class="nb" href="'+PortalAuth.HOME+'" title="Volver a la página principal">🏠 Inicio</a>':'')+
       '<span class="sp"></span>'+(opts.extra||'')+
-      (opts.pal?'<span id="pal-slot"></span>':'')+
       (me?'<div class="who"><b>'+esc(me.nombre||me.email)+'</b>'+(me.role==='admin'?'Administrador':esc(me.distribuidor||'Usuario'))+'</div>':'')+
-      (me&&opts.logout?'<button class="nb" id="btn-out">⎋ Cerrar sesión</button>':'')+'</div>';
+      (me&&opts.logout?'<button class="nb off" id="btn-out" title="Cerrar sesión" aria-label="Cerrar sesión"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>':'')+
+      (opts.pal?'<span id="pal-slot"></span>':'')+'</div>';
     if(opts.pal)UI.mountPal(document.getElementById('pal-slot'));
     const out=document.getElementById('btn-out');
     if(out)out.onclick=async()=>{await PortalAuth.signOut();location.replace(PortalAuth.HOME);};

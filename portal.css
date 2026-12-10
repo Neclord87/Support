@@ -110,3 +110,8 @@ body.dark table.t tr:hover td{background:var(--blight)}
 .phd .nb:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4)}
 .phd .who{font-size:11px}.phd .who b{font-size:12px}
 .plogo{border-radius:6px}
+
+/* Paleta en la barra: mismo tamaño que en el login; salir = icono de apagado */
+.phd .pal-btn{font-size:22px;padding:8px 15px;border-radius:10px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5)}
+.phd .pal-btn:hover,.phd .pal-btn.open{background:rgba(255,255,255,.34)}
+.phd .nb.off{padding:8px 11px;border-radius:10px}
