@@ -51,7 +51,7 @@ function palHTML(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-10c',
+  version:'2026-12-10d',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -73,7 +73,7 @@ const UI={
     opts=opts||{};const me=opts.me;
     const el=document.getElementById('hdr');if(!el)return;
     el.className='phd';
-    el.innerHTML='<div class="phd-in"><h1><span style="font-size:24px">'+(opts.icon||'🛡️')+'</span><span>'+esc(opts.title||'Portal de Soporte')+
+    el.innerHTML='<div class="phd-in"><h1><img class="plogo" src="logo.png?v='+UI.version+'" alt=""><span>'+esc(opts.title||'Portal de Soporte')+
       (opts.sub?'<small>'+esc(opts.sub)+'</small>':'')+'</span></h1>'+
       (opts.back?'<a class="nb" href="'+PortalAuth.HOME+'" title="Volver a la página principal">🏠 Inicio</a>':'')+
       '<span class="sp"></span>'+(opts.extra||'')+

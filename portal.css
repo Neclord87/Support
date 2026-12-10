@@ -98,3 +98,5 @@ body.dark table.t tr:hover td{background:var(--blight)}
 .pal-sw{width:48px;height:48px}
 .pal-menu{min-width:220px}
 #auth-pal .pal-btn{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);color:#fff}
+
+.plogo{height:36px;width:36px;object-fit:contain;padding:2px;flex-shrink:0;filter:brightness(0) invert(1)}
