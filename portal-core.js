@@ -10,8 +10,8 @@
 
 // ── Conexión (clave pública "publishable": es seguro que esté en la web) ──
 const CFG = {
-  url: 'https://mkymomjhajolwcgepigb.supabase.co',
-  key: 'sb_publishable_asLy5hErnLN08AV33tsSHA_aMqDnksz'
+  url: 'https://jtduxqtrpfjbfjmlryke.supabase.co',
+  key: 'sb_publishable_5-62rV0EHtTT5Lvy3NETZg_B6Rod9OF'
 };
 const HOME = 'index.html';            // portal (login + inicio)
 const SK   = 'epelsa_portal_session'; // sesión en localStorage
