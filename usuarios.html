@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usuarios · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-10b">
+<link rel="stylesheet" href="portal.css?v=2026-12-10c">
 <style>
 .u-in{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);width:100%;min-width:140px}
 .u-in:disabled{opacity:.55}
@@ -35,7 +35,7 @@ tr.chg td{background:var(--blight)}
 <datalist id="dl-dist"></datalist>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-ui.js?v=2026-12-10b"></script>
+<script src="portal-ui.js?v=2026-12-10c"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let me=null, rows=[], filt='pending';
@@ -107,7 +107,7 @@ async function load(){
 $('q').oninput=render;$('reload').onclick=async()=>{await load();U.toast('Actualizado');};
 (async()=>{
   me=await A.guard({roles:['admin']});
-  U.header({title:'Usuarios',sub:'Aprobación de cuentas y distribuidores',icon:'👥',me,back:true});
+  U.header({title:'GRUPO EPELSA',sub:'Gestión de usuarios y permisos',icon:'👥',me,back:true});
   await load();
   if(!rows.some(r=>r.status==='pending'))filt='all';
   render();loadDists();

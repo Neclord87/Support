@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Incidencias · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-10b">
+<link rel="stylesheet" href="portal.css?v=2026-12-10c">
 <style>
 .msg-i{border-radius:12px;padding:10px 13px;margin-bottom:9px;max-width:92%}
 .msg-i.mine{background:var(--blight);margin-left:auto;border:1px solid var(--bdr)}
@@ -52,7 +52,7 @@ tr.row{cursor:pointer}
 <div class="ov" id="ov-d"><div class="mb" id="d-body"></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-ui.js?v=2026-12-10b"></script>
+<script src="portal-ui.js?v=2026-12-10c"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let me=null, rows=[], filt='open', admin=false, cur=null;
@@ -131,7 +131,7 @@ document.addEventListener('click',e=>{
 });
 (async()=>{
   me=await A.guard();admin=me.role==='admin';
-  U.header({title:admin?'Gestión de incidencias':'Mis incidencias',sub:admin?'Todas las incidencias recibidas':(me.distribuidor||'Soporte técnico'),icon:'🛠️',me,back:true});
+  U.header({title:'GRUPO EPELSA',sub:'Gestión de incidencias',icon:'🛠️',me,back:true});
   await load();
 })();
 </script>

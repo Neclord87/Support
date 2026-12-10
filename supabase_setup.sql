@@ -9,6 +9,13 @@
 --  Calendario y Hojas de claves.
 -- ══════════════════════════════════════════════════════════════════════
 
+-- 0) TABLA DE DATOS (si el proyecto es nuevo y aún no existe) ──────────
+create table if not exists public.epelsa_data (
+  key   text primary key,
+  value jsonb,
+  ts    timestamptz default now()
+);
+
 -- 1) PERFILES ─────────────────────────────────────────────────────────
 create table if not exists public.profiles (
   id           uuid primary key references auth.users(id) on delete cascade,
