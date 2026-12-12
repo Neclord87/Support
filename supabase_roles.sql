@@ -43,6 +43,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- 2) LECTURA PARA EL TÉCNICO (la escritura sigue siendo solo de owner/admin) ──
+grant select, insert, update, delete on public.epelsa_data to authenticated;   -- necesario en proyectos nuevos de Supabase
 drop policy if exists epelsa_data_staff_read on public.epelsa_data;
 create policy epelsa_data_staff_read on public.epelsa_data for select to authenticated
   using (public.is_staff());

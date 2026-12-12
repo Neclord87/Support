@@ -81,6 +81,7 @@ end $$;
 create policy epelsa_data_admin on public.epelsa_data for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 revoke all on public.epelsa_data from anon;
+grant select, insert, update, delete on public.epelsa_data to authenticated;   -- (las políticas RLS limitan quién puede qué)
 
 -- 3) "MIS RMAs" PARA DISTRIBUIDORES ───────────────────────────────────
 --  El usuario NO lee la tabla: esta función devuelve solo SUS RMAs y solo los
