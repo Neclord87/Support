@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12f">
+<link rel="stylesheet" href="portal.css?v=2026-12-12g">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -29,6 +29,7 @@
 .hi:hover,.hi.on{background:var(--blight)}
 .hi b{font-size:13px}.hi .u{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{display:inline-block;min-width:8px;height:8px;border-radius:50%;background:#dc2626;margin-right:6px;animation:pls 1.8s ease-in-out infinite}
+body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body.emb .card{border:0;border-radius:0;box-shadow:none;padding:10px!important}body.emb .cht{height:calc(100vh - 80px);min-height:0}body.emb .sp2{grid-template-columns:1fr}body.emb .lst{height:calc(100vh - 130px);min-height:0}
 @media(max-width:800px){.sp2{grid-template-columns:1fr}.lst{height:240px;min-height:0}.m{max-width:92%}}
 </style>
 </head>
@@ -37,10 +38,11 @@
 <main class="wrap"><div class="card" style="padding:16px" id="root"></div></main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12f"></script>
-<script src="portal-ui.js?v=2026-12-12f"></script>
+<script src="portal-roles.js?v=2026-12-12g"></script>
+<script src="portal-ui.js?v=2026-12-12g"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
+const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
 let me=null,staff=false,hilo=null,msgs=[],hilos=[],timer=null,lastId=0,firstId=0,more=false,busy=false,pendFile=null;
 const MAXB=5*1024*1024,EXT=/\.(png|jpe?g|gif|webp|pdf|txt|log|csv|zip|docx?|xlsx?)$/i;
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
@@ -103,7 +105,7 @@ async function openAdj(m){
 }
 function inputBar(){
   return '<div class="inp"><label class="btn" style="cursor:pointer;padding:10px 12px" title="Adjuntar archivo (máx. 5 MB)">📎<input type="file" id="file" hidden accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.log,.csv,.zip,.doc,.docx,.xls,.xlsx"></label>'+
-    '<textarea id="txt" maxlength="4000" placeholder="Escribe tu mensaje… (Intro envía · Mayús+Intro salto de línea)"></textarea><button class="btn pri" id="go" style="padding:10px 18px">Enviar</button></div><div class="fl muted" id="fn" style="font-size:12px;margin-top:4px"></div>';
+    '<textarea id="txt" maxlength="4000" placeholder="Escribe tu mensaje…" title="Intro envía · Mayús+Intro salto de línea"></textarea><button class="btn pri" id="go" style="padding:10px 18px">Enviar</button></div><div class="fl muted" id="fn" style="font-size:12px;margin-top:4px"></div>';
 }
 function wireInput(){
   $('go').onclick=send;
@@ -140,19 +142,21 @@ function drawList(){
   const l=$('lst');if(!l)return;
   const items=hilos.filter(h=>(fil==='todas'||h.estado==='Sin atender')&&(!q||[h.distribuidor,h.user_email,h.user_nombre].some(v=>String(v||'').toLowerCase().includes(q))))
     .sort((a,b)=>(b.estado==='Sin atender')-(a.estado==='Sin atender')||String(b.updated_at).localeCompare(String(a.updated_at)));
-  l.innerHTML=items.map(h=>'<div class="hi'+(hilo===h.user_id?' on':'')+'" data-h="'+h.user_id+'"><b>'+(h.estado==='Sin atender'?'<span class="dot"></span>':'')+esc(h.distribuidor||h.user_email)+'</b> <span class="badge '+(h.estado==='Sin atender'?'b-warn':h.estado==='Cerrado'?'b-gray':'b-ok')+'" style="float:right">'+h.estado+'</span><div class="u">'+esc(h.user_nombre||h.user_email||'')+'</div><div class="u">'+(h.ultimo_es_soporte?'Tú: ':'')+esc(h.ultimo_texto||'')+'</div><div class="u">'+U.fmtDT(h.updated_at)+'</div></div>').join('')||'<div class="muted" style="padding:16px;text-align:center">No hay conversaciones.</div>';
+  l.innerHTML=items.map(h=>'<div class="hi'+(hilo===h.user_id?' on':'')+'" data-h="'+h.user_id+'"><b>'+(h.estado==='Sin atender'?'<span class="dot"></span>':'')+esc(h.distribuidor||('Técnico · '+(h.user_nombre||h.user_email)))+'</b> <span class="badge '+(h.estado==='Sin atender'?'b-warn':h.estado==='Cerrado'?'b-gray':'b-ok')+'" style="float:right">'+h.estado+'</span><div class="u">'+esc(h.user_nombre||h.user_email||'')+'</div><div class="u">'+(h.ultimo_es_soporte?'Tú: ':'')+esc(h.ultimo_texto||'')+'</div><div class="u">'+U.fmtDT(h.updated_at)+'</div></div>').join('')||'<div class="muted" style="padding:16px;text-align:center">No hay conversaciones.</div>';
   const n=hilos.filter(h=>h.estado==='Sin atender').length;if($('cnt'))$('cnt').textContent=n?n+' sin atender':'';
 }
 async function openHilo(id){
   hilo=id;const h=hilos.find(x=>x.user_id===id)||{};
-  $('pane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><div><b>'+esc(h.distribuidor||h.user_email)+'</b><div class="muted" style="font-size:12px">'+esc(h.user_nombre||'')+' · '+esc(h.user_email||'')+'</div></div><button class="btn sm" id="close">🔒 Cerrar conversación</button></div><div class="cht" style="height:calc(100vh - 290px)"><div class="box" id="box"></div>'+inputBar()+'</div>';
-  wireInput();$('close').onclick=async()=>{if(!confirm('¿Cerrar la conversación con '+(h.distribuidor||h.user_email)+'? El historial se conserva y se reabre si el distribuidor escribe de nuevo.'))return;
+  $('pane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">'+(EMB?'<button class="btn sm" id="bk">←</button>':'')+'<div style="flex:1"><b>'+esc(h.distribuidor||('Técnico · '+(h.user_nombre||h.user_email)))+'</b><div class="muted" style="font-size:12px">'+esc(h.user_nombre||'')+' · '+esc(h.user_email||'')+'</div></div><button class="btn sm" id="close">🔒 Cerrar conversación</button></div><div class="cht"'+(EMB?'':' style="height:calc(100vh - 290px)"')+'><div class="box" id="box"></div>'+inputBar()+'</div>';
+  if(EMB){$('colL').style.display='none';$('pane').style.display='';$('bk').onclick=()=>{hilo=null;$('pane').style.display='none';$('colL').style.display='';drawList();};}
+  wireInput();$('close').onclick=async()=>{if(!confirm('¿Cerrar la conversación con '+(h.distribuidor||h.user_nombre||h.user_email)+'? El historial se conserva y se reabre si el distribuidor escribe de nuevo.'))return;
     try{await A.rpc('chat_cerrar',{p_user:id});await fetchMsgs(id,false);paint();loadHilos();U.toast('Conversación cerrada','ok');}catch(e){U.toast(e.message,'err');}};
   await fetchMsgs(id,true);paint();drawList();$('txt').focus();
 }
 async function staffView(){
-  $('root').innerHTML='<div class="sp2"><div><div style="display:flex;gap:6px;margin-bottom:8px"><input id="hq" placeholder="Buscar distribuidor…" style="flex:1;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)"><select id="hf" class="btn sm"><option value="todas">Todas</option><option value="sin">Sin atender</option></select></div><div class="muted" style="font-size:12px;margin-bottom:6px;font-weight:700" id="cnt"></div><div class="lst" id="lst"></div></div><div id="pane"><div class="muted" style="padding:40px;text-align:center">Elige una conversación de la lista.</div></div></div>';
+  $('root').innerHTML='<div class="sp2"><div id="colL"><div style="display:flex;gap:6px;margin-bottom:8px"><input id="hq" placeholder="Buscar distribuidor…" style="flex:1;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)"><select id="hf" class="btn sm"><option value="todas">Todas</option><option value="sin">Sin atender</option></select></div><div class="muted" style="font-size:12px;margin-bottom:6px;font-weight:700" id="cnt"></div><div class="lst" id="lst"></div></div><div id="pane"><div class="muted" style="padding:40px;text-align:center">Elige una conversación de la lista.</div></div></div>';
   $('hq').oninput=()=>{q=$('hq').value.trim().toLowerCase();drawList();};$('hf').onchange=()=>{fil=$('hf').value;drawList();};
+  if(EMB)$('pane').style.display='none';
   document.addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(h)openHilo(h.dataset.h);});
   await loadHilos();
   const want=new URLSearchParams(location.search).get('u');if(want&&hilos.some(h=>h.user_id===want))openHilo(want);
@@ -161,7 +165,7 @@ async function staffView(){
     if(n%2===0)loadHilos();},4000);
 }
 (async()=>{
-  me=await A.guard({roles:PortalRoles.ALL});staff=PortalRoles.isStaff(me);
+  me=await A.guard({roles:PortalRoles.ALL});staff=PortalRoles.canEdit(me);
   U.header({title:'GRUPO EPELSA',sub:'Ayuda · Chat con Soporte',icon:'💬',me,back:true});
   if(staff)await staffView();else await userView();
 })();

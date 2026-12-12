@@ -121,6 +121,6 @@ Ejecutar `supabase_incidencias2.sql` y después `supabase_calendario.sql` (repet
 
 ## Ayuda · Chat con Soporte
 - Ejecutar `supabase_chat.sql` (antes que `supabase_calendario.sql`, que añade «chats sin atender» al resumen). Subir `ayuda.html`, `portal-ui.js`, `portal-roles.js`, `index.html` y el resto de páginas (cambia `?v=2026-12-12e`).
-- Un chat continuo por cuenta de distribuidor; cualquier miembro del personal responde (se muestra su nombre) y puede cerrar la conversación (el historial se conserva; se reabre al escribir el distribuidor).
+- Un chat continuo por cuenta. Responden solo administradores (se muestra su nombre); los técnicos hablan con los administradores. Ventana flotante «¿Necesitas ayuda?» abajo a la izquierda en todas las páginas (`PortalUI.help`).
 - Los mensajes se actualizan consultando cada 4 s (sin servicios externos, fácil de migrar). «Soporte en línea» = personal con el portal abierto en los últimos 3 minutos.
 - Adjuntos en el bucket privado `chat` (5 MB).

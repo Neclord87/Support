@@ -51,7 +51,7 @@ function palHTML(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-12f',
+  version:'2026-12-12g',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -85,7 +85,32 @@ const UI={
     if(out)out.onclick=async()=>{await PortalAuth.signOut();location.replace(PortalAuth.HOME);};
     initTheme();syncMode();
     // «Soporte en línea»: el personal envía un latido mientras tiene el portal abierto
-    if(me&&['owner','admin','tech'].indexOf(me.role)>=0&&!UI._hb){UI._hb=1;const hb=()=>{if(!document.hidden)PortalAuth.rpc('soporte_latido').catch(()=>{});};hb();setInterval(hb,90000);}
+    if(me&&['owner','admin'].indexOf(me.role)>=0&&!UI._hb){UI._hb=1;const hb=()=>{if(!document.hidden)PortalAuth.rpc('soporte_latido').catch(()=>{});};hb();setInterval(hb,90000);}
+    UI.help(me);
+  },
+  // Ventana flotante «¿Necesitas ayuda?» (chat con Soporte) · abajo a la izquierda en todas las páginas
+  help(me){
+    if(!me||window.self!==window.top||/(^|\/)ayuda\.html$/.test(location.pathname)||document.getElementById('hlp-btn'))return;
+    if(me.status&&me.status!=='approved')return;
+    const adm=me.role==='owner'||me.role==='admin';
+    const st=document.createElement('style');
+    st.textContent='#hlp-btn{position:fixed;left:16px;bottom:16px;z-index:9000;display:flex;align-items:center;gap:7px;background:var(--blue,#1d4ed8);color:#fff;border:0;border-radius:999px;padding:9px 14px;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28)}#hlp-btn:hover{filter:brightness(1.1)}'+
+      '#hlp-btn .n{background:#dc2626;color:#fff;border-radius:999px;min-width:18px;height:18px;padding:0 5px;font-size:11px;display:none;align-items:center;justify-content:center;animation:hlpP 2.2s ease-in-out infinite}@keyframes hlpP{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}'+
+      '#hlp-win{position:fixed;left:16px;bottom:64px;z-index:9001;width:390px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 90px);background:var(--surf,#fff);border:1px solid var(--bdr,#d8dee9);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);display:none;flex-direction:column;overflow:hidden}#hlp-win.open{display:flex}'+
+      '#hlp-win .hh{background:var(--blue,#1d4ed8);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px;font:700 13px Inter,system-ui,sans-serif}#hlp-win .hh span{flex:1;line-height:1.25}#hlp-win .hh button,#hlp-win .hh a{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:13px;text-decoration:none}#hlp-win iframe{flex:1;border:0;width:100%;background:transparent}'+
+      '@media(max-width:520px){#hlp-win{left:8px;bottom:60px;height:calc(100vh - 80px)}}';
+    document.head.appendChild(st);
+    const b=document.createElement('button');b.id='hlp-btn';b.title='¿Necesitas ayuda? Habla con Soporte online';b.innerHTML='💬 <span>¿Necesitas ayuda?</span><i class="n" id="hlp-n"></i>';
+    const w=document.createElement('div');w.id='hlp-win';w.innerHTML='<div class="hh"><span>¿Necesitas ayuda?<br><small style="font-weight:500;opacity:.9">Habla con Soporte online</small></span><a href="ayuda.html" title="Abrir en pantalla completa">⤢</a><button id="hlp-x" title="Cerrar">✕</button></div><iframe title="Chat con Soporte"></iframe>';
+    document.body.appendChild(b);document.body.appendChild(w);
+    const fr=w.querySelector('iframe');
+    const setN=n=>{const e=document.getElementById('hlp-n');e.textContent=n>9?'9+':n;e.style.display=n>0&&!w.classList.contains('open')?'flex':'none';};
+    const toggle=open=>{w.classList.toggle('open',open);if(open){fr.src='ayuda.html?embed=1';setN(0);}else{fr.src='about:blank';poll();}};
+    b.onclick=()=>toggle(!w.classList.contains('open'));document.getElementById('hlp-x').onclick=()=>toggle(false);
+    const poll=async()=>{if(document.hidden||w.classList.contains('open'))return;
+      try{if(adm){const r=await PortalAuth.rest('chat_hilos?estado=eq.Sin%20atender&select=user_id');setN((r||[]).length);}
+          else setN(+(await PortalAuth.rpc('chat_nuevas'))||0);}catch(e){}};
+    poll();setInterval(poll,30000);
   },
   fmtDate(s){if(!s)return '—';const d=new Date(s);if(isNaN(d))return String(s);
     return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});},

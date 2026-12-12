@@ -115,7 +115,9 @@ language plpgsql stable security definer set search_path = public as $$
 declare arr jsonb; ab int := 0; ob int := 0; ce int := 0; viejos int := 0; tot int := 0; e jsonb; f date; chats int := 0;
 begin
   if not public.is_staff() then raise exception 'Sin permiso'; end if;
-  begin execute 'select count(*) from public.chat_hilos where estado = ''Sin atender''' into chats; exception when others then chats := 0; end;
+  if public.is_admin() then
+    begin execute 'select count(*) from public.chat_hilos where estado = ''Sin atender''' into chats; exception when others then chats := 0; end;
+  end if;
   arr := public._unwrap((select value from public.epelsa_data where key = 'rma_all') -> 'epelsa_rma_data');
   if arr is not null and jsonb_typeof(arr) = 'array' then
     for e in select * from jsonb_array_elements(arr) loop

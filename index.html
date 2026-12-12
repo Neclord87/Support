@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portal de Soporte · Grupo Epelsa</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12f">
+<link rel="stylesheet" href="portal.css?v=2026-12-12g">
 <style>
 .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
   background:linear-gradient(135deg,var(--hd1),var(--hd2) 55%,var(--hd3))}
@@ -150,9 +150,9 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
 
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12f"></script>
-<script src="login-fx.js?v=2026-12-12f"></script>
-<script src="portal-ui.js?v=2026-12-12f"></script>
+<script src="portal-roles.js?v=2026-12-12g"></script>
+<script src="login-fx.js?v=2026-12-12g"></script>
+<script src="portal-ui.js?v=2026-12-12g"></script>
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
@@ -229,10 +229,10 @@ async function boot(){
 
   const DESC={incidencias:'Crea una incidencia y realiza un seguimiento de su estado.',claves:'Hojas de claves para los equipos',calendario:'Vacaciones y festivos de los empleados',avisos:'Correos automáticos de incidencias, solicitudes y RMAs',ayuda:'Habla con un agente de Soporte online'};
   const NAME={claves:'Hojas de claves',avisos:'Configuración email'};
-  const ORDER=['incidencias','mis-rmas','rmas','claves','calendario','documentacion','actualizaciones','ayuda'],ADM=['usuarios','avisos','actividad'];
+  const ORDER=['incidencias','mis-rmas','rmas','claves','calendario','documentacion','actualizaciones'],ADM=['usuarios','avisos','actividad'];
   const all=A.appsFor(me.role);
   const mkCard=a=>'<a class="card app" href="'+a.file+'" data-id="'+a.id+'"><div class="ic">'+a.icon+'</div><div><b>'+U.esc(NAME[a.id]||a.name)+'</b><span class="d">'+U.esc(DESC[a.id]||a.desc)+'</span></div></a>';
-  const main=all.filter(a=>ADM.indexOf(a.id)<0).sort((a,b)=>{const x=ORDER.indexOf(a.id),y=ORDER.indexOf(b.id);return (x<0?99:x)-(y<0?99:y);});
+  const main=all.filter(a=>ADM.indexOf(a.id)<0&&a.id!=='ayuda').sort((a,b)=>{const x=ORDER.indexOf(a.id),y=ORDER.indexOf(b.id);return (x<0?99:x)-(y<0?99:y);});
   const adm=ADM.map(id=>all.find(a=>a.id===id)).filter(Boolean);
   let html=main.map(mkCard).join('');
   if(adm.length&&(me.role==='owner'||me.role==='admin')){
