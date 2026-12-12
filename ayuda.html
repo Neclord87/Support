@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12k">
+<link rel="stylesheet" href="portal.css?v=2026-12-12m">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -38,8 +38,8 @@ body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body
 <main class="wrap"><div class="card" style="padding:16px" id="root"></div></main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12k"></script>
-<script src="portal-ui.js?v=2026-12-12k"></script>
+<script src="portal-roles.js?v=2026-12-12m"></script>
+<script src="portal-ui.js?v=2026-12-12m"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
@@ -144,12 +144,12 @@ function drawList(){
   const l=$('lst');if(!l)return;
   const items=hilos.filter(h=>(fil==='todas'||h.estado==='Sin atender')&&(!q||[h.distribuidor,h.user_email,h.user_nombre].some(v=>String(v||'').toLowerCase().includes(q))))
     .sort((a,b)=>(b.estado==='Sin atender')-(a.estado==='Sin atender')||String(b.updated_at).localeCompare(String(a.updated_at)));
-  l.innerHTML=items.map(h=>'<div class="hi'+(hilo===h.user_id?' on':'')+'" data-h="'+h.user_id+'"><b>'+(h.estado==='Sin atender'?'<span class="dot"></span>':'')+esc(h.distribuidor||('Técnico · '+(h.user_nombre||h.user_email)))+'</b> <span class="badge '+(h.estado==='Sin atender'?'b-warn':h.estado==='Cerrado'?'b-gray':'b-ok')+'" style="float:right">'+h.estado+'</span><div class="u">'+esc(h.user_nombre||h.user_email||'')+'</div><div class="u">'+(h.ultimo_es_soporte?'Tú: ':'')+esc(h.ultimo_texto||'')+'</div><div class="u">'+U.fmtDT(h.updated_at)+'</div></div>').join('')||'<div class="muted" style="padding:16px;text-align:center">No hay conversaciones.</div>';
+  l.innerHTML=items.map(h=>'<div class="hi'+(hilo===h.user_id?' on':'')+'" data-h="'+h.user_id+'"><b>'+(h.estado==='Sin atender'?'<span class="dot"></span>':'')+esc(h.distribuidor||('Empleado · '+(h.user_nombre||h.user_email)))+'</b> <span class="badge '+(h.estado==='Sin atender'?'b-warn':h.estado==='Cerrado'?'b-gray':'b-ok')+'" style="float:right">'+h.estado+'</span><div class="u">'+esc(h.user_nombre||h.user_email||'')+'</div><div class="u">'+(h.ultimo_es_soporte?'Tú: ':'')+esc(h.ultimo_texto||'')+'</div><div class="u">'+U.fmtDT(h.updated_at)+'</div></div>').join('')||'<div class="muted" style="padding:16px;text-align:center">No hay conversaciones.</div>';
   const n=hilos.filter(h=>h.estado==='Sin atender').length;if($('cnt'))$('cnt').textContent=n?n+' sin atender':'';
 }
 async function openHilo(id){
   hilo=id;const h=hilos.find(x=>x.user_id===id)||{};
-  $('pane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">'+(EMB?'<button class="btn sm" id="bk">←</button>':'')+'<div style="flex:1"><b>'+esc(h.distribuidor||('Técnico · '+(h.user_nombre||h.user_email)))+'</b><div class="muted" style="font-size:12px">'+esc(h.user_nombre||'')+' · '+esc(h.user_email||'')+'</div></div><button class="btn sm" id="close">🔒 Cerrar conversación</button></div><div class="cht"'+(EMB?'':' style="height:calc(100vh - 290px)"')+'><div class="box" id="box"></div>'+inputBar()+'</div>';
+  $('pane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">'+(EMB?'<button class="btn sm" id="bk">←</button>':'')+'<div style="flex:1"><b>'+esc(h.distribuidor||('Empleado · '+(h.user_nombre||h.user_email)))+'</b><div class="muted" style="font-size:12px">'+esc(h.user_nombre||'')+' · '+esc(h.user_email||'')+'</div></div><button class="btn sm" id="close">🔒 Cerrar conversación</button></div><div class="cht"'+(EMB?'':' style="height:calc(100vh - 290px)"')+'><div class="box" id="box"></div>'+inputBar()+'</div>';
   if(EMB){$('colL').style.display='none';$('pane').style.display='';$('bk').onclick=()=>{hilo=null;$('pane').style.display='none';$('colL').style.display='';drawList();};}
   wireInput();$('close').onclick=async()=>{if(!confirm('¿Cerrar la conversación con '+(h.distribuidor||h.user_nombre||h.user_email)+'? El historial se conserva y se reabre si el distribuidor escribe de nuevo.'))return;
     try{await A.rpc('chat_cerrar',{p_user:id});await fetchMsgs(id,false);paint();loadHilos();U.toast('Conversación cerrada','ok');}catch(e){U.toast(e.message,'err');}};

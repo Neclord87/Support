@@ -2,7 +2,7 @@
    PORTAL DE SOPORTE · niveles de acceso (se carga después de portal-core.js)
      owner  ★ Administrador principal  · ve y edita todo + Registro de actividad
      admin    Administrador            · ve y edita (botón «Modo edición», sin PIN)
-     tech     Técnico                  · ve todo igual que un administrador, sin editar ni eliminar
+     tech     Empleado                 · ve todo igual que un administrador, sin editar ni eliminar
      user     Usuario / distribuidor   · Incidencias, Mis RMAs, Solicitar RMA
    La seguridad real la impone la base de datos (supabase_roles.sql); esto solo adapta la interfaz.
    ══════════════════════════════════════════════════════════════════ */
@@ -10,7 +10,7 @@
 'use strict';
 var A=window.PortalAuth;
 var STAFF=['owner','admin','tech'], ALL=['owner','admin','tech','user'];
-var LABELS={owner:'★ Administrador principal',admin:'Administrador',tech:'Técnico',user:'Usuario'};
+var LABELS={owner:'★ Administrador principal',admin:'Administrador',tech:'Empleado',user:'Usuario'};
 
 var R={
   STAFF:STAFF, ALL:ALL, LABELS:LABELS,
@@ -42,6 +42,7 @@ if(A&&A.APPS){
     else if(a.id==='mis-rmas')a.roles=['user'];
     else a.roles=STAFF.slice();
     if(a.id==='rmas')a.icon='📦';
+    if(a.id==='calendario')a.name='Calendario de Empleo';
   });
   if(!A.APPS.some(function(a){return a.id==='ayuda';})){
     A.APPS.push({id:'ayuda',name:'Ayuda',icon:'💬',file:'ayuda.html',roles:ALL.slice(),
@@ -135,7 +136,7 @@ function wireReadOnly(app,me){
   safe('lockEditing');safe('updateAuthUI');
   var banner=document.getElementById('edit-mode-banner');if(banner)banner.style.display='none';
 
-  var msg='Tu perfil (Técnico) es de solo consulta: no puedes modificar datos.';
+  var msg='Tu perfil (Empleado) es de solo consulta: no puedes modificar datos.';
   var deny=function(){R.toast('👁 '+msg);};
   /* 2) cualquier petición de edición se rechaza */
   window.reqAuth=deny;window.reqPinConfirm=deny;window.showChangePin=function(){};
@@ -157,7 +158,7 @@ function wireReadOnly(app,me){
   /* 4) etiqueta visible en la cabecera */
   var nav=document.querySelector('header .hnav')||document.querySelector('header');
   if(nav){var b=document.createElement('span');b.className='ro-badge';b.textContent='👁 Solo consulta';
-    b.title='Tu perfil es Técnico: puedes ver todo, pero no modificar ni eliminar.';nav.insertBefore(b,nav.firstChild);}
+    b.title='Tu perfil es Empleado: puedes ver todo, pero no modificar ni eliminar.';nav.insertBefore(b,nav.firstChild);}
 }
 
 R.wire=function(app){

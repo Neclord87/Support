@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usuarios · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12k">
+<link rel="stylesheet" href="portal.css?v=2026-12-12m">
 <style>
 .u-in{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);width:100%;min-width:140px}
 .u-in:disabled{opacity:.55}
@@ -29,7 +29,7 @@ tr.chg td{background:var(--blight)}
     </div>
     <p class="muted" style="font-size:12px;margin-bottom:10px">El <b>distribuidor</b> asignado decide qué RMAs ve el usuario en «Mis RMAs» (se compara sin acentos ni mayúsculas). Elige uno de la lista de la web de RMAs o escríbelo.</p>
     <div style="overflow-x:auto"><table class="t">
-      <thead><tr><th>Usuario</th><th>Empresa indicada</th><th>Distribuidor asignado</th><th>Rol</th><th>Estado</th><th>Contraseña</th><th>Alta</th><th></th></tr></thead>
+      <thead><tr><th>Usuario</th><th>Empresa indicada</th><th>Distribuidor asignado</th><th>Rol</th><th>Departamento</th><th>Estado</th><th>Contraseña</th><th>Alta</th><th></th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
     <div id="empty" class="empty" style="display:none">No hay usuarios en esta vista.</div>
@@ -38,11 +38,13 @@ tr.chg td{background:var(--blight)}
 <datalist id="dl-dist"></datalist>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12k"></script>
-<script src="portal-ui.js?v=2026-12-12k"></script>
+<script src="portal-roles.js?v=2026-12-12m"></script>
+<script src="portal-ui.js?v=2026-12-12m"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let me=null, rows=[], filt='pending';
+const DEPTS=['SAT','Soporte','Exportación','Expediciones','Comercial','Taller','Mantenimiento','Producción','Ingeniería','Desarrollo','Administración'];
+const isStaffRole=v=>v==='tech'||v==='admin'||v==='owner';
 const FILTERS=[['pending','Pendientes'],['approved','Aprobados'],['rejected','Rechazados'],['all','Todos']];
 const BADGE={pending:'b-amb',approved:'b-ok',rejected:'b-warn'}, LBL={pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado'};
 
@@ -63,12 +65,13 @@ function render(){
     const dis=lock?' disabled':'';
     const roleSel=r.role==='owner'
       ?'<select class="u-in f-role" disabled><option value="owner" selected>★ Administrador principal</option></select>'
-      :'<select class="u-in f-role"'+dis+'><option value="user"'+(r.role==='user'?' selected':'')+'>Usuario</option><option value="tech"'+(r.role==='tech'?' selected':'')+'>Técnico</option>'+
+      :'<select class="u-in f-role"'+dis+'><option value="user"'+(r.role==='user'?' selected':'')+'>Usuario</option><option value="tech"'+(r.role==='tech'?' selected':'')+'>Empleado</option>'+
         ((own||r.role==='admin')?'<option value="admin"'+(r.role==='admin'?' selected':'')+'>Administrador</option>':'')+'</select>';
     return '<tr data-id="'+r.id+'"><td><b>'+(r.role==='owner'?'★ ':'')+esc(r.nombre||'—')+'</b><div class="sub">'+esc(r.email)+(self?' · (tú)':'')+(r.telefono?'<br>📞 '+esc(r.telefono):'')+'</div></td>'+
     '<td>'+esc(r.empresa||'—')+'</td>'+
     '<td><input class="u-in f-dist" list="dl-dist" value="'+esc(r.distribuidor||'')+'" placeholder="'+(lock?'—':'Sin asignar')+'" maxlength="160"'+(ed&&!(r.role==='owner'||(r.role==='admin'&&!own))?'':' disabled')+'></td>'+
     '<td>'+roleSel+'</td>'+
+    '<td>'+(lock?'<span class="sub">'+esc(r.departamento||'—')+'</span>':'<select class="u-in f-dep"'+(isStaffRole(r.role)?'':' disabled')+'><option value="">'+(isStaffRole(r.role)?'— elegir —':'—')+'</option>'+DEPTS.map(d=>'<option'+(r.departamento===d?' selected':'')+'>'+d+'</option>').join('')+'</select>')+'</td>'+
     '<td><select class="u-in f-st"'+dis+'>'+['pending','approved','rejected'].map(s=>'<option value="'+s+'"'+(r.status===s?' selected':'')+'>'+LBL[s]+'</option>').join('')+'</select></td>'+
     '<td class="sub" style="white-space:nowrap" title="Las contraseñas se guardan cifradas (hash irreversible): nadie puede verlas, ni siquiera un administrador. Usa «Restablecer contraseña».">🔒 ••••••••<div style="font-size:11px">cifrada</div></td>'+
     '<td class="sub" style="white-space:nowrap">'+U.fmtDate(r.created_at)+'</td>'+
@@ -78,10 +81,11 @@ function render(){
   }).join('');
   $('empty').style.display=list.length?'none':'';
 }
-function rowVals(tr){return {distribuidor:tr.querySelector('.f-dist').value.trim()||null,role:tr.querySelector('.f-role').value,status:tr.querySelector('.f-st').value};}
+function rowVals(tr){const d=tr.querySelector('.f-dep');const v={distribuidor:tr.querySelector('.f-dist').value.trim()||null,role:tr.querySelector('.f-role').value,status:tr.querySelector('.f-st').value};
+  if(d)v.departamento=isStaffRole(v.role)?(d.value||null):null;return v;}
 function dirty(tr){
   const r=rows.find(x=>x.id===tr.dataset.id),v=rowVals(tr);
-  const ch=(v.distribuidor||'')!==(r.distribuidor||'')||v.role!==r.role||v.status!==r.status;
+  const ch=(v.distribuidor||'')!==(r.distribuidor||'')||v.role!==r.role||v.status!==r.status||('departamento' in v&&(v.departamento||'')!==(r.departamento||''));
   tr.classList.toggle('chg',ch);tr.querySelector('[data-a=save]').disabled=!ch;
 }
 async function save(tr,patch){
@@ -93,13 +97,17 @@ async function save(tr,patch){
   }catch(e){U.toast(e.message,'err');}
 }
 document.addEventListener('input',e=>{const tr=e.target.closest('tr[data-id]');if(tr)dirty(tr);});
-document.addEventListener('change',e=>{const tr=e.target.closest('tr[data-id]');if(tr)dirty(tr);});
+document.addEventListener('change',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;
+  if(e.target.classList.contains('f-role')){const d=tr.querySelector('.f-dep');if(d){const st=isStaffRole(e.target.value);d.disabled=!st;d.options[0].textContent=st?'— elegir —':'—';if(!st)d.value='';}}
+  dirty(tr);});
 document.addEventListener('click',async e=>{
   const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return;}
   const b=e.target.closest('[data-a]');if(!b)return;
   const tr=b.closest('tr'),v=rowVals(tr),r=rows.find(x=>x.id===tr.dataset.id);
-  if(b.dataset.a==='save')return save(tr,v);
+  const needDep=x=>(x.role==='tech'||x.role==='admin')&&!x.departamento;
+  if(b.dataset.a==='save'){if(needDep(v)){U.toast('Elige el departamento del empleado','err');return;}return save(tr,v);}
   if(b.dataset.a==='ok'){
+    if(needDep(v)){U.toast('Antes de aprobar, elige el departamento en el que trabaja','err');tr.querySelector('.f-dep').focus();return;}
     if(v.role==='user'&&!v.distribuidor&&!confirm('Este usuario no tiene distribuidor asignado, así que "Mis RMAs" le saldrá vacío.\n¿Aprobar de todos modos?'))return;
     return save(tr,Object.assign(v,{status:'approved'}));
   }

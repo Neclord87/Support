@@ -42,7 +42,7 @@ Súbelos todos **a la misma carpeta** de tu dominio (con https).
 |---|---|
 | ★ **Administrador principal** (`owner`) | Todo lo del administrador + **Registro de actividad** + conceder/retirar el rol de administrador. Solo puede existir **uno** y solo se concede desde Supabase (SQL), nunca desde la web. |
 | **Administrador** (`admin`) | Ve y edita RMAs, Calendario, Passwords, Usuarios (no a otros administradores), Incidencias y Solicitudes. Pulsa **✏️ Modo edición** (sin PIN) para editar. |
-| **Técnico** (`tech`) | Ve **todo** como un administrador (excepto el Registro de actividad), pero **no puede editar ni eliminar nada**. Aparece la etiqueta «👁 Solo consulta». |
+| **Empleado** (`tech`, antes «Técnico») | Ve **todo** como un administrador (excepto el Registro de actividad), pero **no puede editar ni eliminar nada**. Aparece la etiqueta «👁 Solo consulta». |
 | **Usuario** (`user`) | Incidencias, Mis RMAs y Solicitar RMA (como hasta ahora). |
 
 **Cómo se activa (en este orden):**
@@ -129,3 +129,12 @@ Ejecutar `supabase_incidencias2.sql` y después `supabase_calendario.sql` (repet
 - `supabase_usuarios.sql`: eliminar cuentas solo el administrador principal; guarda teléfono y fecha de aceptación de la política de privacidad.
 - `politica-privacidad.html` es un BORRADOR: sustitúyelo por el texto oficial de Grupo Epelsa (o cambia el `src` del iframe `#pol-fr` en `index.html`).
 - Las contraseñas se guardan cifradas (hash irreversible) y no se pueden mostrar; los administradores usan «🔑 Restablecer contraseña» (envía el enlace por correo).
+
+
+## v2.1 · Calendario de Empleo y departamentos
+- «Calendario Laboral» pasa a llamarse **Calendario de Empleo**; el nivel «Técnico» pasa a llamarse **Empleado** (el valor interno sigue siendo `tech`).
+- **SQL:** ejecutar `supabase_departamentos.sql` (añade `profiles.departamento`, obliga a elegir departamento al dar el rol Empleado/Administrador o aprobarlo, y crea `set_mi_departamento`).
+- En **Usuarios** hay una columna *Departamento*: es obligatoria para aprobar/guardar a un Empleado o Administrador.
+- Al abrir el Calendario un administrador, cada empleado/administrador con departamento se **añade automáticamente** (nombre, departamento, correo; 22 días, 22,5 h, 16 h por defecto). El departamento del perfil manda: si se cambia en Usuarios, se actualiza en el calendario.
+- Un **Empleado** solo ve su departamento (personas, eventos y peticiones); administradores y principal ven todos. Quien no tenga departamento (p. ej. el principal) ve un aviso para elegirlo.
+- Nota: la restricción por departamento es de la interfaz; los datos del calendario siguen en `epelsa_data`, legibles por el personal.

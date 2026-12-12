@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Configuración email · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12k">
+<link rel="stylesheet" href="portal.css?v=2026-12-12m">
 <style>
 .wrap2{max-width:860px;margin:0 auto}
 .sec{padding:18px 20px;margin-bottom:14px}
@@ -82,8 +82,8 @@ details ol{margin:8px 0 0 20px;font-size:13px;line-height:1.6}
 </main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12k"></script>
-<script src="portal-ui.js?v=2026-12-12k"></script>
+<script src="portal-roles.js?v=2026-12-12m"></script>
+<script src="portal-ui.js?v=2026-12-12m"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let me=null, cfg={};
@@ -100,7 +100,7 @@ const EVENTOS=[
     ['sol_resuelta','Su solicitud de RMA es aprobada o rechazada',''],
     ['rma_estado','Cambia el estado de uno de sus RMAs','Abierto → En observación → Cerrado'],
     ['cuenta_aprobada','Su cuenta ha sido aprobada',''],
-    ['cal_resuelta','Su petición de vacaciones o días es aprobada o rechazada','Al técnico o administrador que la pidió']]]];
+    ['cal_resuelta','Su petición de vacaciones o días es aprobada o rechazada','Al empleado o administrador que la pidió']]]];
 function drawEv(){
   const ev=cfg.eventos||{};
   $('evs').innerHTML=EVENTOS.map(([g,l])=>'<div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.4px;font-weight:700;margin:10px 0 2px">'+g+'</div>'+

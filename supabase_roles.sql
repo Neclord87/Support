@@ -66,6 +66,7 @@ create policy sol_select on public.rma_solicitudes for select to authenticated
   using (public.is_staff() or (user_id = auth.uid() and public.is_approved()));
 
 -- 3) REGLAS SOBRE QUIÉN PUEDE CAMBIAR ROLES (el servidor las impone, no la web) ──
+alter table public.profiles add column if not exists departamento text check (char_length(departamento) <= 60);
 create or replace function public.profiles_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -79,12 +80,17 @@ begin
   if new.role <> old.role and (new.role = 'admin' or old.role = 'admin') and not public.is_owner() then
     raise exception 'Solo el administrador principal puede conceder o retirar el rol de administrador';
   end if;
-  if old.role = 'admin' and not public.is_owner()
-     and (new.status <> old.status or new.distribuidor is distinct from old.distribuidor) then
+  if old.role = 'admin' and not public.is_owner() and old.id <> auth.uid()
+     and (new.status <> old.status or new.distribuidor is distinct from old.distribuidor
+          or new.departamento is distinct from old.departamento) then
     raise exception 'Solo el administrador principal puede modificar a otros administradores';
   end if;
   if old.id = auth.uid() and (new.role <> old.role or new.status <> old.status) then
     raise exception 'No puedes cambiar tu propio rol o estado';
+  end if;
+  if new.role in ('tech','admin') and coalesce(btrim(new.departamento),'') = ''
+     and (new.role is distinct from old.role or (new.status = 'approved' and old.status is distinct from 'approved')) then
+    raise exception 'Elige el departamento del empleado antes de asignar el rol o aprobarlo';
   end if;
   return new;
 end $$;
