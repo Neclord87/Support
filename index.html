@@ -262,7 +262,7 @@ async function loadKpis(me){
     if(PortalRoles.isStaff(me)){
       const r=await A.rpc('resumen_portal');if(!r)return;
       const det=[];if(+r.rmas_observacion)det.push(pl(+r.rmas_observacion,'en observación','en observación'));if(+r.rmas_antiguos)det.push(pl(+r.rmas_antiguos,'lleva más de 30 días','llevan más de 30 días'));
-      AL.push(al('incidencias.html',r.inc_sin_responder,r.inc_sin_responder==1?'Incidencia sin responder':'Incidencias sin responder',r.inc_en_curso?pl(+r.inc_en_curso,'más en curso','más en curso'):'Esperan una respuesta de Soporte',{zero:'todas atendidas'}));
+      AL.push(al('incidencias.html',r.inc_sin_responder,r.inc_sin_responder==1?'Incidencia sin responder':'Incidencias sin responder',r.inc_en_curso?pl(+r.inc_en_curso,'más en seguimiento','más en seguimiento'):'Esperan una respuesta de Soporte',{zero:'todas atendidas'}));
       AL.push(al('rmas.html?sol=1',r.solicitudes,r.solicitudes==1?'Solicitud de RMA por aprobar':'Solicitudes de RMA por aprobar','Enviadas por distribuidores'));
       AL.push(al('usuarios.html',r.cuentas,r.cuentas==1?'Cuenta por aprobar':'Cuentas por aprobar','Registros nuevos'));
       if(r.cal_pendientes!==undefined){

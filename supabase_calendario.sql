@@ -129,7 +129,7 @@ begin
   return jsonb_build_object(
     'rmas_total', tot, 'rmas_abiertos', ab, 'rmas_observacion', ob, 'rmas_cerrados', ce, 'rmas_antiguos', viejos,
     'inc_sin_responder', (select count(*) from public.incidencias where estado = 'Abierta'),
-    'inc_en_curso',      (select count(*) from public.incidencias where estado = 'En curso'),
+    'inc_en_curso',      (select count(*) from public.incidencias where estado in ('Pendiente de confirmar','Escalada a I+D')),
     'solicitudes',       (select count(*) from public.rma_solicitudes where estado = 'Pendiente'),
     'cuentas',           (select count(*) from public.profiles where status = 'pending'),
     'cal_pendientes',    (select count(*) from public.cal_peticiones where estado = 'Pendiente'),

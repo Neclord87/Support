@@ -34,8 +34,10 @@ tr.row{cursor:pointer}
       <button class="btn pri" id="btn-new">＋ Nueva incidencia</button>
       <div class="chips" id="chips"></div>
       <select id="fpri" class="btn sm" style="display:none"><option value="">Todas las prioridades</option><option>Urgente</option><option>Alta</option><option>Normal</option><option>Baja</option></select>
-      <input id="q" class="grow" placeholder="Buscar…">
+      <select id="sortby" class="btn sm" style="display:none" title="Ordenar por"><option value="estado">Ordenar: Estado (agrupado)</option><option value="fecha">Ordenar: Última actividad</option><option value="num">Ordenar: Nº de ticket</option><option value="dist">Ordenar: Distribuidor</option><option value="pri">Ordenar: Prioridad</option></select>
+      <input id="q" class="grow" placeholder="Buscar por nº de incidencia, asunto, modelo, serie…">
       <button class="btn sm" id="reload">↻ Actualizar</button>
+      <button class="btn sm" id="btn-edit" style="display:none" title="Solo el administrador principal">✏️ Modo edición</button>
     </div>
     <div style="overflow-x:auto"><table class="t">
       <thead><tr id="thr"></tr></thead><tbody id="tb"></tbody>
@@ -48,10 +50,9 @@ tr.row{cursor:pointer}
   <h2>🛠️ Nueva incidencia</h2>
   <form id="f-n" class="fgrid">
     <div class="fg full"><label>Asunto *</label><input id="n-asunto" required minlength="3" maxlength="200" placeholder="Resumen breve del problema"></div>
-    <div class="fg"><label>Categoría</label><select id="n-cat"><option>Avería de equipo</option><option>Software / actualización</option><option>Consulta técnica</option><option>Etiquetas y plantillas</option><option>Otro</option></select></div>
-    <div class="fg"><label>Prioridad</label><select id="n-pri"><option>Baja</option><option selected>Normal</option><option>Alta</option><option>Urgente</option></select></div>
-    <div class="fg"><label>Modelo de equipo</label><input id="n-mod" maxlength="120" placeholder="Ej. TouchScale XS 22 RL"></div>
-    <div class="fg"><label>Nº de serie</label><input id="n-ser" maxlength="120" placeholder="909090ABC"></div>
+    <div class="fg"><label>Categoría *</label><select id="n-cat" required><option value="">— Elige una —</option><option>Consulta</option><option>Hardware</option><option>Software</option><option>Etiquetas</option><option>Otros</option></select></div>
+    <div class="fg"><label>Modelo de equipo</label><select id="n-mod"><option value="">— Elige el modelo —</option></select><input id="n-mod2" maxlength="120" placeholder="Escribe el modelo" style="display:none;margin-top:6px"></div>
+    <div class="fg full"><label>Nº de serie *</label><input id="n-ser" required maxlength="120" placeholder="909090ABC"></div>
     <div class="fg full" id="n-rmaw" style="display:none"><label>RMA relacionado (opcional)</label><select id="n-rma"><option value="">— Ninguno —</option></select></div>
     <div class="fg full"><label>Descripción *</label><textarea id="n-desc" required maxlength="8000" placeholder="Explica qué ocurre, desde cuándo y qué has probado…"></textarea></div>
     <div class="fg full"><label>Adjuntar archivos (opcional)</label><input type="file" id="n-files" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.log,.csv,.zip,.doc,.docx,.xls,.xlsx"><div class="fl">Máx. 5 archivos de 5 MB: imágenes, PDF, TXT/LOG, CSV, ZIP, Word o Excel.</div><div class="fl" id="n-fl"></div></div>
@@ -100,73 +101,131 @@ async function openFile(path,name,mime){
   }catch(e){U.toast(e.message,'err');}
 }
 const attHtml=list=>list.length?'<div class="att">'+list.map(a=>'<a data-att="'+a.id+'" title="'+esc(a.nombre)+'">📎 '+esc(a.nombre.length>32?a.nombre.slice(0,29)+'…':a.nombre)+' <span class="muted">('+fsize(a.size)+')</span></a>').join('')+'</div>':'';
-const ESTADOS=['Abierta','En curso','Resuelta','Cerrada'];
-const EB={'Abierta':'b-blue','En curso':'b-amb','Resuelta':'b-ok','Cerrada':'b-gray'};
+const ESTADOS=['Abierta','Pendiente de confirmar','Escalada a I+D','Resuelta','Cerrada'];
+const ELBL={'Abierta':'Abierta · pendiente de respuesta'};
+const EB={'Abierta':'b-blue','Pendiente de confirmar':'b-amb','Escalada a I+D':'b-warn','Resuelta':'b-ok','Cerrada':'b-gray'};
 const PB={'Baja':'b-gray','Normal':'b-blue','Alta':'b-amb','Urgente':'b-warn'};
-const FILTERS=[['open','Activas'],['done','Resueltas / cerradas'],['all','Todas']];
-const isOpen=r=>r.estado==='Abierta'||r.estado==='En curso';
+const FILTERS=[['open','Activas'],['reab','Reabiertas'],['done','Resueltas / cerradas'],['all','Todas']];
+const isOpen=r=>r.estado!=='Resuelta'&&r.estado!=='Cerrada';
+const inF=(r,k)=>k==='all'||(k==='open'?isOpen(r):k==='reab'?(!!r.reabierta_de&&isOpen(r)):!isOpen(r));
+let sortby='estado', delMode=false, owner=false;
+const PRI_ORD={Urgente:0,Alta:1,Normal:2,Baja:3};
 
+function sorted(list){
+  const by=(f,dir=1)=>list.sort((x,y)=>{const a=f(x),b=f(y);return (a<b?-1:a>b?1:0)*dir});
+  if(!admin||sortby==='fecha')return by(r=>r.updated_at||'',-1);
+  if(sortby==='num')return by(r=>+r.id,-1);
+  if(sortby==='dist')return list.sort((x,y)=>String(x.distribuidor||'~').localeCompare(String(y.distribuidor||'~'),'es')||y.id-x.id);
+  if(sortby==='pri')return list.sort((x,y)=>(PRI_ORD[x.prioridad]-PRI_ORD[y.prioridad])||String(y.updated_at).localeCompare(String(x.updated_at)));
+  return list.sort((x,y)=>(ESTADOS.indexOf(x.estado)-ESTADOS.indexOf(y.estado))||String(y.updated_at).localeCompare(String(x.updated_at)));
+}
 function render(){
-  const c=k=>k==='all'?rows.length:rows.filter(r=>k==='open'?isOpen(r):!isOpen(r)).length;
-  $('chips').innerHTML=FILTERS.map(([k,n])=>'<button class="chip'+(filt===k?' on':'')+'" data-f="'+k+'">'+n+' ('+c(k)+')</button>').join('');
-  const q=$('q').value.trim().toLowerCase();
+  if(admin)$('chips').innerHTML=FILTERS.map(([k,n])=>'<button class="chip'+(filt===k?' on':'')+'" data-f="'+k+'">'+n+' ('+rows.filter(r=>inF(r,k)).length+')</button>').join('');
+  const q=$('q').value.trim().toLowerCase().replace(/^#/,'');
   const fp=$('fpri').value;
-  const list=rows.filter(r=>(!fp||r.prioridad===fp)&&(filt==='all'||(filt==='open'?isOpen(r):!isOpen(r)))&&(!q||[r.id,r.asunto,r.rma_id,r.user_email,r.distribuidor,r.modelo,r.num_serie,r.categoria].some(v=>String(v||'').toLowerCase().includes(q))));
-  $('thr').innerHTML='<th>Nº</th><th>Fecha</th><th>Asunto</th>'+(admin?'<th>Usuario</th>':'')+'<th>Prioridad</th><th>Estado</th><th>Actualizada</th>';
-  $('tb').innerHTML=list.map(r=>'<tr class="row" data-id="'+r.id+'"><td class="mono">#'+r.id+'</td><td>'+U.fmtDate(r.created_at)+'</td><td><b>'+esc(r.asunto)+'</b>'+(unread.has(+r.id)?' <span class="badge b-warn" style="margin-left:6px">💬 Nueva respuesta</span>':'')+'<div class="muted" style="font-size:12px">'+esc(r.categoria||'')+(r.modelo?' · '+esc(r.modelo):'')+(r.rma_id?' · 📦 '+esc(r.rma_id):'')+'</div></td>'+
-    (admin?'<td>'+esc(r.distribuidor||'—')+'<div class="muted" style="font-size:12px">'+esc(r.user_email||'')+'</div></td>':'')+
-    '<td><span class="badge '+PB[r.prioridad]+'">'+r.prioridad+'</span></td><td><span class="badge '+EB[r.estado]+'">'+r.estado+'</span></td><td class="muted">'+U.fmtDT(r.updated_at)+'</td></tr>').join('');
+  const list=sorted(rows.filter(r=>(!admin||inF(r,filt))&&(!fp||r.prioridad===fp)&&(!q||[r.id,r.asunto,r.rma_id,r.user_email,r.distribuidor,r.modelo,r.num_serie,r.categoria].some(v=>String(v||'').toLowerCase().includes(q)))));
+  const cols=6+(admin?2:0)+(delMode?1:0);
+  $('thr').innerHTML='<th>Nº</th><th>Fecha</th><th>Asunto</th>'+(admin?'<th>Distribuidor</th>':'')+'<th>Modelo</th>'+(admin?'<th>Prioridad</th>':'')+'<th>Estado</th><th>Actualizada</th>'+(delMode?'<th></th>':'');
+  let html='',last=null;
+  list.forEach(r=>{
+    if(admin&&sortby==='estado'&&r.estado!==last){last=r.estado;const n=list.filter(x=>x.estado===r.estado).length;
+      html+='<tr class="grp"><td colspan="'+cols+'" style="background:var(--surf);font-weight:700;font-size:12px;letter-spacing:.3px"><span class="badge '+EB[r.estado]+'">'+esc(ELBL[r.estado]||r.estado)+'</span> <span class="muted">'+n+'</span></td></tr>';}
+    html+='<tr class="row" data-id="'+r.id+'"><td class="mono">#'+r.id+'</td><td>'+U.fmtDate(r.created_at)+'</td><td><b>'+esc(r.asunto)+'</b>'+(r.reabierta_de?' <span class="badge b-amb" style="margin-left:6px">🔁 Reabierta de #'+r.reabierta_de+'</span>':'')+(unread.has(+r.id)?' <span class="badge b-warn" style="margin-left:6px">💬 Nueva respuesta</span>':'')+'<div class="muted" style="font-size:12px">'+esc(r.categoria||'')+(r.num_serie?' · S/N '+esc(r.num_serie):'')+(r.rma_id?' · 📦 '+esc(r.rma_id):'')+'</div></td>'+
+      (admin?'<td>'+esc(r.distribuidor||'—')+'<div class="muted" style="font-size:12px">'+esc(r.user_email||'')+'</div></td>':'')+
+      '<td>'+esc(r.modelo||'—')+'</td>'+(admin?'<td><span class="badge '+PB[r.prioridad]+'">'+r.prioridad+'</span></td>':'')+
+      '<td><span class="badge '+EB[r.estado]+'">'+r.estado+'</span></td><td class="muted">'+U.fmtDT(r.updated_at)+'</td>'+(delMode?'<td><button class="btn sm bad" data-del="'+r.id+'" title="Eliminar">🗑</button></td>':'')+'</tr>';
+  });
+  $('tb').innerHTML=html;
   const e=$('empty');e.style.display=list.length?'none':'';
   e.textContent=rows.length?'No hay incidencias en esta vista.':(admin?'Aún no hay incidencias.':'Todavía no has creado ninguna incidencia. Pulsa «Nueva incidencia».');
+}
+function canUserReply(r,msgs){
+  if(!isOpen(r))return false;
+  const v=msgs.filter(m=>!m.interna);
+  return v.length>0&&!!v[v.length-1].es_admin;
 }
 async function openDetail(id){
   const r=rows.find(x=>x.id==id);if(!r)return;cur=r;
   let msgs=[],atts=[];
-  try{msgs=await A.rest('incidencia_msgs?incidencia_id=eq.'+id+'&select=*&order=created_at.asc');}catch(e){U.toast(e.message,'err');}
+  try{msgs=await A.rest('incidencia_msgs?incidencia_id=eq.'+id+'&select=*&order=created_at.asc')||[];}catch(e){U.toast(e.message,'err');}
   try{atts=await A.rest('incidencia_adjuntos?incidencia_id=eq.'+id+'&select=*&order=created_at.asc')||[];}catch(e){atts=[];}
   window._atts=atts;
   if(!admin){A.rpc('marcar_vista',{p_id:+id}).then(()=>{unread.delete(+id);render();}).catch(()=>{});}
+  const closed=!isOpen(r), canReply=admin||canUserReply(r,msgs);
+  let box='';
+  if(canReply){
+    box='<div class="fg" style="margin-top:12px"><label>'+(admin?'Respuesta de Soporte':'Añadir respuesta')+'</label><textarea id="d-reply" maxlength="8000" style="min-height:70px"></textarea></div>'+
+      '<div class="fg"><input type="file" id="d-files" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.log,.csv,.zip,.doc,.docx,.xls,.xlsx"><div class="fl">Opcional · máx. 5 archivos de 5 MB.</div></div>'+
+      (admin?'<label style="display:flex;gap:7px;align-items:center;font-size:13px;margin-top:6px"><input type="checkbox" id="d-int"> 🔒 Nota interna (el distribuidor no la ve ni recibe aviso)</label>':'');
+  }else if(closed){
+    box='<p class="muted" style="margin-top:10px">Esta incidencia está '+r.estado.toLowerCase()+'. Si el problema continúa, usa «Reabrir incidencia»: se creará una nueva con el mismo modelo y nº de serie.</p>';
+  }else{
+    box='<p class="muted" style="margin-top:10px">⏳ A la espera de respuesta de Soporte. Cuando respondan podrás escribir de nuevo o consultar el estado aquí.</p>';
+  }
+  const stSel=admin&&!closed||admin&&closed?'<label class="muted" style="font-size:12px">Estado</label><select id="d-st" class="btn sm" style="font-weight:600">'+ESTADOS.map(s=>'<option'+(s===(r.estado==='Abierta'?'Pendiente de confirmar':r.estado)?' selected':'')+' value="'+s+'">'+(s==='Abierta'?'Abierta (pendiente de respuesta)':s)+'</option>').join('')+'</select><button class="btn sm" id="d-stsave">Guardar estado</button>':'';
   $('d-body').innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px"><h2 style="margin:0">#'+r.id+' · '+esc(r.asunto)+'</h2><span class="badge '+EB[r.estado]+'">'+r.estado+'</span></div>'+
     '<div class="kv"><b>Creada</b><span>'+U.fmtDT(r.created_at)+'</span>'+(admin?'<b>Usuario</b><span>'+esc(r.user_email||'')+(r.distribuidor?' · '+esc(r.distribuidor):'')+'</span>':'')+
-    '<b>Categoría</b><span>'+esc(r.categoria||'—')+'</span><b>Prioridad</b><span><span class="badge '+PB[r.prioridad]+'">'+r.prioridad+'</span></span>'+
+    '<b>Categoría</b><span>'+esc(r.categoria||'—')+'</span>'+
+    (admin?'<b>Prioridad</b><span><select id="d-pri" class="btn sm">'+['Baja','Normal','Alta','Urgente'].map(p=>'<option'+(p===r.prioridad?' selected':'')+'>'+p+'</option>').join('')+'</select></span>':'')+
     '<b>Modelo</b><span>'+esc(r.modelo||'—')+'</span><b>Nº de serie</b><span class="mono">'+esc(r.num_serie||'—')+'</span>'+
-    '<b>RMA</b><span>'+(r.rma_id?(admin?'<a class="rmal" id="d-rmago">📦 '+esc(r.rma_id)+'</a>':'📦 '+esc(r.rma_id)):'—')+(edit?' <button class="btn sm" id="d-rmaed" style="margin-left:8px">'+(r.rma_id?'Cambiar':'Vincular RMA')+'</button>':'')+'</span></div>'+
+    (r.reabierta_de?'<b>Origen</b><span>🔁 Reabierta de la incidencia '+(admin||rows.some(x=>x.id===r.reabierta_de)?'<a class="rmal" id="d-orig">#'+r.reabierta_de+'</a>':'#'+r.reabierta_de)+'</span>':'')+
+    '<b>RMA</b><span>'+(r.rma_id?(admin?'<a class="rmal" id="d-rmago">📦 '+esc(r.rma_id)+'</a>':'📦 '+esc(r.rma_id)):'—')+(admin?' <button class="btn sm" id="d-rmaed" style="margin-left:8px">'+(r.rma_id?'Cambiar':'Vincular RMA')+'</button>':'')+'</span></div>'+
     '<div class="msg-i other"><div class="h">Descripción inicial</div>'+esc(r.descripcion||'').replace(/\n/g,'<br>')+attHtml(atts.filter(a=>!a.msg_id))+'</div>'+
     msgs.map(m=>'<div class="msg-i '+(m.interna?'nota':(m.user_id===me.id?'mine':'other')+(m.es_admin?' adm':''))+'"><div class="h">'+(m.interna?'🔒 NOTA INTERNA (el distribuidor no la ve) · ':'')+esc(m.autor||'')+(m.es_admin?' · Soporte':'')+' · '+U.fmtDT(m.created_at)+'</div>'+esc(m.texto).replace(/\n/g,'<br>')+attHtml(atts.filter(a=>a.msg_id===m.id))+'</div>').join('')+
-    (admin&&!edit?'<p class="muted" style="margin-top:10px">👁 Perfil de solo consulta: puedes ver la conversación, pero no responder ni cambiar el estado.</p>':
-     r.estado==='Cerrada'&&!admin?'<p class="muted" style="margin-top:10px">Esta incidencia está cerrada. Crea una nueva si el problema continúa.</p>':
-      '<div class="fg" style="margin-top:12px"><label>Añadir respuesta</label><textarea id="d-reply" maxlength="8000" style="min-height:70px"></textarea></div>'+
-        '<div class="fg"><input type="file" id="d-files" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.log,.csv,.zip,.doc,.docx,.xls,.xlsx"><div class="fl">Opcional · máx. 5 archivos de 5 MB.</div></div>'+
-        (edit?'<label style="display:flex;gap:7px;align-items:center;font-size:13px;margin-top:6px"><input type="checkbox" id="d-int"> 🔒 Nota interna (el distribuidor no la ve ni recibe aviso)</label>':''))+
+    box+
     '<div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:12px">'+
-    (edit?'<label class="muted" style="font-size:12px">Estado</label><select id="d-st" class="btn sm" style="font-weight:600">'+ESTADOS.map(s=>'<option'+(s===r.estado?' selected':'')+'>'+s+'</option>').join('')+'</select><button class="btn sm bad" id="d-del">Eliminar</button>':'')+
+    stSel+
+    (closed?'<button class="btn" id="d-reopen">🔁 Reabrir incidencia</button>':'')+
+    (owner&&delMode?'<button class="btn sm bad" id="d-del">🗑 Eliminar</button>':'')+
     '<button class="btn" onclick="PortalUI.closeOv(\'ov-d\')">Cerrar</button>'+
-    ((admin&&!edit)||(r.estado==='Cerrada'&&!admin)?'':'<button class="btn pri" id="d-send">Enviar respuesta</button>')+'</div>';
+    (canReply?'<button class="btn pri" id="d-send">Enviar respuesta</button>':'')+'</div>';
   U.openOv('ov-d');
   const s=$('d-send');if(s)s.onclick=reply;
   const ri=$('d-int');if(ri)ri.onchange=()=>{$('d-reply').style.background=ri.checked?'#fff8e1':'';$('d-send').textContent=ri.checked?'Guardar nota interna':'Enviar respuesta';};
   const rg=$('d-rmago');if(rg)rg.onclick=()=>{try{localStorage.setItem('rma_open_on_load',r.rma_id);}catch(e){}location.href='rmas.html';};
+  const og=$('d-orig');if(og)og.onclick=()=>{if(rows.some(x=>x.id===r.reabierta_de))openDetail(r.reabierta_de);};
   const re=$('d-rmaed');if(re)re.onclick=async()=>{
     const v=prompt('Nº de RMA a vincular (vacío para quitar el vínculo):',r.rma_id||'');if(v===null)return;
     await patch({rma_id:v.trim()||null},'RMA actualizado');openDetail(r.id);};
-  const st=$('d-st');if(st)st.onchange=async()=>{await patch({estado:st.value});};
-  const dl=$('d-del');if(dl)dl.onclick=async()=>{if(!confirm('¿Eliminar definitivamente la incidencia #'+r.id+'?'))return;
-    try{await A.rest('incidencias?id=eq.'+r.id,{method:'DELETE'});U.closeOv('ov-d');await load();U.toast('Eliminada','ok');}catch(e){U.toast(e.message,'err');}};
+  const pr=$('d-pri');if(pr)pr.onchange=async()=>{await patch({prioridad:pr.value},'Prioridad: '+pr.value);};
+  const ss=$('d-stsave');if(ss)ss.onclick=async()=>{await patch({estado:$('d-st').value});openDetail(r.id);};
+  const ro=$('d-reopen');if(ro)ro.onclick=()=>reopen(r);
+  const dl=$('d-del');if(dl)dl.onclick=()=>delTicket(r);
+}
+async function reopen(r){
+  const m=prompt('Motivo de la reapertura (se creará una NUEVA incidencia con el mismo modelo y nº de serie):','');
+  if(m===null)return;if(!m.trim()){U.toast('Indica el motivo de la reapertura','err');return;}
+  try{const nid=await A.rpc('reabrir_incidencia',{p_id:+r.id,p_motivo:m.trim()});
+    U.closeOv('ov-d');await load();U.toast('Incidencia #'+nid+' creada (reabierta de #'+r.id+')','ok');openDetail(nid);}
+  catch(e){U.toast(e.message,'err');}
+}
+async function delTicket(r){
+  if(!owner)return;
+  if(!confirm('¿Eliminar DEFINITIVAMENTE la incidencia #'+r.id+' («'+r.asunto+'»)?\nSe borrarán también sus mensajes y adjuntos. No se puede deshacer.'))return;
+  const t=prompt('Para confirmar, escribe el número de la incidencia ('+r.id+'):','');
+  if(t===null)return;if(String(t).trim().replace('#','')!==String(r.id)){U.toast('El número no coincide: no se ha eliminado nada','err');return;}
+  try{
+    const res=await A.rest('incidencias?id=eq.'+r.id,{method:'DELETE',prefer:'return=representation'});
+    if(!res||!res.length)throw new Error('No se pudo eliminar (¿permiso?).');
+    try{PortalRoles.log&&PortalRoles.log('incidencia','Eliminada incidencia #'+r.id+' · '+r.asunto);}catch(e){}
+    U.closeOv('ov-d');await load();U.toast('Incidencia #'+r.id+' eliminada','ok');
+  }catch(e){U.toast(e.message,'err');}
 }
 async function patch(p,msg){
   try{const res=await A.rest('incidencias?id=eq.'+cur.id,{method:'PATCH',body:p,prefer:'return=representation'});
     if(!res||!res.length)throw new Error('No se pudo actualizar.');
-    Object.assign(cur,res[0]);const i=rows.findIndex(x=>x.id===cur.id);rows[i]=cur;render();U.toast(msg||('Estado: '+cur.estado),'ok');}
-  catch(e){U.toast(e.message,'err');}
+    Object.assign(cur,res[0]);const i=rows.findIndex(x=>x.id===cur.id);rows[i]=cur;render();U.toast(msg||('Estado: '+cur.estado),'ok');return true;}
+  catch(e){U.toast(e.message,'err');return false;}
 }
 async function reply(){
   const t=($('d-reply').value||'').trim();if(!t){U.toast('Escribe una respuesta','err');return;}
   const fi=$('d-files'),bad=fi?checkFiles(fi):'';if(bad){U.toast(bad,'err');return;}
   const interna=!!($('d-int')&&$('d-int').checked);
+  const nuevo=admin&&!interna&&$('d-st')?$('d-st').value:null;
   $('d-send').disabled=true;
   try{const m=await A.rest('incidencia_msgs',{method:'POST',body:{incidencia_id:cur.id,texto:t,interna},prefer:'return=representation'});
     let fails=[];if(fi&&fi.files.length)fails=await uploadFiles(cur.id,m&&m[0]&&m[0].id,fi);
-    if(edit&&!interna&&cur.estado==='Abierta')await patch({estado:'En curso'});
+    if(nuevo&&nuevo!==cur.estado)await patch({estado:nuevo});
     await load();await openDetail(cur.id);
     if(fails.length)U.toast('Enviado, pero fallaron: '+fails.join('; '),'err');else U.toast(interna?'Nota interna guardada':'Respuesta enviada','ok');}
   catch(e){U.toast(e.message,'err');$('d-send').disabled=false;}
@@ -184,9 +243,10 @@ async function load(){
 $('f-n').onsubmit=async e=>{
   e.preventDefault();const b=$('n-send');b.disabled=true;
   try{
-    const body={asunto:$('n-asunto').value.trim(),categoria:$('n-cat').value,prioridad:$('n-pri').value,
-      modelo:$('n-mod').value.trim()||null,num_serie:$('n-ser').value.trim()||null,descripcion:$('n-desc').value.trim(),
+    const body={asunto:$('n-asunto').value.trim(),categoria:$('n-cat').value,
+      modelo:($('n-mod').value==='__otro'?$('n-mod2').value.trim():$('n-mod').value)||null,num_serie:$('n-ser').value.trim(),descripcion:$('n-desc').value.trim(),
       rma_id:$('n-rma').value||null};
+    if(!body.categoria||!body.num_serie){U.toast('Categoría y nº de serie son obligatorios','err');return;}
     const bad=checkFiles($('n-files'));if(bad){U.toast(bad,'err');return;}
     const res=await A.rest('incidencias',{method:'POST',body,prefer:'return=representation'});
     let fails=[];if($('n-files').files.length&&res&&res[0])fails=await uploadFiles(res[0].id,null,$('n-files'));
@@ -196,6 +256,14 @@ $('f-n').onsubmit=async e=>{
 };
 $('btn-new').onclick=()=>U.openOv('ov-n');
 $('fpri').onchange=render;
+$('sortby').onchange=()=>{sortby=$('sortby').value;render();};
+$('n-mod').onchange=()=>{const o=$('n-mod').value==='__otro';$('n-mod2').style.display=o?'':'none';$('n-mod2').required=o;};
+$('btn-edit').onclick=()=>{delMode=!delMode;$('btn-edit').classList.toggle('pri',delMode);$('btn-edit').textContent=delMode?'✏️ Salir del modo edición':'✏️ Modo edición';render();if(delMode)U.toast('Modo edición: aparece 🗑 para eliminar incidencias (con confirmación)');};
+async function loadModelos(){
+  let l=[];try{l=await A.rpc('catalogo_modelos')||[];}catch(e){}
+  l=[...new Set((Array.isArray(l)?l:[]).map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  $('n-mod').innerHTML='<option value="">— Elige el modelo —</option>'+l.map(m=>'<option>'+esc(m)+'</option>').join('')+'<option value="__otro">Otro (escribir a mano)…</option>';
+}
 $('n-ser').addEventListener('change',()=>{ // sugiere el RMA que coincida con el nº de serie
   const v=$('n-ser').value.trim().toLowerCase();if(!v||$('n-rma').value)return;
   const m=myRmas.find(x=>String(x.num_serie||'').toLowerCase().includes(v));if(m)$('n-rma').value=m.id;});
@@ -203,14 +271,17 @@ $('n-files').onchange=()=>{const e=checkFiles($('n-files'));$('n-fl').textConten
 $('q').oninput=render;$('reload').onclick=async()=>{await load();U.toast('Actualizado');};
 document.addEventListener('click',e=>{
   const at=e.target.closest('[data-att]');if(at){const a=(window._atts||[]).find(x=>String(x.id)===at.dataset.att);if(a)openFile(a.path,a.nombre,a.mime);return;}
+  const dd=e.target.closest('[data-del]');if(dd){const r=rows.find(x=>String(x.id)===dd.dataset.del);if(r)delTicket(r);return;}
   const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return;}
   const tr=e.target.closest('tr.row');if(tr)openDetail(tr.dataset.id);
 });
 (async()=>{
-  me=await A.guard({roles:PortalRoles.ALL});admin=PortalRoles.isStaff(me);edit=PortalRoles.canEdit(me);
+  me=await A.guard({roles:PortalRoles.ALL});admin=PortalRoles.isStaff(me);edit=PortalRoles.canEdit(me);owner=PortalRoles.isOwner(me);
   if(admin&&!edit){$('btn-new').style.display='none';}
+  if(owner)$('btn-edit').style.display='';
   U.header({title:'GRUPO EPELSA',sub:'Gestión de incidencias',icon:'🛠️',me,back:true});
-  if(admin)$('fpri').style.display='';
+  if(admin){$('fpri').style.display='';$('sortby').style.display='';}
+  loadModelos();
   if(!admin){try{myRmas=await A.rpc('mis_rmas')||[];}catch(e){myRmas=[];}
     if(myRmas.length){$('n-rmaw').style.display='';$('n-rma').innerHTML='<option value="">— Ninguno —</option>'+myRmas.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.id)+' · '+esc(x.estado||'')+(x.modelo?' · '+esc(x.modelo):'')+(x.num_serie?' · S/N '+esc(x.num_serie):'')+'</option>').join('');}}
   await load();

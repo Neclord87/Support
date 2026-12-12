@@ -200,7 +200,7 @@ create or replace function public.av_inc_estado() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   begin
-    if new.estado is distinct from old.estado and public._ev('inc_estado') then
+    if new.estado is distinct from old.estado and auth.uid() is distinct from new.user_id and public._ev('inc_estado') then
       perform public._send_mail(array[new.user_email], 'Tu incidencia #' || new.id || ' ahora está: ' || new.estado,
         public._mail_html('Tu incidencia #' || new.id || ' → ' || new.estado,
           '<p><b>' || public._h(new.asunto) || '</b></p><p>Estado: ' || public._h(old.estado) || ' → <b>' || public._h(new.estado) || '</b></p>', 'Ver la incidencia'));
@@ -310,7 +310,7 @@ begin
   return jsonb_build_object(
     'rmas_total', tot, 'rmas_abiertos', ab, 'rmas_observacion', ob, 'rmas_cerrados', ce, 'rmas_antiguos', viejos,
     'inc_sin_responder', (select count(*) from public.incidencias where estado = 'Abierta'),
-    'inc_en_curso',      (select count(*) from public.incidencias where estado = 'En curso'),
+    'inc_en_curso',      (select count(*) from public.incidencias where estado in ('Pendiente de confirmar','Escalada a I+D')),
     'solicitudes',       (select count(*) from public.rma_solicitudes where estado = 'Pendiente'),
     'cuentas',           (select count(*) from public.profiles where status = 'pending'));
 end $$;
