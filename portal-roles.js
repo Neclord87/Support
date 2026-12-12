@@ -42,6 +42,10 @@ if(A&&A.APPS){
     else if(a.id==='mis-rmas')a.roles=['user'];
     else a.roles=STAFF.slice();
   });
+  if(!A.APPS.some(function(a){return a.id==='avisos';})){
+    A.APPS.push({id:'avisos',name:'Avisos por email',icon:'✉️',file:'avisos.html',roles:['owner'],
+                 desc:'Correos automáticos de incidencias, solicitudes y RMAs'});
+  }
   if(!A.APPS.some(function(a){return a.id==='actividad';})){
     A.APPS.push({id:'actividad',name:'Registro de actividad',icon:'🧾',file:'actividad.html',roles:['owner'],
                  desc:'Quién ha cambiado qué y cuándo · copia de seguridad'});

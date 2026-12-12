@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avisos por email · Portal de Soporte</title>
+<link rel="stylesheet" href="portal.css?v=2026-12-12b">
+<style>
+.wrap2{max-width:860px;margin:0 auto}
+.sec{padding:18px 20px;margin-bottom:14px}
+.sec h3{font-size:15px;color:var(--navy);margin-bottom:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;padding:8px 10px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);font:inherit}
+.fg textarea{min-height:80px;resize:vertical}
+.hint{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+.ev{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:13.5px}
+.ev:last-child{border-bottom:0}
+.ev input{margin-top:3px}
+.ev small{display:block;color:var(--muted);font-size:11.5px}
+.tg{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;cursor:pointer}
+.tg input{width:20px;height:20px}
+details{margin-top:6px}summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--blue)}
+details ol{margin:8px 0 0 20px;font-size:13px;line-height:1.6}
+.code{background:var(--blight);border-radius:5px;padding:1px 6px;font-size:12px}
+.st-ok{color:#15803d;font-weight:700}.st-bad{color:#b91c1c;font-weight:700}
+@media(max-width:700px){.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main class="wrap wrap2">
+  <div class="card sec">
+    <label class="tg"><input type="checkbox" id="activo"> Activar el envío de avisos por email</label>
+    <p class="hint">Cuando está activado, el servidor envía los correos automáticamente al crearse una incidencia, una solicitud de RMA, al responder Soporte, al cambiar el estado de un RMA, etc. Si lo desactivas, no se envía ninguno.</p>
+  </div>
+
+  <div class="card sec">
+    <h3>1 · Servicio de correo</h3>
+    <div class="row2">
+      <div class="fg"><label>Proveedor</label><select id="prov"><option value="brevo">Brevo (recomendado · gratis hasta 300 correos/día)</option><option value="resend">Resend</option></select></div>
+      <div class="fg"><label>Clave API</label><input id="key" type="password" autocomplete="new-password" placeholder=""><div class="hint" id="key-h"></div></div>
+      <div class="fg"><label>Correo remitente</label><input id="fe" type="email" placeholder="soporte@grupoepelsa.com"><div class="hint">Debe estar verificado en el proveedor.</div></div>
+      <div class="fg"><label>Nombre del remitente</label><input id="fn" placeholder="Soporte Grupo Epelsa"></div>
+    </div>
+    <details><summary>¿Cómo consigo la clave? (Brevo, 5 minutos)</summary>
+      <ol>
+        <li>Crea una cuenta gratuita en <b>brevo.com</b>.</li>
+        <li><b>Remitentes</b>: en <i>Senders, Domains &amp; Dedicated IPs → Senders</i> añade tu correo (p. ej. <span class="code">soporte@grupoepelsa.com</span>) y confírmalo con el enlace que te llega.</li>
+        <li><b>Clave API</b>: arriba a la derecha, tu nombre → <i>SMTP &amp; API → API Keys → Generate a new API key</i>. Cópiala y pégala arriba (empieza por <span class="code">xkeysib-</span>).</li>
+        <li>Pulsa <b>Guardar</b> y luego <b>Enviar correo de prueba</b>.</li>
+      </ol>
+      <p class="hint">Con Resend es igual, pero solo puede enviar a cualquier destinatario si verificas un dominio completo (DNS).</p>
+    </details>
+  </div>
+
+  <div class="card sec">
+    <h3>2 · Destinatarios del equipo</h3>
+    <div class="fg"><label>Correos del equipo (uno por línea)</label><textarea id="dest" placeholder="soporte@grupoepelsa.com&#10;otro@grupoepelsa.com"></textarea>
+      <div class="hint">Reciben los avisos «para el equipo». Los distribuidores reciben los suyos en el correo con el que se registraron.</div></div>
+    <div class="fg" style="margin-top:12px"><label>Dirección del portal (para el botón del correo)</label><input id="url" placeholder="https://tuusuario.github.io/portal/">
+      <div class="hint">Opcional. Si la rellenas, cada correo incluye un botón que abre el portal.</div></div>
+  </div>
+
+  <div class="card sec">
+    <h3>3 · Qué avisos se envían</h3>
+    <div id="evs"></div>
+  </div>
+
+  <div class="card sec" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <button class="btn pri" id="save">💾 Guardar</button>
+    <button class="btn" id="test">✉ Enviar correo de prueba</button>
+    <span class="muted" id="msg" style="font-size:12.5px"></span>
+  </div>
+
+  <div class="card sec">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">Últimos envíos</h3><button class="btn sm" id="rel">↻ Actualizar</button></div>
+    <p class="hint" style="margin:0 0 8px">Estado devuelto por el proveedor de correo. <b>201/200/202</b> = enviado · <b>401/403</b> = clave incorrecta · <b>400</b> = remitente no verificado o datos erróneos.</p>
+    <div style="overflow-x:auto"><table class="t"><thead><tr><th>Fecha</th><th>Estado</th><th>Respuesta</th></tr></thead><tbody id="log"></tbody></table></div>
+    <div class="empty" id="log-e" style="display:none">Todavía no se ha enviado ningún correo.</div>
+  </div>
+</main>
+<div id="toast"></div>
+<script src="portal-core.js"></script>
+<script src="portal-roles.js?v=2026-12-12b"></script>
+<script src="portal-ui.js?v=2026-12-12b"></script>
+<script>
+const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
+let me=null, cfg={};
+const EVENTOS=[
+  ['Para el equipo',[
+    ['inc_nueva','Nueva incidencia','Cuando un distribuidor crea una incidencia'],
+    ['inc_respuesta_usuario','Respuesta del distribuidor en una incidencia',''],
+    ['sol_nueva','Nueva solicitud de RMA','Para que la revises y apruebes'],
+    ['cuenta_nueva','Nueva cuenta pendiente de aprobar','Alguien se ha registrado en el portal']]],
+  ['Para el distribuidor',[
+    ['inc_respuesta_soporte','Soporte responde a su incidencia',''],
+    ['inc_estado','Cambia el estado de su incidencia',''],
+    ['sol_resuelta','Su solicitud de RMA es aprobada o rechazada',''],
+    ['rma_estado','Cambia el estado de uno de sus RMAs','Abierto → En observación → Cerrado'],
+    ['cuenta_aprobada','Su cuenta ha sido aprobada','']]]];
+function drawEv(){
+  const ev=cfg.eventos||{};
+  $('evs').innerHTML=EVENTOS.map(([g,l])=>'<div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.4px;font-weight:700;margin:10px 0 2px">'+g+'</div>'+
+    l.map(([k,n,d])=>'<label class="ev"><input type="checkbox" data-ev="'+k+'"'+(ev[k]===false?'':' checked')+'><span>'+esc(n)+(d?'<small>'+esc(d)+'</small>':'')+'</span></label>').join('')).join('');
+}
+function fill(){
+  $('activo').checked=!!cfg.activo;$('prov').value=cfg.proveedor||'brevo';
+  $('fe').value=cfg.from_email||'';$('fn').value=cfg.from_name||'';$('url').value=cfg.portal_url||'';
+  $('dest').value=(cfg.destinatarios||[]).join('\n');$('key').value='';
+  $('key').placeholder=cfg.tiene_clave?'•••••••• (guardada · déjalo vacío para conservarla)':'Pega aquí la clave API';
+  $('key-h').textContent=cfg.tiene_clave?'✔ Ya hay una clave guardada. Solo escríbela de nuevo si quieres cambiarla.':'Aún no hay clave guardada.';
+  drawEv();
+}
+function collect(){
+  const eventos={};document.querySelectorAll('[data-ev]').forEach(c=>eventos[c.dataset.ev]=c.checked);
+  return {activo:$('activo').checked,proveedor:$('prov').value,from_email:$('fe').value.trim(),from_name:$('fn').value.trim(),
+    portal_url:$('url').value.trim(),api_key:$('key').value.trim(),
+    destinatarios:$('dest').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean),eventos};
+}
+async function load(){
+  try{cfg=await A.rpc('avisos_get')||{};fill();}
+  catch(e){U.toast('No se pudo cargar: '+e.message+(/function|schema cache/i.test(e.message)?' (¿has ejecutado supabase_avisos.sql?)':''),'err');}
+}
+async function save(quiet){
+  const c=collect();
+  if(c.activo&&(!c.from_email||(!c.api_key&&!cfg.tiene_clave))){U.toast('Para activar los avisos falta la clave API y el correo remitente','err');return false;}
+  try{await A.rpc('avisos_set',{cfg:c});await load();if(!quiet)U.toast('Configuración guardada','ok');return true;}
+  catch(e){U.toast(e.message,'err');return false;}
+}
+$('save').onclick=()=>save();
+$('test').onclick=async()=>{
+  const to=prompt('¿A qué correo envío la prueba?',(cfg.destinatarios&&cfg.destinatarios[0])||me.email);if(!to)return;
+  if(!await save(true))return;
+  try{await A.rpc('avisos_test',{p_to:to.trim()});$('msg').textContent='Prueba enviada a '+to+'. Mira «Últimos envíos» en unos segundos.';setTimeout(logs,4000);}
+  catch(e){U.toast(e.message,'err');}
+};
+async function logs(){
+  try{const r=await A.rpc('avisos_ultimos')||[];
+    $('log').innerHTML=r.map(x=>'<tr><td class="muted" style="white-space:nowrap">'+U.fmtDT(x.created)+'</td><td class="'+(x.status_code>=200&&x.status_code<300?'st-ok':'st-bad')+'">'+esc(x.status_code==null?'Enviando…':x.status_code)+'</td><td class="muted" style="font-size:12px;word-break:break-all">'+esc(x.respuesta||'')+'</td></tr>').join('');
+    $('log-e').style.display=r.length?'none':'';}catch(e){}
+}
+$('rel').onclick=logs;
+(async()=>{
+  me=await A.guard({roles:['owner']});
+  U.header({title:'GRUPO EPELSA',sub:'Avisos por email',icon:'✉️',me,back:true});
+  await load();logs();
+})();
+</script>
+</body>
+</html>

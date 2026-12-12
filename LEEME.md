@@ -56,6 +56,23 @@ Súbelos todos **a la misma carpeta** de tu dominio (con https).
 
 **Registro de actividad** (`actividad.html`, solo el principal): el servidor anota automáticamente altas, cambios y borrados de RMAs, calendario, claves (solo el *nombre del campo*, nunca su contenido), usuarios, incidencias y solicitudes, además de cuándo se activa el modo edición. Permite filtrar, exportar a CSV y borrar entradas de más de 30 días.
 
+## Avisos por email y resumen del inicio (v3)
+
+**Resumen del inicio**: arriba de las tarjetas aparecen contadores (RMAs abiertos, incidencias sin responder, solicitudes y cuentas pendientes). Los distribuidores ven los suyos (mis RMAs abiertos, mis incidencias activas, mis solicitudes).
+
+**Avisos por email** (solo el ★ principal, tarjeta «Avisos por email»). Los correos los envía la propia base de datos, sin servidor adicional:
+1. Ejecuta `supabase_avisos.sql` en el SQL Editor (una vez; después de `supabase_roles.sql`).
+2. Crea una cuenta gratuita en **Brevo**, verifica tu correo remitente y genera una **clave API** (la tarjeta lo explica paso a paso).
+3. En el portal › Avisos por email: pega la clave, escribe el remitente y los correos del equipo, marca los avisos que quieres y **Activar**. Pulsa «Enviar correo de prueba».
+4. «Últimos envíos» muestra el código que devuelve Brevo (201 = enviado; 401 = clave incorrecta; 400 = remitente no verificado).
+
+| Aviso | Quién lo recibe |
+|---|---|
+| Nueva incidencia · respuesta del distribuidor · nueva solicitud de RMA · nueva cuenta pendiente | Equipo |
+| Respuesta de Soporte · cambio de estado de la incidencia · solicitud aprobada/rechazada · cambio de estado de un RMA · cuenta aprobada | Distribuidor |
+
+La clave API se guarda en una tabla cerrada: ni la web ni los demás usuarios pueden leerla (la pantalla solo indica si hay una guardada). Si falla el envío, la operación original (crear la incidencia, etc.) nunca se bloquea.
+
 ## Migrar a otro alojamiento
 - **Las páginas** son archivos estáticos: valen en cualquier hosting (GitHub Pages, Netlify, un servidor propio, IIS/Apache/Nginx…). Solo hay que copiar la carpeta.
 - **La conexión** está en un único sitio: `CFG` (URL y clave pública) al principio de `portal-core.js`. Si cambias de proyecto/servidor, se cambia ahí y en nada más.
