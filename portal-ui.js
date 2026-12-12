@@ -60,8 +60,8 @@ function drawRing(cur){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-12x',
-  appVersion:'2.5.3',
+  version:'2026-12-12y',
+  appVersion:'2.5.5',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -89,7 +89,7 @@ const UI={
     const o=document.createElement('div');o.id='out-ov';
     o.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(8,12,24,.68);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:16px';
     o.innerHTML='<div role="dialog" aria-modal="true" style="background:var(--surf,#fff);color:var(--txt,#111);border:1px solid var(--bdr,#d8dee9);border-radius:16px;padding:24px;max-width:380px;width:100%;box-shadow:0 24px 70px rgba(0,0,0,.5);text-align:center;font-family:Inter,system-ui,sans-serif">'+
-      '<div style="font-size:34px;margin-bottom:6px">⏻</div><h3 style="margin:0 0 6px;font-size:18px">Cerrar sesión</h3>'+
+      '<div style="margin-bottom:8px;color:var(--blue,#1d4ed8)"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.4 6.8a8 8 0 1 0 11.2 0"/></svg></div><h3 style="margin:0 0 6px;font-size:18px">Cerrar sesión</h3>'+
       '<p style="margin:0 0 18px;color:var(--muted,#64748b);font-size:14px">¿Está seguro que desea cerrar la sesión?</p>'+
       '<div style="display:flex;gap:10px;justify-content:center"><button class="btn" id="out-no">Cancelar</button><button class="btn bad" id="out-yes">Sí, cerrar sesión</button></div></div>';
     document.body.appendChild(o);
@@ -148,7 +148,7 @@ const UI={
       '#hlp-btn .n{background:#dc2626;color:#fff;border-radius:999px;min-width:18px;height:18px;padding:0 5px;font-size:11px;display:none;align-items:center;justify-content:center;animation:hlpP 2.2s ease-in-out infinite}@keyframes hlpP{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}'+
       '#hlp-win{position:fixed;left:16px;bottom:64px;z-index:9001;width:390px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 90px);background:var(--surf,#fff);border:1px solid var(--bdr,#d8dee9);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);display:none;flex-direction:column;overflow:hidden}#hlp-win.open{display:flex}'+
       '#hlp-win .hh{background:var(--blue,#1d4ed8);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px;font:700 13px Inter,system-ui,sans-serif}#hlp-win .hh span{flex:1;line-height:1.25}#hlp-win .hh button,#hlp-win .hh a{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:13px;text-decoration:none}#hlp-win iframe{flex:1;border:0;width:100%;background:transparent}'+
-      '@media(max-width:520px){#hlp-win{left:8px;bottom:60px;height:calc(100vh - 80px)}}';
+      '@media(max-width:600px){#hlp-win{left:8px;right:8px;top:8px;bottom:62px;width:auto;max-width:none;height:auto;max-height:none}}';
     document.head.appendChild(st);
     const b=document.createElement('button');b.id='hlp-btn';b.title='¿Necesitas ayuda? Habla con Soporte online';b.innerHTML='💬 <span>¿Necesitas ayuda?</span><i class="n" id="hlp-n"></i>';
     const w=document.createElement('div');w.id='hlp-win';w.innerHTML='<div class="hh"><span>¿Necesitas ayuda?<br><small style="font-weight:500;opacity:.9">Habla con Soporte online</small></span><button id="hlp-s" title="Sonido de notificación"></button><a href="ayuda.html" title="Abrir en pantalla completa">⤢</a><button id="hlp-x" title="Cerrar">✕</button></div><iframe title="Chat con Soporte"></iframe>';
