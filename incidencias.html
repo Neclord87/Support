@@ -24,6 +24,9 @@ tr.row{cursor:pointer}
 .att a:hover{border-color:var(--blue)}
 .fl{font-size:12px;color:var(--muted);margin-top:4px}
 .rmal{color:var(--blue);cursor:pointer;font-weight:600;text-decoration:underline}
+.badge.p-baja{background:#dcfce7;color:#166534}.badge.p-normal{background:#dbeafe;color:#1e40af}
+.badge.p-alta{background:#ffedd5;color:#c2410c}.badge.p-crit{background:#dc2626;color:#fff}
+body.dark .badge.p-baja{background:#14532d;color:#bbf7d0}body.dark .badge.p-normal{background:#1e3a8a;color:#bfdbfe}body.dark .badge.p-alta{background:#7c2d12;color:#fed7aa}
 </style>
 </head>
 <body>
@@ -102,8 +105,9 @@ async function openFile(path,name,mime){
 const attHtml=list=>list.length?'<div class="att">'+list.map(a=>'<a data-att="'+a.id+'" title="'+esc(a.nombre)+'">📎 '+esc(a.nombre.length>32?a.nombre.slice(0,29)+'…':a.nombre)+' <span class="muted">('+fsize(a.size)+')</span></a>').join('')+'</div>':'';
 const ESTADOS=['Pendiente','Por confirmar','Resuelto'];
 const ELBL={'Pendiente':'Pendiente · esperando a Soporte','Por confirmar':'Por confirmar · esperando al distribuidor','Resuelto':'Resuelto'};
-const EB={'Pendiente':'b-blue','Por confirmar':'b-amb','Resuelto':'b-gray'};
-const PB={'Baja':'b-gray','Normal':'b-blue','Alta':'b-amb','Crítica':'b-warn'};
+const EB={'Pendiente':'b-blue','Por confirmar':'b-amb','Resuelto':'b-ok'};
+const EI={'Pendiente':'⏳ ','Por confirmar':'❓ ','Resuelto':'✅ '};
+const PB={'Baja':'p-baja','Normal':'p-normal','Alta':'p-alta','Crítica':'p-crit'};
 const FILTERS=[['all','Todas'],['open','Activas'],['reab','Reabiertas'],['done','Resueltas']];
 const isOpen=r=>r.estado!=='Resuelto';
 const inF=(r,k)=>k==='all'||(k==='open'?isOpen(r):k==='reab'?!!r.reabierta_de:!isOpen(r));
@@ -134,11 +138,11 @@ function render(){
   let html='',last=null;
   list.forEach(r=>{
     if(admin&&sortby==='estado'&&r.estado!==last){last=r.estado;const n=list.filter(x=>x.estado===r.estado).length;
-      html+='<tr class="grp"><td colspan="'+cols+'" style="background:var(--surf);font-weight:700;font-size:12px;letter-spacing:.3px"><span class="badge '+EB[r.estado]+'">'+esc(ELBL[r.estado]||r.estado)+'</span> <span class="muted">'+n+'</span></td></tr>';}
+      html+='<tr class="grp"><td colspan="'+cols+'" style="background:var(--surf);font-weight:700;font-size:12px;letter-spacing:.3px"><span class="badge '+EB[r.estado]+'">'+EI[r.estado]+esc(ELBL[r.estado]||r.estado)+'</span> <span class="muted">'+n+'</span></td></tr>';}
     html+='<tr class="row" data-id="'+r.id+'"><td class="mono">#'+r.id+'</td><td>'+U.fmtDate(r.created_at)+'</td><td><b>'+esc(r.asunto)+'</b>'+(r.reabierta_de?' <span class="badge b-amb" style="margin-left:6px">🔁 Reabierta de #'+r.reabierta_de+'</span>':'')+(unread.has(+r.id)?' <span class="badge b-warn" style="margin-left:6px">💬 Nueva respuesta</span>':'')+'<div class="muted" style="font-size:12px">'+esc(r.categoria||'')+(r.num_serie?' · S/N '+esc(r.num_serie):'')+(r.rma_id?' · 📦 '+esc(r.rma_id):'')+'</div></td>'+
       (admin?'<td>'+esc(r.distribuidor||'—')+'<div class="muted" style="font-size:12px">'+esc(r.user_email||'')+'</div></td>':'')+
       '<td>'+esc(r.modelo||'—')+'</td>'+(admin?'<td><span class="badge '+PB[prio(r)]+'">'+prio(r)+'</span></td>':'')+
-      '<td><span class="badge '+EB[r.estado]+'">'+r.estado+'</span></td><td class="muted">'+U.fmtDT(r.updated_at)+'</td>'+(delMode?'<td><button class="btn sm bad" data-del="'+r.id+'" title="Eliminar">🗑</button></td>':'')+'</tr>';
+      '<td><span class="badge '+EB[r.estado]+'">'+EI[r.estado]+r.estado+'</span></td><td class="muted">'+U.fmtDT(r.updated_at)+'</td>'+(delMode?'<td><button class="btn sm bad" data-del="'+r.id+'" title="Eliminar">🗑</button></td>':'')+'</tr>';
   });
   $('tb').innerHTML=html;
   const e=$('empty');e.style.display=list.length?'none':'';
@@ -168,7 +172,7 @@ async function openDetail(id){
     box='<p class="muted" style="margin-top:10px">⏳ A la espera de respuesta de Soporte. Cuando respondan podrás escribir de nuevo o consultar el estado aquí.</p>';
   }
   const stSel=admin&&!closed||admin&&closed?'<label class="muted" style="font-size:12px">Estado</label><select id="d-st" class="btn sm" style="font-weight:600">'+['Por confirmar','Pendiente','Resuelto'].map(s=>'<option'+(s===(r.estado==='Pendiente'?'Por confirmar':r.estado)?' selected':'')+' value="'+s+'">'+s+'</option>').join('')+'</select><button class="btn sm" id="d-stsave">Guardar estado</button>':'';
-  $('d-body').innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px"><h2 style="margin:0">#'+r.id+' · '+esc(r.asunto)+'</h2><span class="badge '+EB[r.estado]+'">'+r.estado+'</span></div>'+
+  $('d-body').innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px"><h2 style="margin:0">#'+r.id+' · '+esc(r.asunto)+'</h2><span class="badge '+EB[r.estado]+'">'+EI[r.estado]+r.estado+'</span></div>'+
     '<div class="kv"><b>Creada</b><span>'+U.fmtDT(r.created_at)+'</span>'+(admin?'<b>Usuario</b><span>'+esc(r.user_email||'')+(r.distribuidor?' · '+esc(r.distribuidor):'')+'</span>':'')+
     '<b>Categoría</b><span>'+esc(r.categoria||'—')+'</span>'+
     (admin?'<b>Prioridad</b><span><span class="badge '+PB[prio(r)]+'">'+prio(r)+'</span> <span class="muted" style="font-size:11px">(automática por antigüedad)</span></span>':'')+

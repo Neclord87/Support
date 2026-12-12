@@ -71,6 +71,9 @@ body.dark .tick .tt a b{color:#fbbf24}
 body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
 .app .pends{position:absolute;top:10px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .app .pends .pend{position:static}
+@keyframes pendPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(220,38,38,.35)}50%{opacity:.72;box-shadow:0 0 0 5px rgba(220,38,38,0)}}
+.pend{animation:pendPulse 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pend{animation:none}}
 .hide{display:none!important}
 @media(max-width:700px){.apps{grid-template-columns:1fr}.app{padding:16px}}
 </style>
@@ -220,8 +223,9 @@ async function boot(){
   $('hello').textContent='Hola, '+(me.nombre||me.email.split('@')[0]);
   const R=PortalRoles;
 
+  const DESC={incidencias:'Crea una incidencia y realiza un seguimiento de su estado.'};
   const apps=A.appsFor(me.role);
-  $('apps').innerHTML=apps.map(a=>'<a class="card app" href="'+a.file+'" data-id="'+a.id+'"><div class="ic">'+a.icon+'</div><div><b>'+U.esc(a.name)+'</b><span class="d">'+U.esc(a.desc)+'</span></div></a>').join('');
+  $('apps').innerHTML=apps.map(a=>'<a class="card app" href="'+a.file+'" data-id="'+a.id+'"><div class="ic">'+a.icon+'</div><div><b>'+U.esc(a.name)+'</b><span class="d">'+U.esc(DESC[a.id]||a.desc)+'</span></div></a>').join('');
   loadKpis(me);
   if(params.get('denied'))U.toast('No tienes acceso a esa sección','err');
 }
