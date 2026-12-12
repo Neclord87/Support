@@ -280,9 +280,9 @@ async function loadKpis(me){
         A.rest('incidencias?estado=in.(Abierta,En%20curso)&select=id').catch(()=>[]),
         A.rest('rma_solicitudes?estado=eq.Pendiente&select=id').catch(()=>[]),
         A.rpc('mis_rmas').catch(()=>[]),
-        A.rest('incidencia_msgs?es_admin=eq.true&select=id').catch(()=>[])]);
-      const ab=(rm||[]).filter(x=>x.estado!=='Cerrado'),ni=(inc||[]).length,ns=(sol||[]).length,nr=(resp||[]).length;
-      AL.push(al('incidencias.html',nr,nr==1?'Respuesta recibida de Soporte':'Respuestas recibidas de Soporte','En tus incidencias',{btn:'Ver respuestas',zero:'ninguna todavía'}));
+        A.rpc('respuestas_nuevas').catch(()=>0)]);
+      const ab=(rm||[]).filter(x=>x.estado!=='Cerrado'),ni=(inc||[]).length,ns=(sol||[]).length,nr=(+resp)||0;
+      AL.push(al('incidencias.html',nr,nr==1?'Respuesta recibida de Soporte':'Respuestas recibidas de Soporte','Sin leer en tus incidencias',{btn:'Ver respuestas',zero:'ninguna nueva'}));
       AL.push(al('incidencias.html',ni,ni==1?'Incidencia activa':'Incidencias activas','En seguimiento por Soporte',{zero:'ninguna abierta'}));
       AL.push(al('mis-rmas.html',ns,ns==1?'Solicitud de RMA pendiente':'Solicitudes de RMA pendientes','Esperando respuesta de Soporte',{zero:'ninguna'}));
       AL.push(al('mis-rmas.html',ab.length,ab.length==1?'RMA abierto':'RMAs abiertos',(rm||[]).length+' en total',{info:true,zero:'ninguno abierto'}));

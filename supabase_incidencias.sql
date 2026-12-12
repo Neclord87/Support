@@ -169,3 +169,39 @@ end $b$;
 $fn$;
   end if;
 end $outer$;
+
+-- 6) «VISTO»: respuestas de Soporte leídas por el distribuidor ──────────
+--  Cuando el distribuidor abre una incidencia queda anotada la hora; las respuestas de Soporte
+--  posteriores a esa hora cuentan como «nuevas». Funciona en cualquier dispositivo.
+create table if not exists public.incidencia_vistas (
+  incidencia_id bigint not null references public.incidencias(id) on delete cascade,
+  user_id       uuid   not null,
+  visto_at      timestamptz not null default now(),
+  primary key (incidencia_id, user_id)
+);
+alter table public.incidencia_vistas enable row level security;
+drop policy if exists vistas_select on public.incidencia_vistas;
+create policy vistas_select on public.incidencia_vistas for select to authenticated using (user_id = auth.uid());
+revoke all on public.incidencia_vistas from anon;
+grant select on public.incidencia_vistas to authenticated;      -- se escribe solo con marcar_vista()
+
+create or replace function public.marcar_vista(p_id bigint) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not exists (select 1 from public.incidencias where id = p_id and user_id = auth.uid()) then return; end if;
+  insert into public.incidencia_vistas(incidencia_id, user_id, visto_at) values (p_id, auth.uid(), now())
+  on conflict (incidencia_id, user_id) do update set visto_at = now();
+end $$;
+revoke all on function public.marcar_vista(bigint) from public, anon;
+grant execute on function public.marcar_vista(bigint) to authenticated;
+
+create or replace function public.respuestas_nuevas() returns integer
+language sql stable security definer set search_path = public as $$
+  select count(*)::int
+  from public.incidencia_msgs m
+  join public.incidencias i on i.id = m.incidencia_id and i.user_id = auth.uid()
+  left join public.incidencia_vistas v on v.incidencia_id = i.id and v.user_id = auth.uid()
+  where m.es_admin and not coalesce(m.interna, false) and m.created_at > coalesce(v.visto_at, '-infinity'::timestamptz);
+$$;
+revoke all on function public.respuestas_nuevas() from public, anon;
+grant execute on function public.respuestas_nuevas() to authenticated;

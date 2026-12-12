@@ -66,7 +66,7 @@ tr.row{cursor:pointer}
 <script src="portal-ui.js?v=2026-12-12d"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
-let me=null, rows=[], filt='open', admin=false, edit=false, cur=null, myRmas=[];
+let unread=new Set(), me=null, rows=[], filt='open', admin=false, edit=false, cur=null, myRmas=[];
 const MAXF=5, MAXB=5*1024*1024, EXT=/\.(png|jpe?g|gif|webp|pdf|txt|log|csv|zip|docx?|xlsx?)$/i;
 const fsize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
@@ -113,7 +113,7 @@ function render(){
   const fp=$('fpri').value;
   const list=rows.filter(r=>(!fp||r.prioridad===fp)&&(filt==='all'||(filt==='open'?isOpen(r):!isOpen(r)))&&(!q||[r.id,r.asunto,r.rma_id,r.user_email,r.distribuidor,r.modelo,r.num_serie,r.categoria].some(v=>String(v||'').toLowerCase().includes(q))));
   $('thr').innerHTML='<th>Nº</th><th>Fecha</th><th>Asunto</th>'+(admin?'<th>Usuario</th>':'')+'<th>Prioridad</th><th>Estado</th><th>Actualizada</th>';
-  $('tb').innerHTML=list.map(r=>'<tr class="row" data-id="'+r.id+'"><td class="mono">#'+r.id+'</td><td>'+U.fmtDate(r.created_at)+'</td><td><b>'+esc(r.asunto)+'</b><div class="muted" style="font-size:12px">'+esc(r.categoria||'')+(r.modelo?' · '+esc(r.modelo):'')+(r.rma_id?' · 📦 '+esc(r.rma_id):'')+'</div></td>'+
+  $('tb').innerHTML=list.map(r=>'<tr class="row" data-id="'+r.id+'"><td class="mono">#'+r.id+'</td><td>'+U.fmtDate(r.created_at)+'</td><td><b>'+esc(r.asunto)+'</b>'+(unread.has(+r.id)?' <span class="badge b-warn" style="margin-left:6px">💬 Nueva respuesta</span>':'')+'<div class="muted" style="font-size:12px">'+esc(r.categoria||'')+(r.modelo?' · '+esc(r.modelo):'')+(r.rma_id?' · 📦 '+esc(r.rma_id):'')+'</div></td>'+
     (admin?'<td>'+esc(r.distribuidor||'—')+'<div class="muted" style="font-size:12px">'+esc(r.user_email||'')+'</div></td>':'')+
     '<td><span class="badge '+PB[r.prioridad]+'">'+r.prioridad+'</span></td><td><span class="badge '+EB[r.estado]+'">'+r.estado+'</span></td><td class="muted">'+U.fmtDT(r.updated_at)+'</td></tr>').join('');
   const e=$('empty');e.style.display=list.length?'none':'';
@@ -125,6 +125,7 @@ async function openDetail(id){
   try{msgs=await A.rest('incidencia_msgs?incidencia_id=eq.'+id+'&select=*&order=created_at.asc');}catch(e){U.toast(e.message,'err');}
   try{atts=await A.rest('incidencia_adjuntos?incidencia_id=eq.'+id+'&select=*&order=created_at.asc')||[];}catch(e){atts=[];}
   window._atts=atts;
+  if(!admin){A.rpc('marcar_vista',{p_id:+id}).then(()=>{unread.delete(+id);render();}).catch(()=>{});}
   $('d-body').innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px"><h2 style="margin:0">#'+r.id+' · '+esc(r.asunto)+'</h2><span class="badge '+EB[r.estado]+'">'+r.estado+'</span></div>'+
     '<div class="kv"><b>Creada</b><span>'+U.fmtDT(r.created_at)+'</span>'+(admin?'<b>Usuario</b><span>'+esc(r.user_email||'')+(r.distribuidor?' · '+esc(r.distribuidor):'')+'</span>':'')+
     '<b>Categoría</b><span>'+esc(r.categoria||'—')+'</span><b>Prioridad</b><span><span class="badge '+PB[r.prioridad]+'">'+r.prioridad+'</span></span>'+
@@ -170,8 +171,14 @@ async function reply(){
     if(fails.length)U.toast('Enviado, pero fallaron: '+fails.join('; '),'err');else U.toast(interna?'Nota interna guardada':'Respuesta enviada','ok');}
   catch(e){U.toast(e.message,'err');$('d-send').disabled=false;}
 }
+async function loadUnread(){
+  unread=new Set();if(admin)return;
+  try{const [ms,vs]=await Promise.all([A.rest('incidencia_msgs?es_admin=eq.true&select=incidencia_id,created_at'),A.rest('incidencia_vistas?select=incidencia_id,visto_at').catch(()=>[])]);
+    const seen={};(vs||[]).forEach(v=>seen[v.incidencia_id]=v.visto_at);
+    (ms||[]).forEach(m=>{if(!seen[m.incidencia_id]||m.created_at>seen[m.incidencia_id])unread.add(+m.incidencia_id);});}catch(e){}
+}
 async function load(){
-  try{rows=await A.rest('incidencias?select=*&order=updated_at.desc')||[];render();}
+  try{rows=await A.rest('incidencias?select=*&order=updated_at.desc')||[];await loadUnread();render();}
   catch(e){U.toast('No se pudieron cargar las incidencias: '+e.message,'err');}
 }
 $('f-n').onsubmit=async e=>{
