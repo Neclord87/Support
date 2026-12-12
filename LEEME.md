@@ -150,3 +150,7 @@ Formato `2.X.Y`: cada cambio pequeño suma 1 a la última cifra (2.3.1, 2.3.2…
 - Registro de actividad: los administradores pueden verlo y exportarlo (CSV); la copia de seguridad y el borrado siguen siendo solo del principal. SQL: `supabase_actividad_admin.sql`.
 - Tuerca de Ajustes junto al logo (no aparece en Incidencias, Documentación ni Actualizaciones). Botón de apagado solo en la cabecera, con ventana de confirmación.
 - Paleta: botón flotante abajo a la derecha (inicio de sesión y página principal) que abre un globo circular con los temas y el interruptor día/noche en el centro.
+
+## 2.4.3 · Permisos del Empleado (fase 1)
+- El Empleado puede **abrir RMAs** y **generar hojas de claves** (resto en solo consulta), además de responder y resolver incidencias. SQL: `supabase_empleado.sql` (escritura del personal solo en los registros `rma_all` y `algo_all`).
+- Pendiente (fase 2, v2.5/2.6): nuevo chat (contactos del personal, usuarios solo con personal en línea sin ver el rol, mensajes offline solo del personal) y, a futuro, documentación propuesta por Empleados con aprobación de un administrador.

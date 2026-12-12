@@ -76,13 +76,15 @@ if(A&&A.APPS){
 var CFG={
   rmas:      {label:'RMAs',      flags:['rma_edit_mode','rma_auth'],
               block:['addAnnotation','applyCounterChange','catAdd','catDelete','catFix','catImport','catNormalizeAll','catRename','changeListState','changeState','createRMA','doDeleteRMA','confirmDeleteRMA','saveCurrentRMA','handleFiles','handleNewFiles','solApprove','solReject','sbSaveConfig'],
-              hide:['btnE','btnN','btn-logout','edit-mode-banner']},
+              hide:['btnE','btnN','btn-logout','edit-mode-banner'],
+              allow:['createRMA','handleNewFiles'],keep:['btnN'],note:'Empleado: puede abrir RMAs'},
   calendario:{label:'Calendario',flags:['cal_edit_mode','cal_auth'],
               block:['deleteCurrentEvent','deleteCurrentHoliday','deleteCurrentUser','editEvent','editHoliday','editUser','openAddEvent','openAddEventForDate','openAddEventForUser','openAddHoliday','openAddUser','quickDeleteEvent','saveEvent','saveHoliday','saveUser','sbSaveConfig'],
               hide:['btnE','btn-logout','edit-mode-banner']},
   claves:    {label:'Passwords', flags:[],
               block:['confirmBulkDel','confirmDel','genNew','openBulkDel','openDel','sbSaveConfig'],
-              hide:['btnE','btnF','btn-logout']}
+              hide:['btnE','btnF','btn-logout'],
+              allow:['genNew'],keep:['btnF'],note:'Empleado: puede generar hojas'}
 };
 function g(name){return window[name];}
 function safe(fn){try{if(typeof window[fn]==='function')window[fn]();}catch(e){}}
@@ -140,20 +142,22 @@ function wireReadOnly(app,me){
   safe('lockEditing');safe('updateAuthUI');
   var banner=document.getElementById('edit-mode-banner');if(banner)banner.style.display='none';
 
-  var msg='Tu perfil (Empleado) es de solo consulta: no puedes modificar datos.';
+  var msg='Tu perfil (Empleado) no permite esta acción.';
   var deny=function(){R.toast('👁 '+msg);};
   /* 2) cualquier petición de edición se rechaza */
   window.reqAuth=deny;window.reqPinConfirm=deny;window.showChangePin=function(){};
-  cfg.block.forEach(function(n){if(typeof window[n]==='function')window[n]=deny;});
+  var allow=cfg.allow||[],keep=cfg.keep||[];
+  var block=cfg.block.filter(function(n){return allow.indexOf(n)<0;});
+  block.forEach(function(n){if(typeof window[n]==='function')window[n]=deny;});
   var sv0=g('sv');
   if(app==='claves'&&typeof sv0==='function'){
-    window.sv=function(v){if(v==='e'||v==='f'){deny();return;}return sv0.apply(this,arguments);};
+    window.sv=function(v){if(v==='e'){deny();return;}return sv0.apply(this,arguments);};
   }
   /* 3) se ocultan los botones de acción y se desactivan los campos que cambian datos */
-  var sel=cfg.block.map(function(n){return '[onclick^="'+n+'("]';}).concat(['[onclick^="reqAuth("]','[onclick^="reqPinConfirm("]','.change-pin'])
-    .concat(cfg.hide.map(function(id){return '#'+id;})).join(',');
+  var sel=block.map(function(n){return '[onclick^="'+n+'("]';}).concat(['[onclick^="reqAuth("]','[onclick^="reqPinConfirm("]','.change-pin'])
+    .concat(cfg.hide.filter(function(id){return keep.indexOf(id)<0;}).map(function(id){return '#'+id;})).join(',');
   css(sel+'{display:none!important}.ro-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:5px 10px;font:600 11.5px Inter,system-ui,sans-serif;white-space:nowrap}');
-  var chg=cfg.block.map(function(n){return '[onchange^="'+n+'("]';}).join(',');
+  var chg=block.map(function(n){return '[onchange^="'+n+'("]';}).join(',');
   function lock(){
     try{document.querySelectorAll(chg).forEach(function(el){el.disabled=true;el.style.pointerEvents='none';});}catch(e){}
   }
@@ -161,8 +165,8 @@ function wireReadOnly(app,me){
   try{new MutationObserver(function(){lock();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
   /* 4) etiqueta visible en la cabecera */
   var nav=document.querySelector('header .hnav')||document.querySelector('header');
-  if(nav){var b=document.createElement('span');b.className='ro-badge';b.textContent='👁 Solo consulta';
-    b.title='Tu perfil es Empleado: puedes ver todo, pero no modificar ni eliminar.';nav.insertBefore(b,nav.firstChild);}
+  if(nav){var b=document.createElement('span');b.className='ro-badge';b.textContent=cfg.note?'✏️ '+cfg.note:'👁 Solo consulta';
+    b.title=cfg.note?'Tu perfil es Empleado: puedes ver todo y, además, '+cfg.note.split(': ')[1]+'. No puedes modificar ni eliminar lo demás.':'Tu perfil es Empleado: puedes ver todo, pero no modificar ni eliminar.';nav.insertBefore(b,nav.firstChild);}
 }
 
 R.wire=function(app){
