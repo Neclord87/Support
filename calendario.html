@@ -1830,7 +1830,7 @@ function renderPeticiones(){
   const row=p=>{
     const own=p.user_id===me.id;
     const acts=p.estado==='Pendiente'?(
-      (_editMode?`<button class="btn bb bs" onclick="aprobarPet(${p.id})">✅ Aprobar</button><button class="btn brd bs" onclick="rechazarPet(${p.id})">❌ Rechazar</button>`:'')+
+      (_scope===null?`<button class="btn bb bs" onclick="aprobarPet(${p.id})">✅ Aprobar</button><button class="btn brd bs" onclick="rechazarPet(${p.id})">❌ Rechazar</button>`:'')+
       (own?`<button class="btn bo bs" onclick="cancelarPet(${p.id})" title="Cancelar mi petición">🗑️</button>`:'')):'';
     const st=p.estado==='Pendiente'?'<span class="sol-badge" style="background:#fef3c7;color:#92400e">⏳ Pendiente</span>':p.estado==='Aprobada'?'<span class="sol-badge" style="background:#dcfce7;color:#166534">✅ Aprobada</span>':'<span class="sol-badge" style="background:#fee2e2;color:#991b1b">❌ Rechazada</span>';
     return `<div class="sol-row"><b style="font-size:13px">${esc(p.nombre||p.user_email)}</b>
@@ -1841,7 +1841,7 @@ function renderPeticiones(){
       ${p.estado!=='Pendiente'&&p.resuelta_por?`<span style="font-size:11px;color:var(--muted)">por ${esc(p.resuelta_por)}</span>`:''}
       <span style="margin-left:auto;display:flex;gap:6px">${acts}</span></div>`;};
   w.innerHTML=`<div class="sol-card" style="border-left:4px solid #f59e0b"><div class="sol-card-head"><span style="font-weight:700;font-size:14px">⏳ Peticiones pendientes de aprobación (${pend.length})</span>
-    ${pend.length&&!_editMode?'<span style="font-size:12px;color:var(--muted)">Activa el modo edición para aprobarlas o rechazarlas</span>':''}</div>
+    </div>
     <div class="sol-card-body">${pend.length?pend.map(row).join(''):'<div style="color:var(--muted);font-size:13px">No hay peticiones pendientes.</div>'}
     ${rec.length?'<div style="margin-top:12px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">Resueltas recientemente</div>'+rec.map(row).join(''):''}</div></div>`;
 }
@@ -1885,6 +1885,7 @@ function aprobarPet(id){
   _selectedHours=parseFloat(p.horas)||1;onEvTypeChange();
   _petApprove=id;
   if(!u)showToast('Elige a qué empleado del calendario corresponde la petición','err');
+  else saveEvent();   // se aprueba al momento; si algo no cuadra (p. ej. saldo insuficiente) el aviso se ve y la ventana queda abierta
 }
 async function rechazarPet(id){
   const m=prompt('Motivo del rechazo (opcional):','');if(m===null)return;
@@ -1943,7 +1944,7 @@ async function setMiDept(){
   catch(e){showToast(e.message,'err');}
 }
 </script>
-<script src="portal-roles.js?v=2026-12-12r"></script>
+<script src="portal-roles.js?v=2026-12-12s"></script>
 <script>PortalRoles.wire('calendario');</script>
 </body>
 </html>
