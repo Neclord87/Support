@@ -71,6 +71,44 @@ create policy calpet_delete on public.cal_peticiones for delete to authenticated
 revoke all on public.cal_peticiones from anon;
 grant select, insert, update, delete on public.cal_peticiones to authenticated;
 
+-- Avisos por email (requiere supabase_avisos.sql). Se activan/desactivan en «Avisos por email».
+--  · Nueva petición → destinatarios configurados (los administradores que aprueban)
+--  · Petición resuelta → la persona que la pidió
+create or replace function public.av_cal_pet() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare per text;
+begin
+  begin
+    per := case when new.tipo = 'vacaciones'
+                then to_char(new.inicio, 'DD/MM/YYYY') || case when new.fin <> new.inicio then ' → ' || to_char(new.fin, 'DD/MM/YYYY') else '' end
+                else to_char(new.inicio, 'DD/MM/YYYY') || ' · ' || coalesce(new.horas, 1) || ' h' end;
+    if tg_op = 'INSERT' then
+      if public._ev('cal_nueva') then
+        perform public._send_mail(public._staff_mails(),
+          'Petición de ' || case new.tipo when 'vacaciones' then 'vacaciones' when 'asunto' then 'asuntos propios' else 'cita médica' end || ' · ' || left(new.nombre, 60),
+          public._mail_html('Petición pendiente de aprobar',
+            '<p><b>' || public._h(new.nombre) || '</b> solicita ' ||
+            case new.tipo when 'vacaciones' then 'vacaciones' when 'asunto' then 'asuntos propios' else 'una cita médica' end ||
+            ':</p><p style="background:#f1f5f9;padding:10px 12px;border-radius:8px"><b>' || public._h(per) || '</b>' ||
+            case when coalesce(new.notas, '') <> '' then '<br>' || public._h(new.notas) else '' end || '</p>' ||
+            '<p style="color:#475569">Solo un administrador puede aprobarla (Calendario › Solicitudes, en modo edición).</p>',
+            'Abrir el calendario'));
+      end if;
+    elsif new.estado is distinct from old.estado and new.estado in ('Aprobada', 'Rechazada') and public._ev('cal_resuelta') then
+      perform public._send_mail(array[new.user_email],
+        'Tu petición de ' || case new.tipo when 'vacaciones' then 'vacaciones' else 'días' end || ' ha sido ' || lower(new.estado),
+        public._mail_html('Tu petición ha sido ' || lower(new.estado),
+          '<p style="background:#f1f5f9;padding:10px 12px;border-radius:8px"><b>' || public._h(per) || '</b></p>' ||
+          case when new.estado = 'Rechazada' and coalesce(new.motivo, '') <> '' then '<p>Motivo: ' || public._h(new.motivo) || '</p>' else '' end ||
+          '<p style="color:#475569">Resuelta por ' || public._h(coalesce(new.resuelta_por, 'un administrador')) || '.</p>',
+          'Abrir el calendario'));
+    end if;
+  exception when others then null; end;
+  return new;
+end $$;
+drop trigger if exists av_cal_pet_t on public.cal_peticiones;
+create trigger av_cal_pet_t after insert or update on public.cal_peticiones for each row execute function public.av_cal_pet();
+
 -- Resumen del panel de inicio (añade las peticiones del calendario)
 create or replace function public.resumen_portal() returns jsonb
 language plpgsql stable security definer set search_path = public as $$

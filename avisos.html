@@ -92,13 +92,15 @@ const EVENTOS=[
     ['inc_nueva','Nueva incidencia','Cuando un distribuidor crea una incidencia'],
     ['inc_respuesta_usuario','Respuesta del distribuidor en una incidencia',''],
     ['sol_nueva','Nueva solicitud de RMA','Para que la revises y apruebes'],
-    ['cuenta_nueva','Nueva cuenta pendiente de aprobar','Alguien se ha registrado en el portal']]],
+    ['cuenta_nueva','Nueva cuenta pendiente de aprobar','Alguien se ha registrado en el portal'],
+    ['cal_nueva','Petición de vacaciones o días en el Calendario','Solo un administrador puede aprobarla']]],
   ['Para el distribuidor',[
     ['inc_respuesta_soporte','Soporte responde a su incidencia',''],
     ['inc_estado','Cambia el estado de su incidencia',''],
     ['sol_resuelta','Su solicitud de RMA es aprobada o rechazada',''],
     ['rma_estado','Cambia el estado de uno de sus RMAs','Abierto → En observación → Cerrado'],
-    ['cuenta_aprobada','Su cuenta ha sido aprobada','']]]];
+    ['cuenta_aprobada','Su cuenta ha sido aprobada',''],
+    ['cal_resuelta','Su petición de vacaciones o días es aprobada o rechazada','Al técnico o administrador que la pidió']]]];
 function drawEv(){
   const ev=cfg.eventos||{};
   $('evs').innerHTML=EVENTOS.map(([g,l])=>'<div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.4px;font-weight:700;margin:10px 0 2px">'+g+'</div>'+

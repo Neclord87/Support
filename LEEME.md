@@ -104,3 +104,4 @@ Sube el `.html` junto al portal y añade una línea en `APPS` de `portal-core.js
 - Un administrador, en modo edición, pulsa «✅ Aprobar»: se abre el formulario normal del calendario ya rellenado (elige el empleado del calendario; se aplican los límites de días/horas) y al guardar la petición pasa a **Aprobada**. «❌ Rechazar» pide un motivo opcional.
 - La página de inicio muestra un carrusel con los avisos (primero los que requieren acción); incluye «Solicitudes de vacaciones por aprobar».
 - Tabla `cal_peticiones`: incluida en el copiado/migración como cualquier otra tabla de `public`.
+- **Avisos por email del calendario** (ya incluidos en `supabase_calendario.sql`; requieren los avisos activados en «Avisos por email»): al crearse una petición se avisa a los destinatarios configurados (los administradores que aprueban); al aprobarse o rechazarse, se avisa a quien la pidió. Cada aviso se activa/desactiva en la página de Avisos.
