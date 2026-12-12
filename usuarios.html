@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usuarios · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12p">
+<link rel="stylesheet" href="portal.css?v=2026-12-12q">
 <style>
 .u-in{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);width:100%;min-width:140px}
 .u-in:disabled{opacity:.55}
@@ -49,8 +49,8 @@ tr.chg td{background:var(--blight)}
 </div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12p"></script>
-<script src="portal-ui.js?v=2026-12-12p"></script>
+<script src="portal-roles.js?v=2026-12-12q"></script>
+<script src="portal-ui.js?v=2026-12-12q"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let me=null, rows=[], filt='pending', delId=null;
@@ -79,7 +79,7 @@ function render(){
       :'<select class="u-in f-role"'+dis+'><option value="user"'+(r.role==='user'?' selected':'')+'>Usuario</option><option value="tech"'+(r.role==='tech'?' selected':'')+'>Empleado</option>'+
         ((own||r.role==='admin')?'<option value="admin"'+(r.role==='admin'?' selected':'')+'>Administrador</option>':'')+'</select>';
     return '<tr data-id="'+r.id+'"><td><b>'+(r.role==='owner'?'★ ':'')+esc(r.nombre||'—')+'</b><div class="sub">'+esc(r.email)+(self?' · (tú)':'')+(r.telefono?'<br>📞 '+esc(r.telefono):'')+'</div></td>'+
-    '<td>'+esc(r.empresa||'—')+'</td>'+
+    '<td><input class="u-in f-emp" value="'+esc(r.empresa||'')+'" placeholder="—" maxlength="160"'+(ed&&!(r.role==='owner'||(r.role==='admin'&&!own))?'':' disabled')+'></td>'+
     '<td><input class="u-in f-dist" list="dl-dist" value="'+esc(r.distribuidor||'')+'" placeholder="'+(lock?'—':'Sin asignar')+'" maxlength="160"'+(ed&&!(r.role==='owner'||(r.role==='admin'&&!own))?'':' disabled')+'></td>'+
     '<td>'+roleSel+'</td>'+
     '<td>'+(lock?'<span class="sub">'+esc(r.departamento||'—')+'</span>':'<select class="u-in f-dep"'+(isStaffRole(r.role)?'':' disabled')+'><option value="">'+(isStaffRole(r.role)?'— elegir —':'—')+'</option>'+DEPTS.map(d=>'<option'+(r.departamento===d?' selected':'')+'>'+d+'</option>').join('')+'</select>')+'</td>'+
@@ -92,11 +92,11 @@ function render(){
   }).join('');
   $('empty').style.display=list.length?'none':'';bar();
 }
-function rowVals(tr){const d=tr.querySelector('.f-dep');const v={distribuidor:tr.querySelector('.f-dist').value.trim()||null,role:tr.querySelector('.f-role').value,status:tr.querySelector('.f-st').value};
+function rowVals(tr){const d=tr.querySelector('.f-dep');const v={empresa:tr.querySelector('.f-emp').value.trim(),distribuidor:tr.querySelector('.f-dist').value.trim()||null,role:tr.querySelector('.f-role').value,status:tr.querySelector('.f-st').value};
   if(d)v.departamento=isStaffRole(v.role)?(d.value||null):null;return v;}
 function dirty(tr){
   const r=rows.find(x=>x.id===tr.dataset.id),v=rowVals(tr);
-  const ch=(v.distribuidor||'')!==(r.distribuidor||'')||v.role!==r.role||v.status!==r.status||('departamento' in v&&(v.departamento||'')!==(r.departamento||''));
+  const ch=(v.empresa||'')!==(r.empresa||'')||(v.distribuidor||'')!==(r.distribuidor||'')||v.role!==r.role||v.status!==r.status||('departamento' in v&&(v.departamento||'')!==(r.departamento||''));
   tr.classList.toggle('chg',ch);bar();
 }
 function bar(){const n=document.querySelectorAll('tr.chg').length;$('apbar').style.display=n?'flex':'none';$('ap-n').textContent=n;}
