@@ -141,3 +141,7 @@ Ejecutar `supabase_incidencias2.sql` y después `supabase_calendario.sql` (repet
 
 ## Numeración de versiones (desde la 2.0)
 Formato `2.X.Y`: cada cambio pequeño suma 1 a la última cifra (2.3.1, 2.3.2… hasta 2.3.9); si en una entrega hay varios cambios, se suman todos. Al pasar del 9 se sube la cifra del medio (2.4.0). Un cambio grande sube la cifra del medio. Se edita en `portal-ui.js` → `appVersion`.
+
+## 2.3.5 · Base de datos
+- Se quita el punto de estado de Supabase de RMAs, Calendario y Passwords.
+- Nueva sección **Ajustes de Administrador → Base de datos** (solo administrador principal, a la izquierda de Registro de actividad): estado en vivo (Auth, REST y tablas, con latencia; se refresca cada minuto), conexión actual, probador de otro proyecto Supabase con generación de las dos líneas para `portal-core.js` y guía de migración. Rechaza claves secretas.

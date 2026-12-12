@@ -60,6 +60,10 @@ if(A&&A.APPS){
     A.APPS.push({id:'avisos',name:'Avisos por email',icon:'✉️',file:'avisos.html',roles:['owner'],
                  desc:'Correos automáticos de incidencias, solicitudes y RMAs'});
   }
+  if(!A.APPS.some(function(a){return a.id==='basedatos';})){
+    A.APPS.push({id:'basedatos',name:'Base de datos',icon:'🗄️',file:'basedatos.html',roles:['owner'],
+                 desc:'Estado de Supabase · vincular o cambiar la base de datos'});
+  }
   if(!A.APPS.some(function(a){return a.id==='actividad';})){
     A.APPS.push({id:'actividad',name:'Registro de actividad',icon:'🧾',file:'actividad.html',roles:['owner'],
                  desc:'Quién ha cambiado qué y cuándo · copia de seguridad'});

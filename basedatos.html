@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base de datos · Portal de Soporte</title>
+<link rel="stylesheet" href="portal.css?v=2026-12-12r">
+<style>
+.wrap2{max-width:900px;margin:0 auto;display:grid;gap:16px}
+.card2{padding:20px}
+.card2 h3{font-size:16px;color:var(--navy);margin:0 0 10px}
+.big{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.led{width:18px;height:18px;border-radius:50%;background:#9ca3af;flex:none}
+.led.ok{background:#22c55e;box-shadow:0 0 0 5px rgba(34,197,94,.2)}.led.err{background:#ef4444;box-shadow:0 0 0 5px rgba(239,68,68,.2)}.led.sync{background:#f59e0b;animation:bp 1s infinite}
+@keyframes bp{50%{opacity:.35}}
+.big b{font-size:19px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13px;margin-top:10px}.kv span:nth-child(odd){color:var(--muted)}
+code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
+table.ck{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.ck td{padding:6px 8px;border-bottom:1px solid var(--bdr)}
+table.ck td:last-child{text-align:right;color:var(--muted);white-space:nowrap}
+.fg2{display:grid;gap:8px;margin:8px 0}
+.fg2 input,textarea{padding:9px 10px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);width:100%;font-family:inherit}
+textarea{font-family:ui-monospace,Consolas,monospace;font-size:12px;min-height:84px}
+ol{margin:8px 0 0 18px;font-size:13px;line-height:1.7}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main class="wrap"><div class="wrap2">
+
+<div class="card card2">
+  <h3>🗄️ Estado de la conexión</h3>
+  <div class="big"><span class="led sync" id="led"></span><div><b id="st-t">Comprobando…</b><div class="sub" id="st-s" style="font-size:12px;color:var(--muted)"></div></div>
+    <button class="btn" id="re" style="margin-left:auto">↻ Comprobar ahora</button></div>
+  <div class="kv" id="kv"></div>
+  <table class="ck" id="ck"></table>
+</div>
+
+<div class="card card2">
+  <h3>🔄 Probar o cambiar a otra base de datos</h3>
+  <p class="sub" style="font-size:12.5px;color:var(--muted)">Prueba aquí un proyecto Supabase nuevo <b>sin tocar el actual</b>. Si funciona, te preparo las líneas para vincularlo.</p>
+  <div class="fg2">
+    <input id="n-url" placeholder="https://xxxxxxxxxx.supabase.co" autocomplete="off" spellcheck="false">
+    <input id="n-key" placeholder="Clave pública (sb_publishable_…) — nunca la sb_secret_" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="row"><button class="btn pri" id="n-test">Probar conexión</button><span class="sub" id="n-msg" style="font-size:12px;color:var(--muted)"></span></div>
+  <table class="ck" id="n-ck"></table>
+  <div id="n-out" style="display:none">
+    <h3 style="margin-top:16px">Para vincular esta base de datos</h3>
+    <p class="sub" style="font-size:12.5px;color:var(--muted)">En tu <code>portal-core.js</code> sustituye estas dos líneas (al principio del archivo):</p>
+    <textarea id="n-snip" readonly></textarea>
+    <div class="row"><button class="btn" id="n-copy">📋 Copiar</button></div>
+  </div>
+</div>
+
+<div class="card card2">
+  <h3>📋 Pasos para cambiar de base de datos</h3>
+  <ol>
+    <li><b>Copia de seguridad</b> de la actual: <a href="actividad.html">Registro de actividad → Copia de seguridad</a>.</li>
+    <li>Crea el proyecto nuevo en Supabase y ejecuta en su <i>SQL Editor</i>, por este orden: <code>supabase_setup, roles, solicitudes, incidencias, chat, incidencias2, calendario, avisos, repositorio, eliminar_usuarios, usuarios, departamentos</code>.</li>
+    <li>En <i>Authentication → URL Configuration</i> pon la dirección web donde alojes el portal.</li>
+    <li>Regístrate en el portal nuevo y conviértete en administrador principal (<code>update public.profiles set role='owner', status='approved' where email='tu_correo';</code>).</li>
+    <li>Prueba la conexión aquí arriba, copia las dos líneas y súbelas en <code>portal-core.js</code>.</li>
+    <li>Los datos antiguos (RMAs, calendario, etc.) se importan desde la copia de seguridad en cada sección.</li>
+  </ol>
+  <p class="sub" style="font-size:12px;color:var(--muted);margin-top:10px">La conexión se define en <code>portal-core.js</code> para que sea la misma para todos los usuarios; por eso el cambio se hace en ese archivo y no desde el navegador.</p>
+</div>
+
+</div></main>
+<div id="toast"></div>
+<script src="portal-core.js"></script>
+<script src="portal-roles.js?v=2026-12-12r"></script>
+<script src="portal-ui.js?v=2026-12-12r"></script>
+<script>
+const U=PortalUI,A=PortalAuth,$=id=>document.getElementById(id),esc=U.esc;
+const TABLES=['profiles','incidencias','incidencia_msgs','rma_solicitudes','epelsa_data','cal_peticiones','repo_items','chat_hilos','chat_msgs','actividad'];
+async function ping(url,key,path,token){
+  const t=performance.now();
+  try{
+    const r=await fetch(url.replace(/\/$/,'')+path,{headers:{apikey:key,Authorization:'Bearer '+(token||key)}});
+    return {status:r.status,ms:Math.round(performance.now()-t)};
+  }catch(e){return {status:0,ms:Math.round(performance.now()-t),err:e.message};}
+}
+function line(name,res,okFn){const ok=okFn(res);
+  return '<tr><td>'+(ok?'✅':'❌')+' '+esc(name)+'</td><td>'+(res.status?'HTTP '+res.status+' · ':'sin respuesta · ')+res.ms+' ms</td></tr>';}
+async function runChecks(url,key,token,logged){
+  const rows=[];let okAll=true;
+  const a=await ping(url,key,'/auth/v1/settings');const aOk=a.status===200;rows.push(line('Autenticación (Auth)',a,r=>r.status===200));
+  const r0=await ping(url,key,'/rest/v1/',token);const rOk=r0.status>0&&r0.status<500&&r0.status!==404;rows.push(line('API de datos (REST)',r0,r=>r.status>0&&r.status<500&&r.status!==404));
+  let missing=[];
+  for(const t of TABLES){
+    const x=await ping(url,key,'/rest/v1/'+t+'?select=*&limit=0',token);
+    const ok=x.status!==0&&x.status!==404&&x.status<500;if(!ok)missing.push(t);
+    rows.push(line('Tabla '+t,x,()=>ok));
+  }
+  okAll=aOk&&rOk&&!missing.length;
+  return {rows,ok:okAll,reach:aOk&&rOk,missing};
+}
+async function check(){
+  const led=$('led');led.className='led sync';$('st-t').textContent='Comprobando…';$('st-s').textContent='';
+  const c=await runChecks(A.CFG.url,A.CFG.key,A.token&&await Promise.resolve(A.token()).catch(()=>null),true);
+  $('ck').innerHTML=c.rows.join('');
+  led.className='led '+(c.ok?'ok':'err');
+  $('st-t').textContent=c.ok?'Funcionando correctamente':(c.reach?'Conectada, pero faltan tablas':'Sin conexión con la base de datos');
+  $('st-s').textContent='Última comprobación: '+new Date().toLocaleTimeString('es-ES')+(c.missing.length?' · Faltan: '+c.missing.join(', ')+' (ejecuta los SQL pendientes)':'');
+}
+function showCfg(){
+  const u=A.CFG.url,k=A.CFG.key,m=u.match(/https?:\/\/([^.]+)\./);
+  $('kv').innerHTML='<span>Dirección (URL)</span><span class="mono">'+esc(u)+'</span><span>Proyecto</span><span class="mono">'+esc(m?m[1]:'—')+'</span><span>Clave pública</span><span class="mono">'+esc(k.slice(0,18))+'••••••••••••</span><span>Definida en</span><span><code>portal-core.js</code></span>';
+}
+$('re').onclick=check;
+$('n-test').onclick=async()=>{
+  const url=$('n-url').value.trim(),key=$('n-key').value.trim();
+  $('n-out').style.display='none';
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url)){$('n-msg').textContent='La dirección debe ser tipo https://xxxx.supabase.co';return;}
+  if(/^sb_secret_|service_role/.test(key)||/^eyJ/.test(key)&&key.length>0&&(()=>{try{return JSON.parse(atob(key.split('.')[1])).role==='service_role';}catch(e){return false;}})()){$('n-msg').textContent='⛔ Esa es una clave secreta: no la uses en la web. Pon la clave pública (publishable/anon).';return;}
+  if(key.length<20){$('n-msg').textContent='Falta la clave pública';return;}
+  $('n-msg').textContent='Probando…';$('n-test').disabled=true;
+  const c=await runChecks(url,key,null,false);
+  $('n-test').disabled=false;
+  $('n-ck').innerHTML=c.rows.join('');
+  $('n-msg').textContent=c.ok?'✅ Todo correcto: puedes vincularla.':(c.reach?'⚠️ Responde, pero faltan tablas: ejecuta los SQL en ese proyecto.':'❌ No responde: revisa dirección y clave.');
+  if(c.reach){
+    $('n-snip').value="  url: '"+url.replace(/\/$/,'')+"',\n  key: '"+key+"'";
+    $('n-out').style.display='';
+  }
+};
+$('n-copy').onclick=()=>{$('n-snip').select();try{document.execCommand('copy');U.toast('Copiado','ok');}catch(e){}};
+(async()=>{
+  const me=await A.guard({roles:['owner']});
+  U.header({title:'GRUPO EPELSA',sub:'Base de datos',icon:'🗄️',me,back:true});
+  showCfg();check();setInterval(check,60000);
+})();
+</script>
+</body>
+</html>
