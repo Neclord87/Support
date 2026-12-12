@@ -97,7 +97,7 @@ create or replace function public.eliminar_usuario(uid uuid) returns void
 language plpgsql security definer set search_path = public, auth as $$
 declare r text;
 begin
-  if not public.is_admin() then raise exception 'Solo un administrador puede eliminar usuarios'; end if;
+  if not public.is_owner() then raise exception 'Solo el administrador principal puede eliminar usuarios'; end if;
   if uid = auth.uid() then raise exception 'No puedes eliminar tu propia cuenta'; end if;
   select role into r from public.profiles where id = uid;
   if r = 'owner' then raise exception 'El administrador principal no se puede eliminar'; end if;

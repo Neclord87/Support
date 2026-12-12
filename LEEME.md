@@ -124,3 +124,8 @@ Ejecutar `supabase_incidencias2.sql` y después `supabase_calendario.sql` (repet
 - Un chat continuo por cuenta. Responden solo administradores (se muestra su nombre); los técnicos hablan con los administradores. Ventana flotante «¿Necesitas ayuda?» abajo a la izquierda en todas las páginas (`PortalUI.help`).
 - Los mensajes se actualizan consultando cada 4 s (sin servicios externos, fácil de migrar). «Soporte en línea» = personal con el portal abierto en los últimos 3 minutos.
 - Adjuntos en el bucket privado `chat` (5 MB).
+
+## Acceso, registro y usuarios (v34)
+- `supabase_usuarios.sql`: eliminar cuentas solo el administrador principal; guarda teléfono y fecha de aceptación de la política de privacidad.
+- `politica-privacidad.html` es un BORRADOR: sustitúyelo por el texto oficial de Grupo Epelsa (o cambia el `src` del iframe `#pol-fr` en `index.html`).
+- Las contraseñas se guardan cifradas (hash irreversible) y no se pueden mostrar; los administradores usan «🔑 Restablecer contraseña» (envía el enlace por correo).
