@@ -106,8 +106,8 @@ Sube el `.html` junto al portal y añade una línea en `APPS` de `portal-core.js
 - Tabla `cal_peticiones`: incluida en el copiado/migración como cualquier otra tabla de `public`.
 - **Avisos por email del calendario** (ya incluidos en `supabase_calendario.sql`; requieren los avisos activados en «Avisos por email»): al crearse una petición se avisa a los destinatarios configurados (los administradores que aprueban); al aprobarse o rechazarse, se avisa a quien la pidió. Cada aviso se activa/desactiva en la página de Avisos.
 
-## Incidencias v3 (estados, turnos de respuesta, reaperturas)
-Ejecutar `supabase_incidencias2.sql` (después de los demás; repetible). Estados: Abierta (pendiente de respuesta) · Pendiente de confirmar · Escalada a I+D · Resuelta · Cerrada.
+## Incidencias v3 (estados Pendiente · Por confirmar · Resuelto, prioridad automática, reaperturas)
+Ejecutar `supabase_incidencias2.sql` y después `supabase_calendario.sql` (repetibles). Estados: Pendiente (esperando a Soporte) · Por confirmar · Resuelto (final). Prioridad automática por antigüedad: mismo día Baja, +1 Normal, +2 Alta, +3 Crítica.
 - El distribuidor solo escribe cuando Soporte ha respondido; al escribir, el ticket vuelve a «Abierta». No fija la prioridad.
 - Responden, cambian estado y prioridad: técnicos, administradores y principal. Eliminar: solo el principal (✏️ Modo edición).
 - Categoría (Consulta/Hardware/Software/Etiquetas/Otros) y nº de serie obligatorios. Modelos: catálogo compartido con RMAs.

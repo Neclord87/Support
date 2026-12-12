@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════
 --  INCIDENCIAS v3 · flujo de estados, turnos de respuesta, reaperturas
 --  Ejecutar en Supabase → SQL Editor DESPUÉS de supabase_incidencias.sql (repetible).
---  · Estados: Abierta (pendiente de respuesta) · Pendiente de confirmar · Escalada a I+D · Resuelta · Cerrada
+--  · Estados: Pendiente (esperando a Soporte) · Por confirmar · Resuelto (final)
 --  · El distribuidor solo puede escribir cuando Soporte ha respondido (y la incidencia no está cerrada)
 --  · Responden y cambian estado/prioridad: técnicos, administradores y principal. Eliminar: solo el principal
 --  · Categoría y nº de serie obligatorios; el distribuidor no fija la prioridad
@@ -10,9 +10,16 @@
 
 -- 1) ESTADOS Y CATEGORÍAS ───────────────────────────────────────────
 alter table public.incidencias drop constraint if exists incidencias_estado_check;
-update public.incidencias set estado = 'Pendiente de confirmar' where estado = 'En curso';
+update public.incidencias set estado = case estado
+  when 'Abierta' then 'Pendiente' when 'Escalada a I+D' then 'Pendiente'
+  when 'En curso' then 'Por confirmar' when 'Pendiente de confirmar' then 'Por confirmar'
+  when 'Resuelta' then 'Resuelto' when 'Cerrada' then 'Resuelto' else estado end;
 alter table public.incidencias add constraint incidencias_estado_check
-  check (estado in ('Abierta','Pendiente de confirmar','Escalada a I+D','Resuelta','Cerrada'));
+  check (estado in ('Pendiente','Por confirmar','Resuelto'));
+alter table public.incidencias alter column estado set default 'Pendiente';
+-- la prioridad pasa a calcularse sola por antigüedad (SLA) en la pantalla; se admite 'Crítica'
+alter table public.incidencias drop constraint if exists incidencias_prioridad_check;
+update public.incidencias set prioridad = 'Normal' where prioridad = 'Urgente';
 
 update public.incidencias set categoria = case categoria
   when 'Avería de equipo' then 'Hardware' when 'Software / actualización' then 'Software'
@@ -59,13 +66,13 @@ language plpgsql security definer set search_path = public as $$
 declare p record;
 begin
   if coalesce(current_setting('portal.reabrir', true), '') = '1' then   -- viene de reabrir_incidencia()
-    new.estado := 'Abierta'; return new;
+    new.estado := 'Pendiente'; return new;
   end if;
   select email, distribuidor into p from public.profiles where id = auth.uid();
   new.user_id := auth.uid();
   new.user_email := p.email;
   new.distribuidor := p.distribuidor;
-  new.estado := 'Abierta';
+  new.estado := 'Pendiente';
   new.reabierta_de := null;
   if not public.is_staff() then new.prioridad := 'Normal'; end if;
   if coalesce(new.rma_id, '') <> '' and not public.is_staff() and not public._rma_es_de(new.rma_id, p.distribuidor) then
@@ -100,12 +107,12 @@ begin
   new.autor := (select coalesce(nullif(nombre,''), email) from public.profiles where id = auth.uid());
   select estado into st from public.incidencias where id = new.incidencia_id;
   if not public.is_staff() then
-    if st in ('Resuelta','Cerrada') then raise exception 'La incidencia está cerrada: reábrela para continuar'; end if;
+    if st in ('Resuelto') then raise exception 'La incidencia está cerrada: reábrela para continuar'; end if;
     select m.es_admin into ult from public.incidencia_msgs m
       where m.incidencia_id = new.incidencia_id and not coalesce(m.interna, false)
       order by m.created_at desc, m.id desc limit 1;
     if ult is distinct from true then raise exception 'Debes esperar la respuesta de Soporte antes de escribir de nuevo'; end if;
-    update public.incidencias set updated_at = now(), estado = 'Abierta' where id = new.incidencia_id;   -- vuelve a pendiente de respuesta
+    update public.incidencias set updated_at = now(), estado = 'Pendiente' where id = new.incidencia_id;   -- vuelve a pendiente de respuesta
   else
     update public.incidencias set updated_at = now() where id = new.incidencia_id;
   end if;
@@ -141,8 +148,8 @@ begin
   select * into o from public.incidencias where id = p_id;
   if not found then raise exception 'Incidencia no encontrada'; end if;
   if not (public.is_staff() or (o.user_id = auth.uid() and public.is_approved())) then raise exception 'Sin permiso'; end if;
-  if o.estado not in ('Resuelta','Cerrada') then raise exception 'Solo se pueden reabrir incidencias resueltas o cerradas'; end if;
-  select id into ex from public.incidencias where reabierta_de = p_id and estado not in ('Resuelta','Cerrada') limit 1;
+  if o.estado not in ('Resuelto') then raise exception 'Solo se pueden reabrir incidencias resueltas'; end if;
+  select id into ex from public.incidencias where reabierta_de = p_id and estado not in ('Resuelto') limit 1;
   if ex is not null then raise exception 'Ya existe una reapertura en curso: la incidencia #%', ex; end if;
   perform set_config('portal.reabrir', '1', true);
   insert into public.incidencias(user_id, user_email, distribuidor, asunto, categoria, prioridad, modelo, num_serie, descripcion, rma_id, reabierta_de)

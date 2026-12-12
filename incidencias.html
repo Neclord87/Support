@@ -32,8 +32,7 @@ tr.row{cursor:pointer}
   <div class="card" style="padding:18px">
     <div class="toolbar">
       <button class="btn pri" id="btn-new">＋ Nueva incidencia</button>
-      <div class="chips" id="chips"></div>
-      <select id="fpri" class="btn sm" style="display:none"><option value="">Todas las prioridades</option><option>Urgente</option><option>Alta</option><option>Normal</option><option>Baja</option></select>
+      <select id="fview" class="btn sm" style="display:none" title="Mostrar"></select>
       <select id="sortby" class="btn sm" style="display:none" title="Ordenar por"><option value="estado">Ordenar: Estado (agrupado)</option><option value="fecha">Ordenar: Última actividad</option><option value="num">Ordenar: Nº de ticket</option><option value="dist">Ordenar: Distribuidor</option><option value="pri">Ordenar: Prioridad</option></select>
       <input id="q" class="grow" placeholder="Buscar por nº de incidencia, asunto, modelo, serie…">
       <button class="btn sm" id="reload">↻ Actualizar</button>
@@ -67,7 +66,7 @@ tr.row{cursor:pointer}
 <script src="portal-ui.js?v=2026-12-12d"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
-let unread=new Set(), me=null, rows=[], filt='open', admin=false, edit=false, cur=null, myRmas=[];
+let unread=new Set(), me=null, rows=[], filt='all', admin=false, edit=false, cur=null, myRmas=[];
 const MAXF=5, MAXB=5*1024*1024, EXT=/\.(png|jpe?g|gif|webp|pdf|txt|log|csv|zip|docx?|xlsx?)$/i;
 const fsize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
@@ -101,29 +100,35 @@ async function openFile(path,name,mime){
   }catch(e){U.toast(e.message,'err');}
 }
 const attHtml=list=>list.length?'<div class="att">'+list.map(a=>'<a data-att="'+a.id+'" title="'+esc(a.nombre)+'">📎 '+esc(a.nombre.length>32?a.nombre.slice(0,29)+'…':a.nombre)+' <span class="muted">('+fsize(a.size)+')</span></a>').join('')+'</div>':'';
-const ESTADOS=['Abierta','Pendiente de confirmar','Escalada a I+D','Resuelta','Cerrada'];
-const ELBL={'Abierta':'Abierta · pendiente de respuesta'};
-const EB={'Abierta':'b-blue','Pendiente de confirmar':'b-amb','Escalada a I+D':'b-warn','Resuelta':'b-ok','Cerrada':'b-gray'};
-const PB={'Baja':'b-gray','Normal':'b-blue','Alta':'b-amb','Urgente':'b-warn'};
-const FILTERS=[['open','Activas'],['reab','Reabiertas'],['done','Resueltas / cerradas'],['all','Todas']];
-const isOpen=r=>r.estado!=='Resuelta'&&r.estado!=='Cerrada';
-const inF=(r,k)=>k==='all'||(k==='open'?isOpen(r):k==='reab'?(!!r.reabierta_de&&isOpen(r)):!isOpen(r));
+const ESTADOS=['Pendiente','Por confirmar','Resuelto'];
+const ELBL={'Pendiente':'Pendiente · esperando a Soporte','Por confirmar':'Por confirmar · esperando al distribuidor','Resuelto':'Resuelto'};
+const EB={'Pendiente':'b-blue','Por confirmar':'b-amb','Resuelto':'b-gray'};
+const PB={'Baja':'b-gray','Normal':'b-blue','Alta':'b-amb','Crítica':'b-warn'};
+const FILTERS=[['all','Todas'],['open','Activas'],['reab','Reabiertas'],['done','Resueltas']];
+const isOpen=r=>r.estado!=='Resuelto';
+const inF=(r,k)=>k==='all'||(k==='open'?isOpen(r):k==='reab'?!!r.reabierta_de:!isOpen(r));
+// Prioridad automática por antigüedad (SLA): mismo día Baja · +1 día Normal · +2 días Alta · +3 días o más Crítica
+function prio(r){
+  const d0=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate());
+  const ref=isOpen(r)?new Date():new Date(r.updated_at||Date.now());
+  const d=Math.round((d0(ref)-d0(new Date(r.created_at)))/864e5);
+  return d<=0?'Baja':d===1?'Normal':d===2?'Alta':'Crítica';
+}
 let sortby='estado', delMode=false, owner=false;
-const PRI_ORD={Urgente:0,Alta:1,Normal:2,Baja:3};
+const PRI_ORD={'Crítica':0,Alta:1,Normal:2,Baja:3};
 
 function sorted(list){
   const by=(f,dir=1)=>list.sort((x,y)=>{const a=f(x),b=f(y);return (a<b?-1:a>b?1:0)*dir});
   if(!admin||sortby==='fecha')return by(r=>r.updated_at||'',-1);
   if(sortby==='num')return by(r=>+r.id,-1);
   if(sortby==='dist')return list.sort((x,y)=>String(x.distribuidor||'~').localeCompare(String(y.distribuidor||'~'),'es')||y.id-x.id);
-  if(sortby==='pri')return list.sort((x,y)=>(PRI_ORD[x.prioridad]-PRI_ORD[y.prioridad])||String(y.updated_at).localeCompare(String(x.updated_at)));
+  if(sortby==='pri')return list.sort((x,y)=>(PRI_ORD[prio(x)]-PRI_ORD[prio(y)])||String(y.updated_at).localeCompare(String(x.updated_at)));
   return list.sort((x,y)=>(ESTADOS.indexOf(x.estado)-ESTADOS.indexOf(y.estado))||String(y.updated_at).localeCompare(String(x.updated_at)));
 }
 function render(){
-  if(admin)$('chips').innerHTML=FILTERS.map(([k,n])=>'<button class="chip'+(filt===k?' on':'')+'" data-f="'+k+'">'+n+' ('+rows.filter(r=>inF(r,k)).length+')</button>').join('');
+  if(admin)$('fview').innerHTML=FILTERS.map(([k,n])=>'<option value="'+k+'"'+(filt===k?' selected':'')+'>'+n+' ('+rows.filter(r=>inF(r,k)).length+')</option>').join('');
   const q=$('q').value.trim().toLowerCase().replace(/^#/,'');
-  const fp=$('fpri').value;
-  const list=sorted(rows.filter(r=>(!admin||inF(r,filt))&&(!fp||r.prioridad===fp)&&(!q||[r.id,r.asunto,r.rma_id,r.user_email,r.distribuidor,r.modelo,r.num_serie,r.categoria].some(v=>String(v||'').toLowerCase().includes(q)))));
+  const list=sorted(rows.filter(r=>(!admin||inF(r,filt))&&(!q||[r.id,r.asunto,r.rma_id,r.user_email,r.distribuidor,r.modelo,r.num_serie,r.categoria].some(v=>String(v||'').toLowerCase().includes(q)))));
   const cols=6+(admin?2:0)+(delMode?1:0);
   $('thr').innerHTML='<th>Nº</th><th>Fecha</th><th>Asunto</th>'+(admin?'<th>Distribuidor</th>':'')+'<th>Modelo</th>'+(admin?'<th>Prioridad</th>':'')+'<th>Estado</th><th>Actualizada</th>'+(delMode?'<th></th>':'');
   let html='',last=null;
@@ -132,7 +137,7 @@ function render(){
       html+='<tr class="grp"><td colspan="'+cols+'" style="background:var(--surf);font-weight:700;font-size:12px;letter-spacing:.3px"><span class="badge '+EB[r.estado]+'">'+esc(ELBL[r.estado]||r.estado)+'</span> <span class="muted">'+n+'</span></td></tr>';}
     html+='<tr class="row" data-id="'+r.id+'"><td class="mono">#'+r.id+'</td><td>'+U.fmtDate(r.created_at)+'</td><td><b>'+esc(r.asunto)+'</b>'+(r.reabierta_de?' <span class="badge b-amb" style="margin-left:6px">🔁 Reabierta de #'+r.reabierta_de+'</span>':'')+(unread.has(+r.id)?' <span class="badge b-warn" style="margin-left:6px">💬 Nueva respuesta</span>':'')+'<div class="muted" style="font-size:12px">'+esc(r.categoria||'')+(r.num_serie?' · S/N '+esc(r.num_serie):'')+(r.rma_id?' · 📦 '+esc(r.rma_id):'')+'</div></td>'+
       (admin?'<td>'+esc(r.distribuidor||'—')+'<div class="muted" style="font-size:12px">'+esc(r.user_email||'')+'</div></td>':'')+
-      '<td>'+esc(r.modelo||'—')+'</td>'+(admin?'<td><span class="badge '+PB[r.prioridad]+'">'+r.prioridad+'</span></td>':'')+
+      '<td>'+esc(r.modelo||'—')+'</td>'+(admin?'<td><span class="badge '+PB[prio(r)]+'">'+prio(r)+'</span></td>':'')+
       '<td><span class="badge '+EB[r.estado]+'">'+r.estado+'</span></td><td class="muted">'+U.fmtDT(r.updated_at)+'</td>'+(delMode?'<td><button class="btn sm bad" data-del="'+r.id+'" title="Eliminar">🗑</button></td>':'')+'</tr>';
   });
   $('tb').innerHTML=html;
@@ -158,15 +163,15 @@ async function openDetail(id){
       '<div class="fg"><input type="file" id="d-files" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.log,.csv,.zip,.doc,.docx,.xls,.xlsx"><div class="fl">Opcional · máx. 5 archivos de 5 MB.</div></div>'+
       (admin?'<label style="display:flex;gap:7px;align-items:center;font-size:13px;margin-top:6px"><input type="checkbox" id="d-int"> 🔒 Nota interna (el distribuidor no la ve ni recibe aviso)</label>':'');
   }else if(closed){
-    box='<p class="muted" style="margin-top:10px">Esta incidencia está '+r.estado.toLowerCase()+'. Si el problema continúa, usa «Reabrir incidencia»: se creará una nueva con el mismo modelo y nº de serie.</p>';
+    box='<p class="muted" style="margin-top:10px">Esta incidencia está resuelta y cerrada. Si el problema continúa, usa «Reabrir incidencia»: se creará una nueva con el mismo modelo y nº de serie.</p>';
   }else{
     box='<p class="muted" style="margin-top:10px">⏳ A la espera de respuesta de Soporte. Cuando respondan podrás escribir de nuevo o consultar el estado aquí.</p>';
   }
-  const stSel=admin&&!closed||admin&&closed?'<label class="muted" style="font-size:12px">Estado</label><select id="d-st" class="btn sm" style="font-weight:600">'+ESTADOS.map(s=>'<option'+(s===(r.estado==='Abierta'?'Pendiente de confirmar':r.estado)?' selected':'')+' value="'+s+'">'+(s==='Abierta'?'Abierta (pendiente de respuesta)':s)+'</option>').join('')+'</select><button class="btn sm" id="d-stsave">Guardar estado</button>':'';
+  const stSel=admin&&!closed||admin&&closed?'<label class="muted" style="font-size:12px">Estado</label><select id="d-st" class="btn sm" style="font-weight:600">'+['Por confirmar','Pendiente','Resuelto'].map(s=>'<option'+(s===(r.estado==='Pendiente'?'Por confirmar':r.estado)?' selected':'')+' value="'+s+'">'+s+'</option>').join('')+'</select><button class="btn sm" id="d-stsave">Guardar estado</button>':'';
   $('d-body').innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px"><h2 style="margin:0">#'+r.id+' · '+esc(r.asunto)+'</h2><span class="badge '+EB[r.estado]+'">'+r.estado+'</span></div>'+
     '<div class="kv"><b>Creada</b><span>'+U.fmtDT(r.created_at)+'</span>'+(admin?'<b>Usuario</b><span>'+esc(r.user_email||'')+(r.distribuidor?' · '+esc(r.distribuidor):'')+'</span>':'')+
     '<b>Categoría</b><span>'+esc(r.categoria||'—')+'</span>'+
-    (admin?'<b>Prioridad</b><span><select id="d-pri" class="btn sm">'+['Baja','Normal','Alta','Urgente'].map(p=>'<option'+(p===r.prioridad?' selected':'')+'>'+p+'</option>').join('')+'</select></span>':'')+
+    (admin?'<b>Prioridad</b><span><span class="badge '+PB[prio(r)]+'">'+prio(r)+'</span> <span class="muted" style="font-size:11px">(automática por antigüedad)</span></span>':'')+
     '<b>Modelo</b><span>'+esc(r.modelo||'—')+'</span><b>Nº de serie</b><span class="mono">'+esc(r.num_serie||'—')+'</span>'+
     (r.reabierta_de?'<b>Origen</b><span>🔁 Reabierta de la incidencia '+(admin||rows.some(x=>x.id===r.reabierta_de)?'<a class="rmal" id="d-orig">#'+r.reabierta_de+'</a>':'#'+r.reabierta_de)+'</span>':'')+
     '<b>RMA</b><span>'+(r.rma_id?(admin?'<a class="rmal" id="d-rmago">📦 '+esc(r.rma_id)+'</a>':'📦 '+esc(r.rma_id)):'—')+(admin?' <button class="btn sm" id="d-rmaed" style="margin-left:8px">'+(r.rma_id?'Cambiar':'Vincular RMA')+'</button>':'')+'</span></div>'+
@@ -178,17 +183,16 @@ async function openDetail(id){
     (closed?'<button class="btn" id="d-reopen">🔁 Reabrir incidencia</button>':'')+
     (owner&&delMode?'<button class="btn sm bad" id="d-del">🗑 Eliminar</button>':'')+
     '<button class="btn" onclick="PortalUI.closeOv(\'ov-d\')">Cerrar</button>'+
-    (canReply?'<button class="btn pri" id="d-send">Enviar respuesta</button>':'')+'</div>';
+    (canReply?'<button class="btn pri" id="d-send">Responder</button>':'')+'</div>';
   U.openOv('ov-d');
   const s=$('d-send');if(s)s.onclick=reply;
-  const ri=$('d-int');if(ri)ri.onchange=()=>{$('d-reply').style.background=ri.checked?'#fff8e1':'';$('d-send').textContent=ri.checked?'Guardar nota interna':'Enviar respuesta';};
+  const ri=$('d-int');if(ri)ri.onchange=()=>{$('d-reply').style.background=ri.checked?'#fff8e1':'';$('d-send').textContent=ri.checked?'Guardar nota interna':'Responder';};
   const rg=$('d-rmago');if(rg)rg.onclick=()=>{try{localStorage.setItem('rma_open_on_load',r.rma_id);}catch(e){}location.href='rmas.html';};
   const og=$('d-orig');if(og)og.onclick=()=>{if(rows.some(x=>x.id===r.reabierta_de))openDetail(r.reabierta_de);};
   const re=$('d-rmaed');if(re)re.onclick=async()=>{
     const v=prompt('Nº de RMA a vincular (vacío para quitar el vínculo):',r.rma_id||'');if(v===null)return;
     await patch({rma_id:v.trim()||null},'RMA actualizado');openDetail(r.id);};
-  const pr=$('d-pri');if(pr)pr.onchange=async()=>{await patch({prioridad:pr.value},'Prioridad: '+pr.value);};
-  const ss=$('d-stsave');if(ss)ss.onclick=async()=>{await patch({estado:$('d-st').value});openDetail(r.id);};
+    const ss=$('d-stsave');if(ss)ss.onclick=async()=>{await patch({estado:$('d-st').value});openDetail(r.id);};
   const ro=$('d-reopen');if(ro)ro.onclick=()=>reopen(r);
   const dl=$('d-del');if(dl)dl.onclick=()=>delTicket(r);
 }
@@ -250,12 +254,12 @@ $('f-n').onsubmit=async e=>{
     const bad=checkFiles($('n-files'));if(bad){U.toast(bad,'err');return;}
     const res=await A.rest('incidencias',{method:'POST',body,prefer:'return=representation'});
     let fails=[];if($('n-files').files.length&&res&&res[0])fails=await uploadFiles(res[0].id,null,$('n-files'));
-    $('f-n').reset();$('n-fl').textContent='';U.closeOv('ov-n');filt='open';await load();
+    $('f-n').reset();$('n-fl').textContent='';U.closeOv('ov-n');await load();
     if(fails.length)U.toast('Incidencia creada, pero no se pudieron subir: '+fails.join('; '),'err');else U.toast('Incidencia enviada. Te responderemos desde aquí.','ok');
   }catch(err){U.toast(err.message,'err');}finally{b.disabled=false;}
 };
 $('btn-new').onclick=()=>U.openOv('ov-n');
-$('fpri').onchange=render;
+$('fview').onchange=()=>{filt=$('fview').value;render();};
 $('sortby').onchange=()=>{sortby=$('sortby').value;render();};
 $('n-mod').onchange=()=>{const o=$('n-mod').value==='__otro';$('n-mod2').style.display=o?'':'none';$('n-mod2').required=o;};
 $('btn-edit').onclick=()=>{delMode=!delMode;$('btn-edit').classList.toggle('pri',delMode);$('btn-edit').textContent=delMode?'✏️ Salir del modo edición':'✏️ Modo edición';render();if(delMode)U.toast('Modo edición: aparece 🗑 para eliminar incidencias (con confirmación)');};
@@ -272,7 +276,6 @@ $('q').oninput=render;$('reload').onclick=async()=>{await load();U.toast('Actual
 document.addEventListener('click',e=>{
   const at=e.target.closest('[data-att]');if(at){const a=(window._atts||[]).find(x=>String(x.id)===at.dataset.att);if(a)openFile(a.path,a.nombre,a.mime);return;}
   const dd=e.target.closest('[data-del]');if(dd){const r=rows.find(x=>String(x.id)===dd.dataset.del);if(r)delTicket(r);return;}
-  const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return;}
   const tr=e.target.closest('tr.row');if(tr)openDetail(tr.dataset.id);
 });
 (async()=>{
@@ -280,7 +283,7 @@ document.addEventListener('click',e=>{
   if(admin&&!edit){$('btn-new').style.display='none';}
   if(owner)$('btn-edit').style.display='';
   U.header({title:'GRUPO EPELSA',sub:'Gestión de incidencias',icon:'🛠️',me,back:true});
-  if(admin){$('fpri').style.display='';$('sortby').style.display='';}
+  if(admin){$('fview').style.display='';$('sortby').style.display='';}
   loadModelos();
   if(!admin){try{myRmas=await A.rpc('mis_rmas')||[];}catch(e){myRmas=[];}
     if(myRmas.length){$('n-rmaw').style.display='';$('n-rma').innerHTML='<option value="">— Ninguno —</option>'+myRmas.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.id)+' · '+esc(x.estado||'')+(x.modelo?' · '+esc(x.modelo):'')+(x.num_serie?' · S/N '+esc(x.num_serie):'')+'</option>').join('');}}
