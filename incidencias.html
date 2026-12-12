@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Incidencias · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12e">
+<link rel="stylesheet" href="portal.css?v=2026-12-12f">
 <style>
 .msg-i{border-radius:12px;padding:10px 13px;margin-bottom:9px;max-width:92%}
 .msg-i.mine{background:var(--blight);margin-left:auto;border:1px solid var(--bdr)}
@@ -14,6 +14,12 @@
 .kv{display:grid;grid-template-columns:120px 1fr;gap:5px 12px;margin-bottom:14px;font-size:13px}
 .kv b{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding-top:2px}
 tr.row{cursor:pointer}
+tr.row.res td{color:var(--muted);opacity:.78}
+tr.row.res td b{font-weight:500;color:var(--muted)}
+tr.row.res .badge{opacity:.85}
+tr.row.unr td{background:var(--blight);font-weight:600}
+tr.row.unr td:first-child{box-shadow:inset 4px 0 0 var(--blue)}
+tr.row.unr td b{font-weight:800;color:var(--navy,inherit)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1px solid var(--bdr);background:var(--surf);border-radius:20px;padding:5px 13px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted)}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -65,8 +71,8 @@ body.dark .badge.p-baja{background:#14532d;color:#bbf7d0}body.dark .badge.p-norm
 <div class="ov" id="ov-d"><div class="mb" id="d-body"></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12e"></script>
-<script src="portal-ui.js?v=2026-12-12e"></script>
+<script src="portal-roles.js?v=2026-12-12f"></script>
+<script src="portal-ui.js?v=2026-12-12f"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let unread=new Set(), me=null, rows=[], filt=(['open','done','all'].find(x=>x===new URLSearchParams(location.search).get('f'))||'open'), admin=false, edit=false, cur=null, myRmas=[];
@@ -139,7 +145,7 @@ function render(){
   list.forEach(r=>{
     if(admin&&sortby==='estado'&&r.estado!==last){last=r.estado;const n=list.filter(x=>x.estado===r.estado).length;
       html+='<tr class="grp"><td colspan="'+cols+'" style="background:var(--surf);font-weight:700;font-size:12px;letter-spacing:.3px"><span class="badge '+EB[r.estado]+'">'+EI[r.estado]+esc(ELBL[r.estado]||r.estado)+'</span> <span class="muted">'+n+'</span></td></tr>';}
-    html+='<tr class="row" data-id="'+r.id+'"><td class="mono">#'+r.id+'</td><td>'+U.fmtDate(r.created_at)+'</td><td><b>'+esc(r.asunto)+'</b>'+(r.reabierta_de?' <span class="badge b-amb" style="margin-left:6px">🔁 Reabierta de #'+r.reabierta_de+'</span>':'')+(unread.has(+r.id)?' <span class="badge b-warn" style="margin-left:6px">💬 Nueva respuesta</span>':'')+'<div class="muted" style="font-size:12px">'+esc(r.categoria||'')+(r.num_serie?' · S/N '+esc(r.num_serie):'')+(r.rma_id?' · 📦 '+esc(r.rma_id):'')+'</div></td>'+
+    html+='<tr class="row'+(isOpen(r)?'':' res')+(unread.has(+r.id)?' unr':'')+'" data-id="'+r.id+'"><td class="mono">#'+r.id+'</td><td>'+U.fmtDate(r.created_at)+'</td><td><b>'+esc(r.asunto)+'</b>'+(r.reabierta_de?' <span class="badge b-amb" style="margin-left:6px">🔁 Reabierta de #'+r.reabierta_de+'</span>':'')+(unread.has(+r.id)?' <span class="badge b-warn" style="margin-left:6px">💬 Nueva respuesta</span>':'')+'<div class="muted" style="font-size:12px">'+esc(r.categoria||'')+(r.num_serie?' · S/N '+esc(r.num_serie):'')+(r.rma_id?' · 📦 '+esc(r.rma_id):'')+'</div></td>'+
       (admin?'<td>'+esc(r.distribuidor||'—')+'<div class="muted" style="font-size:12px">'+esc(r.user_email||'')+'</div></td>':'')+
       '<td>'+esc(r.modelo||'—')+'</td>'+(admin?'<td><span class="badge '+PB[prio(r)]+'">'+prio(r)+'</span></td>':'')+
       '<td><span class="badge '+EB[r.estado]+'">'+EI[r.estado]+r.estado+'</span></td><td class="muted">'+U.fmtDT(r.updated_at)+'</td>'+(delMode?'<td><button class="btn sm bad" data-del="'+r.id+'" title="Eliminar">🗑</button></td>':'')+'</tr>';

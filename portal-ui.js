@@ -19,7 +19,7 @@ function applyTheme(i,toast){
   try{localStorage.setItem('epelsa_theme_'+_PG,t.id);}catch(e){}
   const box=document.getElementById('pal-opts');
   if(box)box.innerHTML=THEMES.map((x,j)=>'<button class="pal-sw'+(j===i?' on':'')+'" title="'+x.n+'" aria-label="'+x.n+'" data-i="'+j+'" style="background:'+x.g+'"></button>').join('');
-  if(toast)UI.toast('Tema: '+t.n);
+  // (sin aviso al cambiar de tema)
 }
 function initTheme(){
   let id='azul';try{id=localStorage.getItem('epelsa_theme_'+_PG)||'azul';}catch(e){}
@@ -51,7 +51,7 @@ function palHTML(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-12e',
+  version:'2026-12-12f',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
