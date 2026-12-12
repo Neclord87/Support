@@ -89,3 +89,11 @@ Sube el `.html` junto al portal y añade una línea en `APPS` de `portal-core.js
 - Las webs antiguas siguen guardando una copia en el navegador (localStorage). En un ordenador compartido, usa «Salir» y no dejes datos de administración en equipos ajenos.
 - Si en Supabase tienes activada la confirmación por correo (por defecto sí), los nuevos usuarios deben confirmar el email antes de poder entrar.
 - Cambia en Supabase los límites de envío de correos si esperas muchos registros: el servicio gratuito limita los emails de confirmación por hora.
+
+## Incidencias v2 (adjuntos, notas internas, enlace a RMA)
+- Ejecutar `supabase_incidencias.sql` en el SQL Editor de Supabase (es repetible sin riesgo).
+- Adjuntos: hasta 5 archivos por envío, 5 MB cada uno (imágenes, PDF, TXT/LOG, CSV, ZIP, Word, Excel). Se guardan en un bucket **privado** `incidencias` de Supabase Storage; se abren con enlaces firmados de 60 s.
+- Notas internas: solo las crea/ve el personal (el distribuidor ni las ve ni recibe aviso por email); sus adjuntos tampoco.
+- RMA relacionado: el distribuidor elige uno de sus RMAs al crear la incidencia; el personal puede abrir ese RMA desde la incidencia y el administrador vincularlo/cambiarlo.
+- Filtro por prioridad para el personal.
+- **Copia de seguridad**: el JSON de «Registro de actividad» incluye la tabla `incidencia_adjuntos` (metadatos), pero **los archivos están en Storage** y hay que copiarlos aparte (panel de Supabase → Storage, o su API compatible con S3). Al migrar de alojamiento, copia también el bucket `incidencias`.

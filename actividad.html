@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Registro de actividad · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12b">
+<link rel="stylesheet" href="portal.css?v=2026-12-12c">
 <style>
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
 .filters label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:3px;font-weight:600}
@@ -46,8 +46,8 @@
 </main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12b"></script>
-<script src="portal-ui.js?v=2026-12-12b"></script>
+<script src="portal-roles.js?v=2026-12-12c"></script>
+<script src="portal-ui.js?v=2026-12-12c"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth, PAGE=200;
 let me=null, rows=[], more=false;
@@ -115,7 +115,7 @@ $('bak').onclick=async()=>{
   const b=$('bak');b.disabled=true;const t0=b.textContent;b.textContent='Preparando…';
   try{
     const tablas={};
-    for(const t of ['epelsa_data','profiles','incidencias','incidencia_msgs','rma_solicitudes','actividad']){tablas[t]=await fetchAll(t);}
+    for(const t of ['epelsa_data','profiles','incidencias','incidencia_msgs','incidencia_adjuntos','rma_solicitudes','actividad']){tablas[t]=await fetchAll(t);}
     const pkg={portal:'Portal de Soporte · Grupo Epelsa',formato:1,exportado:new Date().toISOString(),por:me.email,tablas};
     download('copia_portal_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(pkg));
     PortalRoles.log('Registro','Copia de seguridad descargada',{tablas:Object.keys(tablas).map(k=>k+': '+tablas[k].length)});
