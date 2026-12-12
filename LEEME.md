@@ -138,3 +138,6 @@ Ejecutar `supabase_incidencias2.sql` y después `supabase_calendario.sql` (repet
 - Al abrir el Calendario un administrador, cada empleado/administrador con departamento se **añade automáticamente** (nombre, departamento, correo; 22 días, 22,5 h, 16 h por defecto). El departamento del perfil manda: si se cambia en Usuarios, se actualiza en el calendario.
 - Un **Empleado** solo ve su departamento (personas, eventos y peticiones); administradores y principal ven todos. Quien no tenga departamento (p. ej. el principal) ve un aviso para elegirlo.
 - Nota: la restricción por departamento es de la interfaz; los datos del calendario siguen en `epelsa_data`, legibles por el personal.
+
+## Numeración de versiones (desde la 2.0)
+Formato `2.X.Y`: cada cambio pequeño suma 1 a la última cifra (2.3.1, 2.3.2… hasta 2.3.9); si en una entrega hay varios cambios, se suman todos. Al pasar del 9 se sube la cifra del medio (2.4.0). Un cambio grande sube la cifra del medio. Se edita en `portal-ui.js` → `appVersion`.

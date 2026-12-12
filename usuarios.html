@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usuarios · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12o">
+<link rel="stylesheet" href="portal.css?v=2026-12-12p">
 <style>
 .u-in{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);width:100%;min-width:140px}
 .u-in:disabled{opacity:.55}
@@ -43,10 +43,14 @@ tr.chg td{background:var(--blight)}
   <p class="muted" style="font-size:13px;margin:0 0 16px">Se borrará su cuenta de acceso y también sus incidencias y solicitudes de RMA. <b>No se puede deshacer.</b></p>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="del-no">Cancelar</button><button class="btn bad" id="del-yes">Sí, eliminar</button></div>
 </div></div>
+<div id="apbar" style="display:none;position:fixed;right:22px;bottom:22px;z-index:250;gap:8px;align-items:center;background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:10px 12px;box-shadow:0 10px 34px rgba(0,0,0,.28)">
+  <span class="sub" style="font-size:12px"><b id="ap-n">0</b> cambio(s) sin aplicar</span>
+  <button class="btn" id="ap-no">Descartar</button><button class="btn pri" id="ap-ok" style="font-weight:700;padding:10px 18px">✔ Aplicar cambios</button>
+</div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12o"></script>
-<script src="portal-ui.js?v=2026-12-12o"></script>
+<script src="portal-roles.js?v=2026-12-12p"></script>
+<script src="portal-ui.js?v=2026-12-12p"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let me=null, rows=[], filt='pending', delId=null;
@@ -84,17 +88,18 @@ function render(){
     '<td class="sub" style="white-space:nowrap">'+U.fmtDate(r.created_at)+'</td>'+
     '<td>'+(lock&&!(ed&&self)?'<span class="sub">'+(ed?(r.role==='owner'?'Protegido':'Solo el principal'):'Solo consulta')+'</span>':
       '<div class="acts">'+(r.status!=='approved'&&!self&&!lock?'<button class="btn sm ok" data-a="ok">✔ Aprobar</button> ':'')+(r.status==='pending'&&!self&&!lock?'<button class="btn sm bad" data-a="no">✖</button> ':'')+
-      (lock?'':'<button class="btn sm" data-a="save" disabled>Guardar</button><button class="btn sm" data-a="pw" title="Envía al usuario un correo para crear una contraseña nueva">🔑 Restablecer contraseña</button>'+(own?'<button class="btn sm bad" data-a="del" title="Eliminar usuario">🗑 Eliminar</button>':''))+'</div>')+'</td></tr>';
+      (lock?'':'<button class="btn sm" data-a="pw" title="Envía al usuario un correo para crear una contraseña nueva">🔑 Restablecer contraseña</button>'+(own?'<button class="btn sm bad" data-a="del" title="Eliminar usuario">🗑 Eliminar</button>':''))+'</div>')+'</td></tr>';
   }).join('');
-  $('empty').style.display=list.length?'none':'';
+  $('empty').style.display=list.length?'none':'';bar();
 }
 function rowVals(tr){const d=tr.querySelector('.f-dep');const v={distribuidor:tr.querySelector('.f-dist').value.trim()||null,role:tr.querySelector('.f-role').value,status:tr.querySelector('.f-st').value};
   if(d)v.departamento=isStaffRole(v.role)?(d.value||null):null;return v;}
 function dirty(tr){
   const r=rows.find(x=>x.id===tr.dataset.id),v=rowVals(tr);
   const ch=(v.distribuidor||'')!==(r.distribuidor||'')||v.role!==r.role||v.status!==r.status||('departamento' in v&&(v.departamento||'')!==(r.departamento||''));
-  tr.classList.toggle('chg',ch);tr.querySelector('[data-a=save]').disabled=!ch;
+  tr.classList.toggle('chg',ch);bar();
 }
+function bar(){const n=document.querySelectorAll('tr.chg').length;$('apbar').style.display=n?'flex':'none';$('ap-n').textContent=n;}
 async function save(tr,patch){
   const id=tr.dataset.id;
   try{
@@ -145,6 +150,23 @@ async function load(){
   try{rows=await A.rest('profiles?select=*&order=created_at.desc');render();}
   catch(e){U.toast('No se pudieron cargar los usuarios: '+e.message,'err');}
 }
+$('ap-no').onclick=()=>{render();};
+$('ap-ok').onclick=async()=>{
+  const trs=[...document.querySelectorAll('tr.chg')];if(!trs.length)return;
+  const jobs=trs.map(tr=>({tr,id:tr.dataset.id,v:rowVals(tr)}));
+  const bad=jobs.find(j=>(j.v.role==='tech'||j.v.role==='admin')&&!j.v.departamento);
+  if(bad){U.toast('Elige el departamento del empleado antes de aplicar','err');bad.tr.querySelector('.f-dep').focus();return;}
+  const btn=$('ap-ok');btn.disabled=true;let ok=0,err=null;
+  for(const j of jobs){
+    try{
+      const res=await A.rest('profiles?id=eq.'+encodeURIComponent(j.id),{method:'PATCH',body:j.v,prefer:'return=representation'});
+      if(!res||!res.length)throw new Error('No se pudo guardar (permisos).');
+      Object.assign(rows.find(x=>x.id===j.id),res[0]);ok++;
+    }catch(e){err=e.message;}
+  }
+  btn.disabled=false;render();
+  if(err)U.toast((ok?ok+' aplicado(s). ':'')+'Error: '+err,'err');else U.toast(ok+' cambio(s) aplicado(s)','ok');
+};
 $('del-no').onclick=()=>U.closeOv('ov-del');
 $('ov-del').addEventListener('click',e=>{if(e.target.id==='ov-del')U.closeOv('ov-del');});
 $('del-yes').onclick=async()=>{
