@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12u">
+<link rel="stylesheet" href="portal.css?v=2026-12-12v">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -23,7 +23,10 @@
 .sep.cl{background:#fee2e2;color:#991b1b;border-color:#fecaca;font-weight:700}
 .inp{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
 .inp textarea{flex:1;min-height:44px;max-height:120px;resize:none;padding:10px 12px;border:1px solid var(--bdr);border-radius:12px;background:var(--surf);color:var(--txt);font:inherit;outline:none}
-.sp2{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px}.sp2>div{min-width:0}.sp2 #hq{min-width:0}.sp2 #hf{flex:0 0 auto;width:112px}
+.sp2{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px}.sp2>div{min-width:0}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}.tabs .on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.od{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9ca3af;margin-right:6px}.od.on{background:#22c55e}
+.hi .r{font-size:11px;color:var(--muted)}.note{font-size:12px;padding:6px 10px;border-radius:8px;margin-top:8px}.note.w{background:#fef3c7;color:#92400e}.note.i{background:var(--blight);color:var(--muted)}
 .lst{border:1px solid var(--bdr);border-radius:12px;overflow-y:auto;height:calc(100vh - 210px);min-height:420px;background:var(--surf)}
 .hi{padding:10px 12px;border-bottom:1px solid var(--bdr);cursor:pointer}
 .hi:hover,.hi.on{background:var(--blight)}
@@ -38,63 +41,77 @@ body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body
 <main class="wrap"><div class="card" style="padding:16px" id="root"></div></main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12u"></script>
-<script src="portal-ui.js?v=2026-12-12u"></script>
+<script src="portal-roles.js?v=2026-12-12v"></script>
+<script src="portal-ui.js?v=2026-12-12v"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
-let me=null,staff=false,hilo=null,msgs=[],hilos=[],timer=null,lastId=0,firstId=0,more=false,busy=false,pendFile=null;
+let me=null,staff=false,conv=null,msgs=[],convs=[],cts=[],tab='conv',q='',timer=null,lastId=0,firstId=0,more=false,busy=false,pendFile=null,loaded=false;
 const MAXB=5*1024*1024,EXT=/\.(png|jpe?g|gif|webp|pdf|txt|log|csv|zip|docx?|xlsx?)$/i;
+const ROL={owner:'Administrador',admin:'Administrador',tech:'Empleado',user:'Usuario'};
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
 const hhmm=s=>new Date(s).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
 const dayLbl=s=>{const d=new Date(s),t=new Date();const same=(a,b)=>a.toDateString()===b.toDateString();const y=new Date(t.getTime()-864e5);return same(d,t)?'Hoy':same(d,y)?'Ayer':d.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});};
 const fsize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const cur=()=>convs.find(c=>c.id===conv)||{};
+const sub=c=>[c.departamento,staff&&c.rol?ROL[c.rol]:'',staff&&c.empresa?c.empresa:''].filter(Boolean).join(' · ');
 
 function bubbles(){
-  let html='',day='';
+  let html='',day='';const o=cur();
   msgs.forEach(m=>{
     const d=dayLbl(m.created_at);if(d!==day){day=d;html+='<div class="sep">'+esc(d)+'</div>';}
-    if(m.tipo==='cierre'){html+='<div class="sep cl">🔒 '+esc(m.texto)+' · '+hhmm(m.created_at)+'</div>';return;}
-    const mine=staff?m.es_soporte:!m.es_soporte;
-    html+='<div class="m '+(mine?'me':'ot')+(m.es_soporte?' sp':'')+'"><div class="h">'+(m.es_soporte?'🎧 '+esc(m.autor||'Soporte')+' · Soporte':esc(m.autor||'Distribuidor'))+'</div>'+esc(m.texto).replace(/\n/g,'<br>')+
+    const mine=m.autor_id===me.id;
+    html+='<div class="m '+(mine?'me':'ot')+'"><div class="h">'+(mine?'Tú':esc(o.nombre||'—'))+'</div>'+esc(m.texto).replace(/\n/g,'<br>')+
       (m.adj_path?'<br><a class="at" data-adj="'+m.id+'">📎 '+esc(m.adj_nombre||'archivo')+' ('+fsize(m.adj_size||0)+')</a>':'')+'<div class="t">'+hhmm(m.created_at)+'</div></div>';
   });
-  return html||'<div class="muted" style="margin:auto;text-align:center">'+(staff?'Sin mensajes todavía.':'👋 ¿En qué podemos ayudarte? Escríbenos aquí tu consulta rápida.<br>Si necesita seguimiento, abre una incidencia.')+'</div>';
+  return html||'<div class="muted" style="margin:auto;text-align:center">Sin mensajes todavía. ¡Escribe el primero!</div>';
 }
 function paint(keep){
   const b=$('box');if(!b)return;const atEnd=b.scrollHeight-b.scrollTop-b.clientHeight<80;
   b.innerHTML=(more?'<button class="btn sm" id="older" style="align-self:center">Cargar mensajes anteriores</button>':'')+bubbles();
   if(!keep||atEnd)b.scrollTop=b.scrollHeight;
 }
-async function fetchMsgs(user,initial){
-  const id=user;
+async function fetchMsgs(id,initial){
   if(initial){msgs=[];lastId=0;firstId=0;
-    const r=await A.rest('chat_msgs?hilo_user=eq.'+id+'&select=*&order=id.desc&limit=100')||[];
+    const r=await A.rest('chat_mensajes?conv_id=eq.'+id+'&select=*&order=id.desc&limit=100')||[];
     msgs=r.reverse();more=r.length===100;
   }else{
-    const r=await A.rest('chat_msgs?hilo_user=eq.'+id+'&id=gt.'+lastId+'&select=*&order=id.asc')||[];
+    const r=await A.rest('chat_mensajes?conv_id=eq.'+id+'&id=gt.'+lastId+'&select=*&order=id.asc')||[];
     if(!r.length)return false;msgs=msgs.concat(r);
   }
   lastId=msgs.length?msgs[msgs.length-1].id:0;firstId=msgs.length?msgs[0].id:0;return true;
 }
 async function older(){
-  const r=await A.rest('chat_msgs?hilo_user=eq.'+hilo+'&id=lt.'+firstId+'&select=*&order=id.desc&limit=100')||[];
+  const r=await A.rest('chat_mensajes?conv_id=eq.'+conv+'&id=lt.'+firstId+'&select=*&order=id.desc&limit=100')||[];
   msgs=r.reverse().concat(msgs);more=r.length===100;firstId=msgs[0]?msgs[0].id:0;const b=$('box'),h=b.scrollHeight;paint(true);b.scrollTop=b.scrollHeight-h;
 }
+function canWrite(){const o=cur();return staff||o.en_linea;}
+function noteHTML(){
+  const o=cur();
+  if(staff&&!o.en_linea)return '<div class="note i">⚪ '+esc(o.nombre||'')+' no está en línea: tu mensaje quedará guardado y lo verá al entrar.</div>';
+  if(!staff&&!o.en_linea)return '<div class="note w">⚪ '+esc(o.nombre||'Esta persona')+' no está en línea ahora. Podrás escribirle cuando se conecte.</div>';
+  return '';
+}
+function applyWrite(){
+  const ok=canWrite(),t=$('txt'),g=$('go'),f=$('file');if(!t)return;
+  t.disabled=!ok;g.disabled=!ok||busy;if(f)f.disabled=!ok;
+  t.placeholder=ok?'Escribe tu mensaje…':'No disponible: la otra persona no está en línea';
+  const n=$('nt');if(n)n.innerHTML=noteHTML();
+}
 async function send(){
-  const t=$('txt').value.trim();if(!t&&!pendFile)return;if(busy)return;busy=true;$('go').disabled=true;
+  const t=$('txt').value.trim();if(!t&&!pendFile)return;if(busy||!canWrite())return;busy=true;$('go').disabled=true;
   try{
     let adj={};
     if(pendFile){
-      const f=pendFile,safe=f.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80),path=hilo+'/'+uuid()+'-'+safe,tk=await A.token();
+      const f=pendFile,safe=f.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80),path=conv+'/'+uuid()+'-'+safe,tk=await A.token();
       const r=await fetch(A.CFG.url+'/storage/v1/object/chat/'+path,{method:'POST',headers:{apikey:A.CFG.key,Authorization:'Bearer '+(tk||A.CFG.key),'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f});
       if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(m||'No se pudo subir el archivo');}
       adj={adj_path:path,adj_nombre:f.name.slice(0,200),adj_mime:(f.type||'').slice(0,150)||null,adj_size:f.size};
     }
-    await A.rest('chat_msgs',{method:'POST',body:Object.assign({hilo_user:hilo,texto:t||'📎 '+pendFile.name},adj)});
+    await A.rest('chat_mensajes',{method:'POST',body:Object.assign({conv_id:conv,texto:t||'📎 '+pendFile.name},adj)});
     $('txt').value='';pendFile=null;$('fn').textContent='';
-    await fetchMsgs(hilo,false);paint();if(staff)loadHilos();
-  }catch(e){U.toast(e.message,'err');}finally{busy=false;$('go').disabled=false;$('txt').focus();}
+    await fetchMsgs(conv,false);paint();loadConvs();
+  }catch(e){U.toast(e.message,'err');}finally{busy=false;applyWrite();if($('txt'))$('txt').focus();}
 }
 async function openAdj(m){
   try{const tk=await A.token();
@@ -104,7 +121,7 @@ async function openAdj(m){
   }catch(e){U.toast(e.message,'err');}
 }
 function inputBar(){
-  return '<div class="inp"><label class="btn" style="cursor:pointer;padding:10px 12px" title="Adjuntar archivo (máx. 5 MB)">📎<input type="file" id="file" hidden accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.log,.csv,.zip,.doc,.docx,.xls,.xlsx"></label>'+
+  return '<div id="nt"></div><div class="inp"><label class="btn" style="cursor:pointer;padding:10px 12px" title="Adjuntar archivo (máx. 5 MB)">📎<input type="file" id="file" hidden accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.log,.csv,.zip,.doc,.docx,.xls,.xlsx"></label>'+
     '<textarea id="txt" maxlength="4000" placeholder="Escribe tu mensaje…" title="Intro envía · Mayús+Intro salto de línea"></textarea><button class="btn pri" id="go" style="padding:10px 18px">Enviar</button></div><div class="fl muted" id="fn" style="font-size:12px;margin-top:4px"></div>';
 }
 function wireInput(){
@@ -114,62 +131,66 @@ function wireInput(){
     if(!EXT.test(f.name)){U.toast('Tipo de archivo no permitido','err');return;}if(f.size>MAXB){U.toast('Máximo 5 MB','err');return;}pendFile=f;$('fn').textContent='📎 '+f.name+' ('+fsize(f.size)+') · se enviará con el mensaje';};
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-adj]');if(a){const m=msgs.find(x=>String(x.id)===a.dataset.adj);if(m)openAdj(m);}
-  if(e.target.id==='older')older();});
-/* ── Distribuidor ── */
-async function presence(){
-  try{const l=await A.rpc('soporte_en_linea')||[];const e=$('stat');if(!e)return;
-    e.className='stat '+(l.length?'on':'off');
-    e.innerHTML='<i></i>'+(l.length?'Soporte en línea · '+esc(l.join(', ')):'Soporte fuera de línea · déjanos tu mensaje y te responderemos en cuanto podamos');}catch(e){}
-}
-async function userView(){
-  hilo=me.id;
-  $('root').innerHTML='<div id="stat" class="stat off"><i></i>…</div><div class="cht"><div class="box" id="box"></div>'+inputBar()+'</div>'+
-    '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px" class="muted"><span>💬 Chat de consultas rápidas. Para algo que requiera seguimiento, abre una incidencia.</span><a href="incidencias.html?nueva=1" class="btn sm">🛠️ Abrir incidencia</a></div>';
-  wireInput();presence();
-  try{await fetchMsgs(hilo,true);}catch(e){U.toast('No se pudo cargar el chat: '+e.message+' (¿has ejecutado supabase_chat.sql?)','err');}
-  paint();A.rpc('chat_marcar_visto').catch(()=>{});
-  let n=0;timer=setInterval(async()=>{if(document.hidden)return;
-    try{const k=msgs.length;if(await fetchMsgs(hilo,false)){if(msgs.slice(k).some(m=>m.es_soporte&&m.tipo==='msg'))U.drop();paint(true);A.rpc('chat_marcar_visto').catch(()=>{});}}catch(e){}
-    if(++n%8===0)presence();},4000);
-}
-/* ── Personal ── */
-let q='',fil='todas';
-async function loadHilos(){
-  const prev=new Map(hilos.map(h=>[h.user_id,h.updated_at]));const first=!hilos.length&&!window._hl;window._hl=1;
-  try{hilos=await A.rest('chat_hilos?select=*&order=updated_at.desc')||[];
-    if(!first&&hilos.some(h=>!h.ultimo_es_soporte&&h.estado==='Sin atender'&&h.user_id!==hilo&&prev.get(h.user_id)!==h.updated_at))U.drop();}catch(e){U.toast('No se pudo cargar: '+e.message+' (¿has ejecutado supabase_chat.sql?)','err');hilos=[];}
-  drawList();
-}
+  if(e.target.id==='older')older();
+  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;drawList();return;}
+  const h=e.target.closest('[data-c]');if(h)openConv(+h.dataset.c);
+  const k=e.target.closest('[data-k]');if(k)startWith(k.dataset.k);});
+
+/* ── Lista (conversaciones / contactos) ── */
+function match(c){return !q||[c.nombre,c.email,c.empresa,c.departamento].some(v=>String(v||'').toLowerCase().includes(q));}
 function drawList(){
   const l=$('lst');if(!l)return;
-  const items=hilos.filter(h=>(fil==='todas'||h.estado==='Sin atender')&&(!q||[h.distribuidor,h.user_email,h.user_nombre].some(v=>String(v||'').toLowerCase().includes(q))))
-    .sort((a,b)=>(b.estado==='Sin atender')-(a.estado==='Sin atender')||String(b.updated_at).localeCompare(String(a.updated_at)));
-  l.innerHTML=items.map(h=>'<div class="hi'+(hilo===h.user_id?' on':'')+'" data-h="'+h.user_id+'"><b>'+(h.estado==='Sin atender'?'<span class="dot"></span>':'')+esc(h.distribuidor||('Empleado · '+(h.user_nombre||h.user_email)))+'</b> <span class="badge '+(h.estado==='Sin atender'?'b-warn':h.estado==='Cerrado'?'b-gray':'b-ok')+'" style="float:right">'+h.estado+'</span><div class="u">'+esc(h.user_nombre||h.user_email||'')+'</div><div class="u">'+(h.ultimo_es_soporte?'Tú: ':'')+esc(h.ultimo_texto||'')+'</div><div class="u">'+U.fmtDT(h.updated_at)+'</div></div>').join('')||'<div class="muted" style="padding:16px;text-align:center">No hay conversaciones.</div>';
-  const n=hilos.filter(h=>h.estado==='Sin atender').length;if($('cnt'))$('cnt').textContent=n?n+' sin atender':'';
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  let h='';
+  if(tab==='conv'){
+    const items=convs.filter(match);
+    h=items.map(c=>'<div class="hi'+(conv===c.id?' on':'')+'" data-c="'+c.id+'"><b>'+(c.sin_leer?'<span class="dot"></span>':'')+'<span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre)+'</b>'+
+      '<div class="r">'+esc(sub(c))+'</div><div class="u">'+(c.mio?'Tú: ':'')+esc(c.ultimo_texto||'')+'</div></div>').join('')||'<div class="muted" style="padding:16px;font-size:13px">'+(staff?'Aún no hay conversaciones. Abre una desde «Contactos».':'Aún no tienes conversaciones. Mira quién está en línea en «Personal en línea».')+'</div>';
+  }else{
+    const items=cts.filter(match);
+    h=items.map(c=>'<div class="hi" data-k="'+c.id+'"><b><span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre)+'</b><div class="r">'+esc(sub(c))+'</div></div>').join('')||'<div class="muted" style="padding:16px;font-size:13px">'+(staff?'No hay contactos.':'Ahora mismo no hay nadie del personal en línea. Vuelve a probar en un momento o abre una incidencia.')+'</div>';
+  }
+  l.innerHTML=h;
+  const n=convs.filter(c=>c.sin_leer).length;if($('cnt'))$('cnt').textContent=n?n+' sin leer':'';
 }
-async function openHilo(id){
-  hilo=id;const h=hilos.find(x=>x.user_id===id)||{};
-  $('pane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">'+(EMB?'<button class="btn sm" id="bk">←</button>':'')+'<div style="flex:1"><b>'+esc(h.distribuidor||('Empleado · '+(h.user_nombre||h.user_email)))+'</b><div class="muted" style="font-size:12px">'+esc(h.user_nombre||'')+' · '+esc(h.user_email||'')+'</div></div><button class="btn sm" id="close">🔒 Cerrar conversación</button></div><div class="cht"'+(EMB?'':' style="height:calc(100vh - 290px)"')+'><div class="box" id="box"></div>'+inputBar()+'</div>';
-  if(EMB){$('colL').style.display='none';$('pane').style.display='';$('bk').onclick=()=>{hilo=null;$('pane').style.display='none';$('colL').style.display='';drawList();};}
-  wireInput();$('close').onclick=async()=>{if(!confirm('¿Cerrar la conversación con '+(h.distribuidor||h.user_nombre||h.user_email)+'? El historial se conserva y se reabre si el distribuidor escribe de nuevo.'))return;
-    try{await A.rpc('chat_cerrar',{p_user:id});await fetchMsgs(id,false);paint();loadHilos();U.toast('Conversación cerrada','ok');}catch(e){U.toast(e.message,'err');}};
-  await fetchMsgs(id,true);paint();drawList();$('txt').focus();
+async function loadConvs(){
+  const prev=new Map(convs.map(c=>[c.id,c.updated_at]));
+  try{const r=await A.rpc('chat_conversaciones')||[];
+    if(loaded&&r.some(c=>c.sin_leer&&c.id!==conv&&prev.get(c.id)!==c.updated_at))U.drop();
+    convs=r;loaded=true;}catch(e){if(!loaded)U.toast('No se pudo cargar el chat: '+e.message+' (¿has ejecutado supabase_chat2.sql?)','err');}
+  if(conv&&$('hd')){const c=cur();$('hd').innerHTML=headHTML(c);applyWrite();}
+  drawList();
 }
-async function staffView(){
-  $('root').innerHTML='<div class="sp2"><div id="colL"><div style="display:flex;gap:6px;margin-bottom:8px"><input id="hq" placeholder="Buscar distribuidor…" style="flex:1;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)"><select id="hf" class="btn sm"><option value="todas">Todas</option><option value="sin">Sin atender</option></select></div><div class="muted" style="font-size:12px;margin-bottom:6px;font-weight:700" id="cnt"></div><div class="lst" id="lst"></div></div><div id="pane"><div class="muted" style="padding:40px;text-align:center">Elige una conversación de la lista.</div></div></div>';
-  $('hq').oninput=()=>{q=$('hq').value.trim().toLowerCase();drawList();};$('hf').onchange=()=>{fil=$('hf').value;drawList();};
-  if(EMB)$('pane').style.display='none';
-  document.addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(h)openHilo(h.dataset.h);});
-  await loadHilos();
-  const want=new URLSearchParams(location.search).get('u');if(want&&hilos.some(h=>h.user_id===want))openHilo(want);
-  let n=0;timer=setInterval(async()=>{if(document.hidden)return;n++;
-    if(hilo){try{const k=msgs.length;if(await fetchMsgs(hilo,false)){if(msgs.slice(k).some(m=>!m.es_soporte))U.drop();paint(true);}}catch(e){}}
-    if(n%2===0)loadHilos();},4000);
+async function loadContacts(){try{cts=await A.rpc('chat_contactos')||[];}catch(e){cts=[];}if(tab==='ct')drawList();}
+function headHTML(c){return '<div style="flex:1"><b><span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre||'')+'</b><div class="muted" style="font-size:12px">'+esc(sub(c))+(staff&&c.email?(sub(c)?' · ':'')+esc(c.email):'')+' · '+(c.en_linea?'en línea':'fuera de línea')+'</div></div>';}
+async function startWith(id){
+  try{const cid=await A.rpc('chat_abrir',{p_otro:id});await loadConvs();tab='conv';await openConv(+cid);}catch(e){U.toast(e.message,'err');}
+}
+async function openConv(id){
+  conv=id;pendFile=null;const c=cur();
+  $('pane').innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+(EMB?'<button class="btn sm" id="bk">←</button>':'')+'<div id="hd" style="flex:1;display:flex">'+headHTML(c)+'</div></div><div class="cht"><div class="box" id="box"></div>'+inputBar()+'</div>';
+  if(EMB){$('colL').style.display='none';$('pane').style.display='';$('bk').onclick=()=>{conv=null;$('pane').style.display='none';$('colL').style.display='';drawList();};}
+  wireInput();applyWrite();
+  try{await fetchMsgs(id,true);}catch(e){U.toast('No se pudo cargar: '+e.message,'err');}
+  paint();drawList();A.rpc('chat_marcar_visto',{p_conv:id}).then(loadConvs).catch(()=>{});
+  if(canWrite()&&$('txt'))$('txt').focus();
 }
 (async()=>{
-  me=await A.guard({roles:PortalRoles.ALL});staff=PortalRoles.canEdit(me);
-  U.header({title:'GRUPO EPELSA',sub:'Ayuda · Chat con Soporte',icon:'💬',me,back:true});
-  if(staff)await staffView();else await userView();
+  me=await A.guard({roles:PortalRoles.ALL});staff=PortalRoles.isStaff(me);
+  U.header({title:'GRUPO EPELSA',sub:'Ayuda · Chat',icon:'💬',me,back:true});
+  A.rpc('portal_latido').catch(()=>{});
+  $('root').innerHTML='<div class="sp2"><div id="colL"><div class="tabs"><button class="btn sm on" data-tab="conv">💬 Conversaciones <span id="cnt" class="muted"></span></button><button class="btn sm" data-tab="ct">'+(staff?'👥 Contactos':'🟢 Personal en línea')+'</button></div>'+
+    '<input id="hq" placeholder="Buscar…" style="width:100%;margin-bottom:8px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)"><div class="lst" id="lst"></div></div>'+
+    '<div id="pane"><div class="muted" style="padding:40px 10px;text-align:center">'+(staff?'Elige una conversación o un contacto.':'👋 Elige a alguien del personal que esté en línea para escribirle.<br>Si tu consulta necesita seguimiento, <a href="incidencias.html?nueva=1">abre una incidencia</a>.')+'</div></div></div>';
+  $('hq').oninput=()=>{q=$('hq').value.trim().toLowerCase();drawList();};
+  if(EMB)$('pane').style.display='none';
+  await Promise.all([loadConvs(),loadContacts()]);
+  if(!staff&&!convs.length)tab='ct';drawList();
+  const want=new URLSearchParams(location.search).get('c');if(want){const c=convs.find(x=>String(x.otro)===want);if(c)openConv(c.id);else startWith(want);}
+  let n=0;timer=setInterval(async()=>{if(document.hidden)return;n++;
+    if(conv){try{const k=msgs.length;if(await fetchMsgs(conv,false)){if(msgs.slice(k).some(m=>m.autor_id!==me.id))U.drop();paint(true);A.rpc('chat_marcar_visto',{p_conv:conv}).catch(()=>{});}}catch(e){}}
+    if(n%2===0){loadConvs();loadContacts();}
+    if(n%20===0)A.rpc('portal_latido').catch(()=>{});},4000);
 })();
 </script>
 </body>

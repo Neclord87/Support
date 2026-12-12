@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portal de Soporte · Grupo Epelsa</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12u">
+<link rel="stylesheet" href="portal.css?v=2026-12-12v">
 <style>
 .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
   background:linear-gradient(135deg,var(--hd1),var(--hd2) 55%,var(--hd3))}
@@ -162,13 +162,13 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" onclick="PortalUI.closeOv('ov-pol')">Cerrar</button><button type="button" class="btn pri" id="pol-ok">Acepto</button></div></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12u"></script>
-<script src="login-fx.js?v=2026-12-12u"></script>
-<script src="portal-ui.js?v=2026-12-12u"></script>
+<script src="portal-roles.js?v=2026-12-12v"></script>
+<script src="login-fx.js?v=2026-12-12v"></script>
+<script src="portal-ui.js?v=2026-12-12v"></script>
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
-setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.4.3');},0);
+setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.5.0');},0);
 const show=v=>{['v-auth','v-state','v-home'].forEach(x=>$(x).classList.toggle('hide',x!==v));
   if(v==='v-auth')U.mountPal();};
 const setMsg=(id,txt,kind)=>{const m=$(id);m.className='msg'+(txt?' '+kind:'');m.textContent=txt||'';};
@@ -305,7 +305,7 @@ async function loadKpis(me){
       }
       AL.push(al('usuarios.html',r.cuentas,r.cuentas==1?'Cuenta por aprobar':'Cuentas por aprobar','Registros nuevos'));
       if(r.cuentas_total!==undefined)AL.push(al('usuarios.html',r.cuentas_total,r.cuentas_total==1?'Cuenta existente':'Cuentas existentes','Aprobadas y activas',{stat:1,zero:'ninguna',btn:'Ver'}));
-      if(+r.chats_sin_atender){AL.push(al('ayuda.html',r.chats_sin_atender,r.chats_sin_atender==1?'Chat sin atender':'Chats sin atender','Distribuidores esperando',{tick:1}));badge('ayuda',pl(+r.chats_sin_atender,'chat sin atender','chats sin atender'),'ayuda.html');}
+      if(+r.chats_sin_atender){AL.push(al('ayuda.html',r.chats_sin_atender,r.chats_sin_atender==1?'Chat sin leer':'Chats sin leer','Mensajes esperando respuesta',{tick:1}));badge('ayuda',pl(+r.chats_sin_atender,'chat sin leer','chats sin leer'),'ayuda.html');}
       if(+r.inc_sin_responder)badge('incidencias',pl(+r.inc_sin_responder,'sin responder','sin responder'),'incidencias.html');
       if(+r.solicitudes)badge('rmas',pl(+r.solicitudes,'solicitud de RMA','solicitudes de RMA'),'rmas.html?sol=1');
       if(+r.cuentas){badge('usuarios',pl(+r.cuentas,'pendiente','pendientes'),'usuarios.html');}

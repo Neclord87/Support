@@ -154,3 +154,10 @@ Formato `2.X.Y`: cada cambio pequeño suma 1 a la última cifra (2.3.1, 2.3.2…
 ## 2.4.3 · Permisos del Empleado (fase 1)
 - El Empleado puede **abrir RMAs** y **generar hojas de claves** (resto en solo consulta), además de responder y resolver incidencias. SQL: `supabase_empleado.sql` (escritura del personal solo en los registros `rma_all` y `algo_all`).
 - Pendiente (fase 2, v2.5/2.6): nuevo chat (contactos del personal, usuarios solo con personal en línea sin ver el rol, mensajes offline solo del personal) y, a futuro, documentación propuesta por Empleados con aprobación de un administrador.
+
+## 2.5.0 · Chat nuevo (conversaciones 1 a 1)
+- SQL (por este orden): `supabase_chat2.sql`, luego `supabase_calendario.sql` y `supabase_avisos.sql` (actualizan `resumen_portal`). El chat anterior (chat_hilos/chat_msgs) queda sin usar.
+- **Administrador y Empleado**: pestaña *Contactos* con todas las cuentas aprobadas (con rol, departamento/empresa y punto verde si están en línea); pueden escribir a cualquiera, esté en línea o no (el mensaje queda guardado).
+- **Usuario**: solo ve al personal que está **en línea** (nombre y departamento, sin rol ni correo) y solo puede escribirle mientras siga en línea; no puede hablar con otros usuarios ni dejar mensajes offline.
+- «En línea» = señal de la web en los últimos 3 minutos (todas las cuentas la envían). Insignia y sonido de mensajes nuevos para todos.
+- La portada avisa de «Chats sin leer» al personal. Se actualizan la copia de seguridad y el estado de la base de datos con las tablas nuevas.

@@ -60,8 +60,8 @@ function drawRing(cur){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-12u',
-  appVersion:'2.4.3',
+  version:'2026-12-12v',
+  appVersion:'2.5.0',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -118,7 +118,7 @@ const UI={
     if(out)out.onclick=()=>UI.confirmOut();
     initTheme();syncMode();
     // «Soporte en línea»: el personal envía un latido mientras tiene el portal abierto
-    if(me&&['owner','admin'].indexOf(me.role)>=0&&!UI._hb){UI._hb=1;const hb=()=>{if(!document.hidden)PortalAuth.rpc('soporte_latido').catch(()=>{});};hb();setInterval(hb,90000);}
+    if(me&&me.role&&!UI._hb){UI._hb=1;const hb=()=>{if(!document.hidden)PortalAuth.rpc('portal_latido').catch(()=>{});};hb();setInterval(hb,90000);}
     UI.help(me);
   },
   // Sonido de «gota» para mensajes nuevos (sintetizado, sin archivos). Silenciable: localStorage epelsa_snd=0
@@ -161,8 +161,7 @@ const UI={
     const toggle=open=>{w.classList.toggle('open',open);if(open){fr.src='ayuda.html?embed=1';setN(0);}else{fr.src='about:blank';poll(true);}};
     b.onclick=()=>toggle(!w.classList.contains('open'));document.getElementById('hlp-x').onclick=()=>toggle(false);
     const poll=async(silent)=>{if(document.hidden||w.classList.contains('open'))return;
-      try{if(adm){const r=await PortalAuth.rest('chat_hilos?estado=eq.Sin%20atender&select=user_id');setN((r||[]).length,silent);}
-          else setN(+(await PortalAuth.rpc('chat_nuevas'))||0,silent);}catch(e){}};
+      try{setN(+(await PortalAuth.rpc('chat_nuevas'))||0,silent);}catch(e){}};
     poll(true);setInterval(()=>poll(),30000);
   },
   fmtDate(s){if(!s)return '—';const d=new Date(s);if(isNaN(d))return String(s);
