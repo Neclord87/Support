@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12g">
+<link rel="stylesheet" href="portal.css?v=2026-12-12h">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -38,8 +38,8 @@ body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body
 <main class="wrap"><div class="card" style="padding:16px" id="root"></div></main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12g"></script>
-<script src="portal-ui.js?v=2026-12-12g"></script>
+<script src="portal-roles.js?v=2026-12-12h"></script>
+<script src="portal-ui.js?v=2026-12-12h"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
@@ -129,13 +129,15 @@ async function userView(){
   try{await fetchMsgs(hilo,true);}catch(e){U.toast('No se pudo cargar el chat: '+e.message+' (¿has ejecutado supabase_chat.sql?)','err');}
   paint();A.rpc('chat_marcar_visto').catch(()=>{});
   let n=0;timer=setInterval(async()=>{if(document.hidden)return;
-    try{if(await fetchMsgs(hilo,false)){paint(true);A.rpc('chat_marcar_visto').catch(()=>{});}}catch(e){}
+    try{const k=msgs.length;if(await fetchMsgs(hilo,false)){if(msgs.slice(k).some(m=>m.es_soporte&&m.tipo==='msg'))U.drop();paint(true);A.rpc('chat_marcar_visto').catch(()=>{});}}catch(e){}
     if(++n%8===0)presence();},4000);
 }
 /* ── Personal ── */
 let q='',fil='todas';
 async function loadHilos(){
-  try{hilos=await A.rest('chat_hilos?select=*&order=updated_at.desc')||[];}catch(e){U.toast('No se pudo cargar: '+e.message+' (¿has ejecutado supabase_chat.sql?)','err');hilos=[];}
+  const prev=new Map(hilos.map(h=>[h.user_id,h.updated_at]));const first=!hilos.length&&!window._hl;window._hl=1;
+  try{hilos=await A.rest('chat_hilos?select=*&order=updated_at.desc')||[];
+    if(!first&&hilos.some(h=>!h.ultimo_es_soporte&&h.estado==='Sin atender'&&h.user_id!==hilo&&prev.get(h.user_id)!==h.updated_at))U.drop();}catch(e){U.toast('No se pudo cargar: '+e.message+' (¿has ejecutado supabase_chat.sql?)','err');hilos=[];}
   drawList();
 }
 function drawList(){
@@ -161,7 +163,7 @@ async function staffView(){
   await loadHilos();
   const want=new URLSearchParams(location.search).get('u');if(want&&hilos.some(h=>h.user_id===want))openHilo(want);
   let n=0;timer=setInterval(async()=>{if(document.hidden)return;n++;
-    if(hilo){try{if(await fetchMsgs(hilo,false))paint(true);}catch(e){}}
+    if(hilo){try{const k=msgs.length;if(await fetchMsgs(hilo,false)){if(msgs.slice(k).some(m=>!m.es_soporte))U.drop();paint(true);}}catch(e){}}
     if(n%2===0)loadHilos();},4000);
 }
 (async()=>{

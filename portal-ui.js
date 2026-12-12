@@ -51,7 +51,7 @@ function palHTML(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-12g',
+  version:'2026-12-12h',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -77,6 +77,7 @@ const UI={
       (opts.sub?'<small>'+esc(opts.sub)+'</small>':'')+'</span></h1>'+
       (opts.back?'<a class="nb" href="'+PortalAuth.HOME+'" title="Volver a la página principal">🏠 Inicio</a>':'')+
       '<span class="sp"></span>'+(opts.extra||'')+
+      (me&&(me.role==='owner'||me.role==='admin')?'<a class="nb" href="ajustes.html" title="Ajustes de Administrador" aria-label="Ajustes de Administrador" style="font-size:15px;padding:4px 9px">⚙️</a>':'')+
       (me?'<div class="who"><b>'+esc(me.nombre||me.email)+'</b>'+esc(window.PortalRoles?PortalRoles.label(me):(me.role==='admin'?'Administrador':(me.distribuidor||'Usuario')))+'</div>':'')+
       (me&&opts.logout?'<button class="nb off" id="btn-out" title="Cerrar sesión" aria-label="Cerrar sesión"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>':'')+
       (opts.pal?'<span id="pal-slot"></span>':'')+'</div>';
@@ -87,6 +88,21 @@ const UI={
     // «Soporte en línea»: el personal envía un latido mientras tiene el portal abierto
     if(me&&['owner','admin'].indexOf(me.role)>=0&&!UI._hb){UI._hb=1;const hb=()=>{if(!document.hidden)PortalAuth.rpc('soporte_latido').catch(()=>{});};hb();setInterval(hb,90000);}
     UI.help(me);
+  },
+  // Sonido de «gota» para mensajes nuevos (sintetizado, sin archivos). Silenciable: localStorage epelsa_snd=0
+  soundOn(){try{return localStorage.getItem('epelsa_snd')!=='0';}catch(e){return true;}},
+  setSound(v){try{localStorage.setItem('epelsa_snd',v?'1':'0');}catch(e){}},
+  drop(){
+    try{if(!UI.soundOn())return;
+      const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+      const ctx=UI._ac||(UI._ac=new C());if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+      const t=ctx.currentTime;
+      [[0,880,420,.22],[.16,1100,560,.12]].forEach(([d,f1,f2,v])=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';
+        o.frequency.setValueAtTime(f1,t+d);o.frequency.exponentialRampToValueAtTime(f2,t+d+.16);
+        g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(v,t+d+.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d+.26);
+        o.connect(g);g.connect(ctx.destination);o.start(t+d);o.stop(t+d+.3);});
+    }catch(e){}
   },
   // Ventana flotante «¿Necesitas ayuda?» (chat con Soporte) · abajo a la izquierda en todas las páginas
   help(me){
@@ -101,10 +117,13 @@ const UI={
       '@media(max-width:520px){#hlp-win{left:8px;bottom:60px;height:calc(100vh - 80px)}}';
     document.head.appendChild(st);
     const b=document.createElement('button');b.id='hlp-btn';b.title='¿Necesitas ayuda? Habla con Soporte online';b.innerHTML='💬 <span>¿Necesitas ayuda?</span><i class="n" id="hlp-n"></i>';
-    const w=document.createElement('div');w.id='hlp-win';w.innerHTML='<div class="hh"><span>¿Necesitas ayuda?<br><small style="font-weight:500;opacity:.9">Habla con Soporte online</small></span><a href="ayuda.html" title="Abrir en pantalla completa">⤢</a><button id="hlp-x" title="Cerrar">✕</button></div><iframe title="Chat con Soporte"></iframe>';
+    const w=document.createElement('div');w.id='hlp-win';w.innerHTML='<div class="hh"><span>¿Necesitas ayuda?<br><small style="font-weight:500;opacity:.9">Habla con Soporte online</small></span><button id="hlp-s" title="Sonido de notificación"></button><a href="ayuda.html" title="Abrir en pantalla completa">⤢</a><button id="hlp-x" title="Cerrar">✕</button></div><iframe title="Chat con Soporte"></iframe>';
     document.body.appendChild(b);document.body.appendChild(w);
-    const fr=w.querySelector('iframe');
-    const setN=n=>{const e=document.getElementById('hlp-n');e.textContent=n>9?'9+':n;e.style.display=n>0&&!w.classList.contains('open')?'flex':'none';};
+    const fr=w.querySelector('iframe'),sb=document.getElementById('hlp-s');
+    const paintS=()=>{sb.textContent=UI.soundOn()?'🔔':'🔕';};paintS();sb.onclick=()=>{UI.setSound(!UI.soundOn());paintS();if(UI.soundOn())UI.drop();};
+    let last=0;
+    ['click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{try{if(UI._ac&&UI._ac.state==='suspended')UI._ac.resume();else if(!UI._ac&&UI.soundOn()){const C=window.AudioContext||window.webkitAudioContext;if(C)UI._ac=new C();}}catch(e){}},{once:true,capture:true}));
+    const setN=n=>{if(n>last&&!w.classList.contains('open'))UI.drop();last=n;const e=document.getElementById('hlp-n');e.textContent=n>9?'9+':n;e.style.display=n>0&&!w.classList.contains('open')?'flex':'none';};
     const toggle=open=>{w.classList.toggle('open',open);if(open){fr.src='ayuda.html?embed=1';setN(0);}else{fr.src='about:blank';poll();}};
     b.onclick=()=>toggle(!w.classList.contains('open'));document.getElementById('hlp-x').onclick=()=>toggle(false);
     const poll=async()=>{if(document.hidden||w.classList.contains('open'))return;

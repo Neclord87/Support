@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portal de Soporte · Grupo Epelsa</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12g">
+<link rel="stylesheet" href="portal.css?v=2026-12-12h">
 <style>
 .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
   background:linear-gradient(135deg,var(--hd1),var(--hd2) 55%,var(--hd3))}
@@ -71,10 +71,6 @@ body.dark .tick .tt a b{color:#fbbf24}
 body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
 .app .pends{position:absolute;top:10px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .app .pends .pend{position:static}
-.adm-in{max-width:none;width:100%;grid-template-columns:repeat(3,1fr);margin-top:2px}
-.adm-in .app:last-child:nth-child(odd){grid-column:auto}
-#adm-toggle{grid-column:1/-1}
-@media(max-width:900px){.adm-in{grid-template-columns:1fr}}
 @keyframes pendPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(220,38,38,.35)}50%{opacity:.72;box-shadow:0 0 0 5px rgba(220,38,38,0)}}
 .pend{animation:pendPulse 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pend{animation:none}}
@@ -150,9 +146,9 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
 
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12g"></script>
-<script src="login-fx.js?v=2026-12-12g"></script>
-<script src="portal-ui.js?v=2026-12-12g"></script>
+<script src="portal-roles.js?v=2026-12-12h"></script>
+<script src="login-fx.js?v=2026-12-12h"></script>
+<script src="portal-ui.js?v=2026-12-12h"></script>
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
@@ -233,14 +229,8 @@ async function boot(){
   const all=A.appsFor(me.role);
   const mkCard=a=>'<a class="card app" href="'+a.file+'" data-id="'+a.id+'"><div class="ic">'+a.icon+'</div><div><b>'+U.esc(NAME[a.id]||a.name)+'</b><span class="d">'+U.esc(DESC[a.id]||a.desc)+'</span></div></a>';
   const main=all.filter(a=>ADM.indexOf(a.id)<0&&a.id!=='ayuda').sort((a,b)=>{const x=ORDER.indexOf(a.id),y=ORDER.indexOf(b.id);return (x<0?99:x)-(y<0?99:y);});
-  const adm=ADM.map(id=>all.find(a=>a.id===id)).filter(Boolean);
   let html=main.map(mkCard).join('');
-  if(adm.length&&(me.role==='owner'||me.role==='admin')){
-    html+='<a class="card app" href="#" id="adm-toggle" data-id="ajustes"><div class="ic">⚙️</div><div><b>Ajustes de Administrador <span id="adm-chev" style="font-size:12px">▾</span></b><span class="d">Usuarios, configuración de email y registro de actividad</span></div></a>'+
-      '<div id="adm-panel" class="hide" style="grid-column:1/-1"><div class="apps adm-in">'+adm.map(mkCard).join('')+'</div></div>';
-  }else html+=adm.map(mkCard).join('');
   $('apps').innerHTML=html;
-  const tg=$('adm-toggle');if(tg)tg.onclick=e=>{e.preventDefault();const p=$('adm-panel');p.classList.toggle('hide');$('adm-chev').textContent=p.classList.contains('hide')?'▾':'▴';};
   loadKpis(me);
   if(params.get('denied'))U.toast('No tienes acceso a esa sección','err');
 }
@@ -296,7 +286,7 @@ async function loadKpis(me){
       if(+r.chats_sin_atender){AL.push(al('ayuda.html',r.chats_sin_atender,r.chats_sin_atender==1?'Chat sin atender':'Chats sin atender','Distribuidores esperando',{tick:1}));badge('ayuda',pl(+r.chats_sin_atender,'chat sin atender','chats sin atender'),'ayuda.html');}
       if(+r.inc_sin_responder)badge('incidencias',pl(+r.inc_sin_responder,'sin responder','sin responder'),'incidencias.html');
       if(+r.solicitudes)badge('rmas',pl(+r.solicitudes,'solicitud de RMA','solicitudes de RMA'),'rmas.html?sol=1');
-      if(+r.cuentas){badge('usuarios',pl(+r.cuentas,'pendiente','pendientes'),'usuarios.html');badge('ajustes',pl(+r.cuentas,'cuenta por aprobar','cuentas por aprobar'),'usuarios.html');}
+      if(+r.cuentas){badge('usuarios',pl(+r.cuentas,'pendiente','pendientes'),'usuarios.html');}
       if(+r.cal_pendientes)badge('calendario',pl(+r.cal_pendientes,'por aprobar','por aprobar'),'calendario.html?v=s');
     }else{
       const [inc,sol,rm,resp,chat]=await Promise.all([
