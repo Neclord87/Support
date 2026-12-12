@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Avisos por email · Portal de Soporte</title>
+<title>Configuración email · Portal de Soporte</title>
 <link rel="stylesheet" href="portal.css?v=2026-12-12d">
 <style>
 .wrap2{max-width:860px;margin:0 auto}
@@ -145,7 +145,7 @@ async function logs(){
 $('rel').onclick=logs;
 (async()=>{
   me=await A.guard({roles:['owner']});
-  U.header({title:'GRUPO EPELSA',sub:'Avisos por email',icon:'✉️',me,back:true});
+  U.header({title:'GRUPO EPELSA',sub:'Configuración email',icon:'✉️',me,back:true});
   await load();logs();
 })();
 </script>

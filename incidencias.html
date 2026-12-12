@@ -69,7 +69,7 @@ body.dark .badge.p-baja{background:#14532d;color:#bbf7d0}body.dark .badge.p-norm
 <script src="portal-ui.js?v=2026-12-12d"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
-let unread=new Set(), me=null, rows=[], filt='open', admin=false, edit=false, cur=null, myRmas=[];
+let unread=new Set(), me=null, rows=[], filt=(['open','done','all'].find(x=>x===new URLSearchParams(location.search).get('f'))||'open'), admin=false, edit=false, cur=null, myRmas=[];
 const MAXF=5, MAXB=5*1024*1024, EXT=/\.(png|jpe?g|gif|webp|pdf|txt|log|csv|zip|docx?|xlsx?)$/i;
 const fsize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));

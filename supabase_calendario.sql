@@ -130,6 +130,8 @@ begin
     'rmas_total', tot, 'rmas_abiertos', ab, 'rmas_observacion', ob, 'rmas_cerrados', ce, 'rmas_antiguos', viejos,
     'inc_sin_responder', (select count(*) from public.incidencias where estado = 'Pendiente'),
     'inc_en_curso',      (select count(*) from public.incidencias where estado = 'Por confirmar'),
+    'inc_total',         (select count(*) from public.incidencias),
+    'cuentas_total',     (select count(*) from public.profiles where status = 'approved'),
     'solicitudes',       (select count(*) from public.rma_solicitudes where estado = 'Pendiente'),
     'cuentas',           (select count(*) from public.profiles where status = 'pending'),
     'cal_pendientes',    (select count(*) from public.cal_peticiones where estado = 'Pendiente'),

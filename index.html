@@ -71,6 +71,10 @@ body.dark .tick .tt a b{color:#fbbf24}
 body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
 .app .pends{position:absolute;top:10px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .app .pends .pend{position:static}
+.adm-in{max-width:none;width:100%;grid-template-columns:repeat(3,1fr);margin-top:2px}
+.adm-in .app:last-child:nth-child(odd){grid-column:auto}
+#adm-toggle{grid-column:1/-1}
+@media(max-width:900px){.adm-in{grid-template-columns:1fr}}
 @keyframes pendPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(220,38,38,.35)}50%{opacity:.72;box-shadow:0 0 0 5px rgba(220,38,38,0)}}
 .pend{animation:pendPulse 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pend{animation:none}}
@@ -223,23 +227,34 @@ async function boot(){
   $('hello').textContent='Hola, '+(me.nombre||me.email.split('@')[0]);
   const R=PortalRoles;
 
-  const DESC={incidencias:'Crea una incidencia y realiza un seguimiento de su estado.'};
-  const apps=A.appsFor(me.role);
-  $('apps').innerHTML=apps.map(a=>'<a class="card app" href="'+a.file+'" data-id="'+a.id+'"><div class="ic">'+a.icon+'</div><div><b>'+U.esc(a.name)+'</b><span class="d">'+U.esc(DESC[a.id]||a.desc)+'</span></div></a>').join('');
+  const DESC={incidencias:'Crea una incidencia y realiza un seguimiento de su estado.',claves:'Hojas de claves para los equipos',calendario:'Vacaciones y festivos de los empleados',avisos:'Correos automáticos de incidencias, solicitudes y RMAs'};
+  const NAME={claves:'Hojas de claves',avisos:'Configuración email'};
+  const ORDER=['incidencias','mis-rmas','rmas','claves','calendario','documentacion','actualizaciones'],ADM=['usuarios','avisos','actividad'];
+  const all=A.appsFor(me.role);
+  const mkCard=a=>'<a class="card app" href="'+a.file+'" data-id="'+a.id+'"><div class="ic">'+a.icon+'</div><div><b>'+U.esc(NAME[a.id]||a.name)+'</b><span class="d">'+U.esc(DESC[a.id]||a.desc)+'</span></div></a>';
+  const main=all.filter(a=>ADM.indexOf(a.id)<0).sort((a,b)=>{const x=ORDER.indexOf(a.id),y=ORDER.indexOf(b.id);return (x<0?99:x)-(y<0?99:y);});
+  const adm=ADM.map(id=>all.find(a=>a.id===id)).filter(Boolean);
+  let html=main.map(mkCard).join('');
+  if(adm.length&&(me.role==='owner'||me.role==='admin')){
+    html+='<a class="card app" href="#" id="adm-toggle" data-id="ajustes"><div class="ic">⚙️</div><div><b>Ajustes de Administrador <span id="adm-chev" style="font-size:12px">▾</span></b><span class="d">Usuarios, configuración de email y registro de actividad</span></div></a>'+
+      '<div id="adm-panel" class="hide" style="grid-column:1/-1"><div class="apps adm-in">'+adm.map(mkCard).join('')+'</div></div>';
+  }else html+=adm.map(mkCard).join('');
+  $('apps').innerHTML=html;
+  const tg=$('adm-toggle');if(tg)tg.onclick=e=>{e.preventDefault();const p=$('adm-panel');p.classList.toggle('hide');$('adm-chev').textContent=p.classList.contains('hide')?'▾':'▴';};
   loadKpis(me);
   if(params.get('denied'))U.toast('No tienes acceso a esa sección','err');
 }
 // Avisos: todos visibles; los que tienen algo pendiente van destacados con botón «Revisar»
 let AL=[],BD={};
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
-function al(href,n,l,sub,o){o=o||{};return {href,n:+n||0,l,sub:sub||'',info:!!o.info,zero:o.zero||'Nada pendiente',btn:o.btn||'Revisar'};}
+function al(href,n,l,sub,o){o=o||{};return {href,n:+n||0,l,sub:sub||'',info:!!o.info,stat:!!o.stat,zero:o.zero||'Nada pendiente',btn:o.btn||'Revisar'};}
 function badge(app,txt,href){(BD[app]=BD[app]||[]).push('<span class="badge b-warn pend" data-href="'+href+'" role="link">'+U.esc(txt)+'</span>');}
 document.addEventListener('click',e=>{const b=e.target.closest('.pend[data-href]');if(b){e.preventDefault();e.stopPropagation();location.href=b.dataset.href;}},true);
 function drawAlerts(){
   const box=$('alerts');
   if(!AL.length){box.classList.add('hide');return;}
   box.classList.remove('hide');
-  const on=AL.filter(a=>a.n>0).sort((a,b)=>a.info-b.info),urgent=on.filter(a=>!a.info).length;
+  const on=AL.filter(a=>a.n>0&&!a.stat).sort((a,b)=>a.info-b.info),urgent=on.filter(a=>!a.info).length;
   // 1) Franja con los avisos desplazándose (si no hay nada, mensaje fijo)
   let tick;
   if(on.length){
@@ -247,8 +262,8 @@ function drawAlerts(){
     tick='<div class="tick"><div class="tl">🔔 '+(urgent?urgent+' por atender':'Avisos')+'</div><div class="tv"><div class="tt" id="tt">'+items+items+'</div></div></div>';
   }else tick='<div class="tick calm"><div class="tl">✓ Al día</div><div class="tv"><div class="tt" style="animation:none;white-space:normal"><span class="i">No hay nada pendiente ahora mismo.</span></div></div></div>';
   // 2) Tarjetas: siempre visibles; las que tienen número llevan botón
-  const cards=AL.slice().sort((a,b)=>(b.n>0)-(a.n>0)||a.info-b.info).map(a=>'<div class="card al'+(a.n>0?' on':'')+(a.info?' info':'')+'"><div class="n">'+a.n+'</div><div class="l">'+U.esc(a.l)+'</div><div class="s">'+U.esc(a.n>0?a.sub:a.zero)+'</div>'+
-    (a.n>0?'<a class="rv" href="'+a.href+'">'+U.esc(a.btn)+' →</a>':'<div class="ok">✓ Al día</div>')+'</div>').join('');
+  const cards=AL.map(a=>'<div class="card al'+(a.n>0?' on':'')+(a.info||a.stat?' info':'')+'"><div class="n">'+a.n+'</div><div class="l">'+U.esc(a.l)+'</div><div class="s">'+U.esc(a.n>0?a.sub:a.zero)+'</div>'+
+    (a.n>0?'<a class="rv" href="'+a.href+'">'+U.esc(a.btn)+' →</a>':(a.stat?'':'<div class="ok">✓ Al día</div>'))+'</div>').join('');
   box.innerHTML='<div class="cw" id="cw"><button class="carr l" id="cl" aria-label="Anteriores">‹</button><div class="agrid" id="ag">'+cards+'</div><button class="carr r" id="cr" aria-label="Siguientes">›</button></div>'+tick;
   const ag=$('ag'),cw=$('cw');
   const upd=()=>{const ov=ag.scrollWidth>ag.clientWidth+4;cw.classList.toggle('more',ov);cw.classList.toggle('atstart',ag.scrollLeft<=4);cw.classList.toggle('atend',ag.scrollLeft+ag.clientWidth>=ag.scrollWidth-4);};
@@ -266,22 +281,25 @@ async function loadKpis(me){
     if(PortalRoles.isStaff(me)){
       const r=await A.rpc('resumen_portal');if(!r)return;
       const det=[];if(+r.rmas_observacion)det.push(pl(+r.rmas_observacion,'en observación','en observación'));if(+r.rmas_antiguos)det.push(pl(+r.rmas_antiguos,'lleva más de 30 días','llevan más de 30 días'));
-      AL.push(al('incidencias.html',r.inc_sin_responder,r.inc_sin_responder==1?'Incidencia sin responder':'Incidencias sin responder',r.inc_en_curso?pl(+r.inc_en_curso,'más en seguimiento','más en seguimiento'):'Esperan una respuesta de Soporte',{zero:'todas atendidas'}));
+      if(r.inc_total!==undefined)AL.push(al('incidencias.html?f=all',r.inc_total,r.inc_total==1?'Incidencia total':'Incidencias totales','Todas las registradas',{stat:1,zero:'ninguna',btn:'Ver'}));
+      AL.push(al('incidencias.html',r.inc_sin_responder,r.inc_sin_responder==1?'Incidencia pendiente':'Incidencias pendientes',r.inc_en_curso?pl(+r.inc_en_curso,'más por confirmar','más por confirmar'):'Esperan una respuesta de Soporte',{zero:'todas atendidas'}));
       AL.push(al('rmas.html?sol=1',r.solicitudes,r.solicitudes==1?'Solicitud de RMA por aprobar':'Solicitudes de RMA por aprobar','Enviadas por distribuidores'));
-      AL.push(al('usuarios.html',r.cuentas,r.cuentas==1?'Cuenta por aprobar':'Cuentas por aprobar','Registros nuevos'));
+      AL.push(al('rmas.html',r.rmas_abiertos,r.rmas_abiertos==1?'RMA abierto':'RMAs abiertos',det.join(' · ')||'En curso',{info:true,zero:'ninguno abierto'}));
+      AL.push(al('rmas.html',r.rmas_total,'Total de RMAs','Abiertos y cerrados',{stat:1,zero:'ninguno',btn:'Ver'}));
       if(r.cal_pendientes!==undefined){
         const v=+r.cal_vacaciones||0,t=+r.cal_pendientes||0,o=t-v;
         const lab=v===t&&t>0?(t==1?'Solicitud de vacaciones por aprobar':'Solicitudes de vacaciones por aprobar'):o===t&&t>0?(t==1?'Solicitud de días por aprobar':'Solicitudes de días por aprobar'):(t==1?'Solicitud de vacaciones o días por aprobar':'Solicitudes de vacaciones y días por aprobar');
-        AL.push(al('calendario.html?v=s',t,lab,[v?pl(v,'de vacaciones','de vacaciones'):'',o?pl(o,'de asuntos propios / cita médica','de asuntos propios / cita médica'):''].filter(Boolean).join(' · ')));
+        AL.push(al('calendario.html?v=s',t,t>0?lab:'Vacaciones por aprobar',[v?pl(v,'de vacaciones','de vacaciones'):'',o?pl(o,'de asuntos propios / cita médica','de asuntos propios / cita médica'):''].filter(Boolean).join(' · ')));
       }
-      AL.push(al('rmas.html',r.rmas_abiertos,r.rmas_abiertos==1?'RMA abierto':'RMAs abiertos',(det.length?det.join(' · ')+' · ':'')+'Total: '+r.rmas_total,{info:true,zero:'ninguno abierto'}));
+      AL.push(al('usuarios.html',r.cuentas,r.cuentas==1?'Cuenta por aprobar':'Cuentas por aprobar','Registros nuevos'));
+      if(r.cuentas_total!==undefined)AL.push(al('usuarios.html',r.cuentas_total,r.cuentas_total==1?'Cuenta existente':'Cuentas existentes','Aprobadas y activas',{stat:1,zero:'ninguna',btn:'Ver'}));
       if(+r.inc_sin_responder)badge('incidencias',pl(+r.inc_sin_responder,'sin responder','sin responder'),'incidencias.html');
       if(+r.solicitudes)badge('rmas',pl(+r.solicitudes,'solicitud de RMA','solicitudes de RMA'),'rmas.html?sol=1');
-      if(+r.cuentas)badge('usuarios',pl(+r.cuentas,'pendiente','pendientes'),'usuarios.html');
+      if(+r.cuentas){badge('usuarios',pl(+r.cuentas,'pendiente','pendientes'),'usuarios.html');badge('ajustes',pl(+r.cuentas,'cuenta por aprobar','cuentas por aprobar'),'usuarios.html');}
       if(+r.cal_pendientes)badge('calendario',pl(+r.cal_pendientes,'por aprobar','por aprobar'),'calendario.html?v=s');
     }else{
       const [inc,sol,rm,resp]=await Promise.all([
-        A.rest('incidencias?estado=in.(Abierta,En%20curso)&select=id').catch(()=>[]),
+        A.rest('incidencias?estado=neq.Resuelto&select=id').catch(()=>[]),
         A.rest('rma_solicitudes?estado=eq.Pendiente&select=id').catch(()=>[]),
         A.rpc('mis_rmas').catch(()=>[]),
         A.rpc('respuestas_nuevas').catch(()=>0)]);
