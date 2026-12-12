@@ -7,7 +7,8 @@
 (function(){PortalAuth.patchFetch();
 window.__portalMe=PortalAuth.guard({roles:['owner','admin','tech']});})();
 </script>
-<style>.pal-wrap{display:none!important}</style>
+<style>.pal-wrap{display:none!important}.flab{font-size:13px;font-weight:600;color:var(--navy)}
+</style>
 
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Grupo Epelsa – Calendario de Empleo</title>
@@ -297,7 +298,9 @@ body{transition:background-color .3s,color .3s}
 <div class="main" id="vs">
   <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
     <div style="flex:1;font-size:18px;font-weight:700;color:var(--navy)">📝 Solicitudes de Usuarios</div>
+    <span class="flab">Departamento:</span>
     <select id="sol-dept" onchange="renderSolicitudes()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none"></select>
+    <span class="flab">Año:</span>
     <select id="sol-year" onchange="renderSolicitudes()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none"></select>
     <button class="btn bo" id="btn-pet" onclick="openPeticion()" title="Pedir vacaciones o días; un administrador deberá aprobarlo">🙋 Pedir vacaciones / días</button>
     <button class="btn bb" onclick="openAddEvent()">➕ Nueva solicitud</button>
@@ -330,6 +333,7 @@ body{transition:background-color .3s,color .3s}
     <div class="export-wrap" id="cal-holiday-btn-wrap" style="display:none">
       <button class="btn bb" onclick="openAddHoliday()">📌 Añadir festivo</button>
     </div>
+    <span class="flab">Departamento:</span>
     <select id="cal-dept-filter" onchange="onCalDeptChange()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none">
       <option value="">Todos los departamentos</option>
     </select>
@@ -359,7 +363,9 @@ body{transition:background-color .3s,color .3s}
 <div class="main" id="vl">
   <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
     <div style="flex:1;font-size:18px;font-weight:700;color:var(--navy)">📋 Resumen de Solicitudes</div>
+    <span class="flab">Departamento:</span>
     <select id="summary-dept" onchange="renderSummary()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none"></select>
+    <span class="flab">Año:</span>
     <select id="summary-year" onchange="renderSummary()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none"></select>
     <div class="export-wrap">
       <button class="btn bo" onclick="toggleExportMenu2(event)">⬇ Exportar <span style="font-size:11px">▾</span></button>
@@ -377,6 +383,7 @@ body{transition:background-color .3s,color .3s}
 <div class="main" id="vu">
   <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
     <div style="flex:1;font-size:18px;font-weight:700;color:var(--navy)">👥 Gestión de Usuarios</div>
+    <span class="flab">Departamento:</span>
     <select id="users-dept" onchange="renderUsers()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none"></select>
     <button class="btn bb" id="add-user-btn" style="display:none" onclick="openAddUser()">➕ Nuevo usuario</button>
   </div>
@@ -973,12 +980,21 @@ function getActiveDepts(){
   return active.length?active:[...DEPTS];
 }
 
+const DEPT_DEFAULT_IDS=['sol-dept','summary-dept','users-dept'];
+let _myDept='';
 function populateDeptFilter(selId){
   const sel=document.getElementById(selId);if(!sel)return;
-  const depts=getActiveDepts();
-  const cur=sel.value;
+  let depts=getActiveDepts();
+  const cur=sel.value, first=!sel.dataset.init;
+  if(DEPT_DEFAULT_IDS.includes(selId)){
+    // el departamento propio va primero y marcado; después los demás; «Todos» al final
+    if(_myDept&&depts.includes(_myDept))depts=[_myDept,...depts.filter(d=>d!==_myDept)];
+    sel.innerHTML=depts.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')+'<option value="">Todos los departamentos</option>';
+    if(first){sel.value=(_myDept&&depts.includes(_myDept))?_myDept:'';sel.dataset.init='1';}
+    else if(cur===''||depts.includes(cur))sel.value=cur;
+    return;
+  }
   sel.innerHTML=['<option value="">Todos los departamentos</option>',...depts.map(d=>`<option value="${esc(d)}"${d===cur?' selected':''}>${esc(d)}</option>`)].join('');
-  // Keep current selection if still valid
   if(cur&&depts.includes(cur)) sel.value=cur;
 }
 
@@ -1889,6 +1905,7 @@ async function empSync(){
   const me=window.__portalMeData;if(!me)return;
   const adm=me.role==='owner'||me.role==='admin';
   _scope=adm?null:(me.departamento||'\u0000');
+  _myDept=me.departamento||'';
   deptBanner(me);
   if(!adm)return;
   let profs=[];
@@ -1917,12 +1934,12 @@ function deptBanner(me){
 }
 async function setMiDept(){
   const v=document.getElementById('mi-dept').value;if(!v){showToast('Elige un departamento','err');return;}
-  try{await _PA().rpc('set_mi_departamento',{p:v});const me=window.__portalMeData;me.departamento=v;showToast('Departamento guardado ✓');
+  try{await _PA().rpc('set_mi_departamento',{p:v});const me=window.__portalMeData;me.departamento=v;_myDept=v;DEPT_DEFAULT_IDS.forEach(i=>{const e=document.getElementById(i);if(e)delete e.dataset.init;});showToast('Departamento guardado ✓');
     await empSync();populateAllDeptFilters();renderUsers();renderCalendar();}
   catch(e){showToast(e.message,'err');}
 }
 </script>
-<script src="portal-roles.js?v=2026-12-12n"></script>
+<script src="portal-roles.js?v=2026-12-12o"></script>
 <script>PortalRoles.wire('calendario');</script>
 </body>
 </html>
