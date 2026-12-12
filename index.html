@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portal de Soporte · Grupo Epelsa</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12c">
+<link rel="stylesheet" href="portal.css?v=2026-12-12d">
 <style>
 .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
   background:linear-gradient(135deg,var(--hd1),var(--hd2) 55%,var(--hd3))}
@@ -34,16 +34,25 @@ body.dark .msg.err{background:#7f1d1d;color:#fecaca}body.dark .msg.ok{background
 .hello p{color:var(--muted)}
 .state{max-width:520px;margin:50px auto;padding:34px 28px;text-align:center}
 .state .big{font-size:52px;margin-bottom:8px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;max-width:860px;margin:0 auto 18px}
-.kpi{display:block;text-decoration:none;color:inherit;padding:14px 16px;border-left:4px solid var(--bdr);transition:transform .15s,box-shadow .15s}
-.kpi:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(var(--rgb),.16)}
-.kpi .n{font-size:30px;font-weight:800;line-height:1.1;color:var(--navy)}
-.kpi .l{font-size:12.5px;font-weight:600;color:var(--txt);margin-top:2px}
-.kpi .s{font-size:11px;color:var(--muted);margin-top:3px}
-.kpi.warn{border-left-color:#f59e0b}.kpi.warn .n{color:#b45309}
-.kpi.ok{border-left-color:#22c55e}
-.kpi.info{border-left-color:var(--blue)}
-body.dark .kpi.warn .n{color:#fbbf24}
+.kcar{max-width:860px;margin:0 auto 20px;position:relative}
+.kcar .view{overflow:hidden;border-radius:var(--r,16px)}
+.kcar .track{display:flex;transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.kcar .slide{flex:0 0 100%;box-sizing:border-box;display:block;text-decoration:none;color:inherit;text-align:center;padding:26px 64px 30px;border-top:5px solid var(--bdr)}
+.kcar .slide .n{font-size:clamp(56px,11vw,92px);font-weight:800;line-height:1;color:var(--navy);letter-spacing:-2px}
+.kcar .slide .l{font-size:18px;font-weight:700;color:var(--txt);margin-top:10px}
+.kcar .slide .s{font-size:13.5px;color:var(--muted);margin-top:6px}
+.kcar .slide .go{display:inline-block;margin-top:12px;font-size:12px;font-weight:700;color:var(--blue)}
+.kcar .slide.warn{border-top-color:#f59e0b}.kcar .slide.warn .n{color:#b45309}
+.kcar .slide.ok{border-top-color:#22c55e}.kcar .slide.ok .n{color:#15803d}
+.kcar .slide.info{border-top-color:var(--blue)}
+body.dark .kcar .slide.warn .n{color:#fbbf24}body.dark .kcar .slide.ok .n{color:#4ade80}
+.kcar .arr{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid var(--bdr);background:var(--surf);color:var(--txt);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.kcar .arr:hover{border-color:var(--blue);color:var(--blue)}
+.kcar .prev{left:12px}.kcar .next{right:12px}
+.kcar .dots{display:flex;gap:7px;justify-content:center;padding:0 0 14px}
+.kcar .dots i{width:8px;height:8px;border-radius:50%;background:var(--bdr);cursor:pointer;transition:all .2s}
+.kcar .dots i.on{background:var(--blue);width:22px;border-radius:5px}
+@media(max-width:560px){.kcar .slide{padding:22px 46px 26px}.kcar .arr{width:32px;height:32px}.kcar .prev{left:6px}.kcar .next{right:6px}}
 .hide{display:none!important}
 @media(max-width:700px){.apps{grid-template-columns:1fr}.app{padding:16px}}
 </style>
@@ -109,16 +118,16 @@ body.dark .kpi.warn .n{color:#fbbf24}
 
 <!-- INICIO -->
 <main id="v-home" class="wrap hide">
-  <div class="hello"><h2 id="hello"></h2><p id="hello-sub"></p></div>
-  <div class="kpis" id="kpis"></div>
+  <div class="hello"><h2 id="hello"></h2></div>
+  <div class="kcar card hide" id="kcar" aria-roledescription="carrusel"><div class="view"><div class="track" id="ktrack"></div></div><button class="arr prev" id="kprev" aria-label="Anterior">‹</button><button class="arr next" id="knext" aria-label="Siguiente">›</button><div class="dots" id="kdots"></div></div>
   <div class="apps" id="apps"></div>
 </main>
 
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12c"></script>
-<script src="login-fx.js?v=2026-12-12c"></script>
-<script src="portal-ui.js?v=2026-12-12c"></script>
+<script src="portal-roles.js?v=2026-12-12d"></script>
+<script src="login-fx.js?v=2026-12-12d"></script>
+<script src="portal-ui.js?v=2026-12-12d"></script>
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
@@ -192,8 +201,7 @@ async function boot(){
   show('v-home');
   $('hello').textContent='Hola, '+(me.nombre||me.email.split('@')[0]);
   const R=PortalRoles;
-  $('hello-sub').textContent=R.canEdit(me)?'Panel de administración · '+R.label(me)+' · elige una sección':R.isStaff(me)?'Panel de consulta (solo lectura) · elige una sección':
-     'Desde aquí puedes crear incidencias y consultar tus RMAs'+(me.distribuidor?' ('+me.distribuidor+')':'');
+
   const apps=A.appsFor(me.role);
   $('apps').innerHTML=apps.map(a=>'<a class="card app" href="'+a.file+'" data-id="'+a.id+'"><div class="ic">'+a.icon+'</div><div><b>'+U.esc(a.name)+'</b><span class="d">'+U.esc(a.desc)+'</span></div></a>').join('');
   loadKpis(me);
@@ -209,29 +217,59 @@ async function boot(){
   }
   if(params.get('denied'))U.toast('No tienes acceso a esa sección','err');
 }
-function kpi(href,n,l,sub,cls){return '<a class="card kpi '+(cls||'')+'" href="'+href+'"><div class="n">'+n+'</div><div class="l">'+U.esc(l)+'</div>'+(sub?'<div class="s">'+U.esc(sub)+'</div>':'')+'</a>';}
-// Resumen del panel: el personal ve el estado general; el distribuidor, lo suyo
+// Carrusel de avisos: número grande + detalle; los que requieren acción van primero
+let KS=[],KI=0,KT=null;
+function kslide(href,n,l,sub,cls){return {href,n,l,sub,cls:cls||'',w:cls==='warn'?1:0};}
+function kRender(){
+  const box=$('kcar');
+  if(!KS.length){box.classList.add('hide');return;}
+  box.classList.remove('hide');
+  $('ktrack').innerHTML=KS.map(k=>'<a class="slide '+k.cls+'" href="'+k.href+'"><div class="n">'+k.n+'</div><div class="l">'+U.esc(k.l)+'</div>'+(k.sub?'<div class="s">'+U.esc(k.sub)+'</div>':'')+'<span class="go">Abrir →</span></a>').join('');
+  $('kdots').innerHTML=KS.length>1?KS.map((k,i)=>'<i data-i="'+i+'"></i>').join(''):'';
+  ['kprev','knext'].forEach(id=>$(id).style.display=KS.length>1?'':'none');
+  kGo(0);kAuto();
+}
+function kGo(i){
+  KI=(i+KS.length)%KS.length;$('ktrack').style.transform='translateX(-'+KI*100+'%)';
+  [...$('kdots').children].forEach((d,x)=>d.classList.toggle('on',x===KI));
+}
+function kAuto(){clearInterval(KT);if(KS.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)KT=setInterval(()=>kGo(KI+1),6000);}
+(function(){
+  const b=$('kcar');
+  $('kprev').onclick=()=>{kGo(KI-1);kAuto();};$('knext').onclick=()=>{kGo(KI+1);kAuto();};
+  $('kdots').onclick=e=>{const d=e.target.closest('[data-i]');if(d){kGo(+d.dataset.i);kAuto();}};
+  b.onmouseenter=()=>clearInterval(KT);b.onmouseleave=kAuto;
+  let x0=null;b.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+  b.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40){kGo(KI+(dx<0?1:-1));kAuto();}});
+})();
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
 async function loadKpis(me){
-  const box=$('kpis');let h='';
   try{
     if(PortalRoles.isStaff(me)){
       const r=await A.rpc('resumen_portal');if(!r)return;
-      h+=kpi('rmas.html',r.rmas_abiertos,'RMAs abiertos',(r.rmas_observacion?r.rmas_observacion+' en observación':'')+(r.rmas_antiguos?(r.rmas_observacion?' · ':'')+r.rmas_antiguos+' con más de 30 días':'')||('Total: '+r.rmas_total),r.rmas_antiguos?'warn':'info');
-      h+=kpi('incidencias.html',r.inc_sin_responder,'Incidencias sin responder',r.inc_en_curso?r.inc_en_curso+' en curso':'Todo atendido',r.inc_sin_responder?'warn':'ok');
-      h+=kpi('rmas.html',r.solicitudes,'Solicitudes de RMA pendientes',r.solicitudes?'Pendientes de aprobar':'Nada pendiente',r.solicitudes?'warn':'ok');
-      h+=kpi('usuarios.html',r.cuentas,'Cuentas por aprobar',r.cuentas?'Pendientes de revisar':'Nada pendiente',r.cuentas?'warn':'ok');
+      const det=[];if(r.rmas_observacion)det.push(pl(+r.rmas_observacion,'en observación','en observación'));if(r.rmas_antiguos)det.push(pl(+r.rmas_antiguos,'lleva más de 30 días abierto','llevan más de 30 días abiertos'));
+      KS.push(kslide('rmas.html',r.rmas_abiertos,r.rmas_abiertos==1?'RMA abierto':'RMAs abiertos',(det.length?det.join(' · ')+' · ':'')+'Total registrados: '+r.rmas_total,r.rmas_antiguos?'warn':'info'));
+      KS.push(kslide('incidencias.html',r.inc_sin_responder,r.inc_sin_responder==1?'Incidencia sin responder':'Incidencias sin responder',r.inc_en_curso?pl(+r.inc_en_curso,'incidencia en curso','incidencias en curso'):'Todo atendido',r.inc_sin_responder?'warn':'ok'));
+      KS.push(kslide('rmas.html?sol=1',r.solicitudes,r.solicitudes==1?'Solicitud de RMA por aprobar':'Solicitudes de RMA por aprobar',r.solicitudes?'Enviadas por distribuidores, pendientes de revisión':'Nada pendiente',r.solicitudes?'warn':'ok'));
+      KS.push(kslide('usuarios.html',r.cuentas,r.cuentas==1?'Cuenta por aprobar':'Cuentas por aprobar',r.cuentas?'Registros nuevos pendientes de revisar':'Nada pendiente',r.cuentas?'warn':'ok'));
+      if(r.cal_pendientes!==undefined){
+        const v=+r.cal_vacaciones||0,t=+r.cal_pendientes||0,o=t-v;
+        const lab=t===0?'Solicitudes de vacaciones y días por aprobar':v===t?(t==1?'Solicitud de vacaciones por aprobar':'Solicitudes de vacaciones por aprobar'):o===t?(t==1?'Solicitud de días por aprobar':'Solicitudes de días por aprobar'):'Solicitudes de vacaciones y días por aprobar';
+        KS.push(kslide('calendario.html?v=s',t,lab,t?[v?pl(v,'de vacaciones','de vacaciones'):'',o?pl(o,'de asuntos propios / cita médica','de asuntos propios / cita médica'):''].filter(Boolean).join(' · '):'Nada pendiente',t?'warn':'ok'));
+      }
     }else{
       const [inc,sol,rm]=await Promise.all([
         A.rest('incidencias?estado=in.(Abierta,En%20curso)&select=id').catch(()=>[]),
         A.rest('rma_solicitudes?estado=eq.Pendiente&select=id').catch(()=>[]),
         A.rpc('mis_rmas').catch(()=>[])]);
       const ab=(rm||[]).filter(x=>x.estado!=='Cerrado');
-      h+=kpi('mis-rmas.html',ab.length,'Mis RMAs abiertos',(rm||[]).length+' en total','info');
-      h+=kpi('incidencias.html',(inc||[]).length,'Incidencias activas',(inc||[]).length?'En seguimiento por Soporte':'Ninguna abierta',(inc||[]).length?'warn':'ok');
-      h+=kpi('mis-rmas.html',(sol||[]).length,'Solicitudes de RMA pendientes',(sol||[]).length?'Esperando respuesta':'Ninguna pendiente',(sol||[]).length?'warn':'ok');
+      KS.push(kslide('mis-rmas.html',ab.length,ab.length==1?'RMA abierto':'RMAs abiertos',(rm||[]).length+' en total','info'));
+      KS.push(kslide('incidencias.html',(inc||[]).length,(inc||[]).length==1?'Incidencia activa':'Incidencias activas',(inc||[]).length?'En seguimiento por Soporte':'Ninguna abierta',(inc||[]).length?'warn':'ok'));
+      KS.push(kslide('mis-rmas.html',(sol||[]).length,(sol||[]).length==1?'Solicitud de RMA pendiente':'Solicitudes de RMA pendientes',(sol||[]).length?'Esperando respuesta de Soporte':'Ninguna pendiente',(sol||[]).length?'warn':'ok'));
     }
   }catch(e){return;}
-  box.innerHTML=h;
+  KS.sort((a,b)=>b.w-a.w);   // estable: los que requieren acción, primero
+  kRender();
 }
 async function out(){await A.signOut();location.replace(A.HOME);}
 

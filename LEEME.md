@@ -97,3 +97,10 @@ Sube el `.html` junto al portal y añade una línea en `APPS` de `portal-core.js
 - RMA relacionado: el distribuidor elige uno de sus RMAs al crear la incidencia; el personal puede abrir ese RMA desde la incidencia y el administrador vincularlo/cambiarlo.
 - Filtro por prioridad para el personal.
 - **Copia de seguridad**: el JSON de «Registro de actividad» incluye la tabla `incidencia_adjuntos` (metadatos), pero **los archivos están en Storage** y hay que copiarlos aparte (panel de Supabase → Storage, o su API compatible con S3). Al migrar de alojamiento, copia también el bucket `incidencias`.
+
+## Calendario: peticiones con aprobación + carrusel de inicio (v13)
+- Ejecutar `supabase_calendario.sql` (crea `cal_peticiones` y amplía `resumen_portal()`; repetible).
+- Cualquier perfil de personal (técnico, admin, principal) puede pulsar «🙋 Pedir vacaciones / días» en Calendario › Solicitudes. La petición queda **Pendiente**.
+- Un administrador, en modo edición, pulsa «✅ Aprobar»: se abre el formulario normal del calendario ya rellenado (elige el empleado del calendario; se aplican los límites de días/horas) y al guardar la petición pasa a **Aprobada**. «❌ Rechazar» pide un motivo opcional.
+- La página de inicio muestra un carrusel con los avisos (primero los que requieren acción); incluye «Solicitudes de vacaciones por aprobar».
+- Tabla `cal_peticiones`: incluida en el copiado/migración como cualquier otra tabla de `public`.

@@ -260,12 +260,12 @@ body{transition:background-color .3s,color .3s}
       <h1>GRUPO EPELSA</h1>
       <p>Gestión de calendario laboral</p>
     </div>
-    <a class="nb ng" href="index.html" id="btn-home" title="Volver a la página principal del portal" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;margin-left:12px;white-space:nowrap">🏠 Inicio</a>
+    <button class="nb ng" id="btnE" onclick="reqAuth(enterEditMode)" title="Modo edición (PIN)" style="padding:6px 9px">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+    <a class="nb ng" href="index.html" id="btn-home" title="Volver a la página principal del portal" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap">🏠 Inicio</a>
   </div>
   <div class="hnav">
-    <button class="nb ng" id="btnE" onclick="reqAuth(enterEditMode)" title="Modo edición (PIN)" style="padding:6px 9px">
-      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-    </button>
     <button class="nb ng on" id="btnCal" onclick="sv('c')">📅 Calendario</button>
     <button class="nb ng" id="btnSol" onclick="sv('s')">📝 Solicitudes</button>
     <button class="nb ng" id="btnList" onclick="sv('l')">📋 Resumen</button>
@@ -280,8 +280,6 @@ body{transition:background-color .3s,color .3s}
         <div class="pal-mode" onclick="toggleDarkMode()" title="Cambiar entre modo día y noche"><span id="pm-label">☀️ Día</span><div class="pm-track"><div class="pm-thumb" id="pm-thumb">☀️</div></div></div>
       </div>
     </div>
-    <button class="nb ng" id="btn-logout" style="display:none" onclick="handleSalir()" title="Cerrar el modo edición (no cierra la sesión del portal)">🔒 Cerrar edición</button>
-  </div>
     <button class="nb ng" id="btn-logout" style="display:none" onclick="handleSalir()" title="Cerrar el modo edición (no cierra la sesión del portal)">🔒 Cerrar edición</button>
   </div>
 </header>
@@ -301,8 +299,10 @@ body{transition:background-color .3s,color .3s}
     <div style="flex:1;font-size:18px;font-weight:700;color:var(--navy)">📝 Solicitudes de Usuarios</div>
     <select id="sol-dept" onchange="renderSolicitudes()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none"></select>
     <select id="sol-year" onchange="renderSolicitudes()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none"></select>
+    <button class="btn bo" id="btn-pet" onclick="openPeticion()" title="Pedir vacaciones o días; un administrador deberá aprobarlo">🙋 Pedir vacaciones / días</button>
     <button class="btn bb" onclick="openAddEvent()">➕ Nueva solicitud</button>
   </div>
+  <div id="pet-wrap"></div>
   <div id="sol-wrap"></div>
 </div>
 
@@ -458,6 +458,26 @@ body{transition:background-color .3s,color .3s}
       <button class="mcancel" onclick="closeOverlay('event-overlay')">Cancelar</button>
       <button class="mconfirm" id="ev-del-btn" style="display:none" onclick="deleteCurrentEvent()">🗑️ Eliminar</button>
       <button class="mconfirm green" onclick="saveEvent()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ OVERLAY: PETICIÓN (requiere aprobación) ══ -->
+<div class="overlay" id="pet-overlay">
+  <div class="mbox">
+    <h3>🙋 Pedir vacaciones / días</h3>
+    <p style="font-size:12px;color:var(--muted);margin-top:2px">La petición quedará <b>pendiente</b> hasta que un administrador la apruebe; entonces se añadirá al calendario.</p>
+    <div style="display:flex;flex-direction:column;gap:13px;margin-top:14px">
+      <div class="fg"><label>Tipo</label>
+        <select id="pet-type" onchange="petTypeChange()"><option value="vacaciones">🏖️ Vacaciones</option><option value="asunto">🕐 Asuntos propios</option><option value="medica">🩺 Cita médica</option></select></div>
+      <div class="fg"><label>Fecha inicio</label><input type="date" id="pet-start"></div>
+      <div class="fg" id="pet-end-wrap"><label>Fecha fin</label><input type="date" id="pet-end"></div>
+      <div class="fg" id="pet-hours-wrap" style="display:none"><label>Horas</label><select id="pet-hours"></select></div>
+      <div class="fg"><label>Notas (opcional)</label><textarea id="pet-notes" rows="2" maxlength="500" placeholder="Observaciones…" style="resize:vertical"></textarea></div>
+    </div>
+    <div class="mbtns">
+      <button class="mcancel" onclick="closeOverlay('pet-overlay')">Cancelar</button>
+      <button class="mconfirm green" id="pet-send" onclick="sendPeticion()">📨 Enviar petición</button>
     </div>
   </div>
 </div>
@@ -741,7 +761,7 @@ function sv(v){
   ['btnCal','btnSol','btnList','btnUsers'].forEach(id=>document.getElementById(id)?.classList.remove('on'));
   _currentView=v;
   if(v==='c'){document.getElementById('btnCal').classList.add('on');populateCalDeptFilter();renderCalendar();}
-  if(v==='s'){document.getElementById('btnSol').classList.add('on');populateSolYear();renderSolicitudes();}
+  if(v==='s'){document.getElementById('btnSol').classList.add('on');populateSolYear();renderSolicitudes();loadPeticiones();}
   if(v==='l'){document.getElementById('btnList').classList.add('on');renderSummary();}
   if(v==='u'){document.getElementById('btnUsers').classList.add('on');renderUsers();}
 }
@@ -1574,7 +1594,7 @@ function enterEditMode(){
   document.getElementById('cal-holiday-btn-wrap').style.display='inline-flex';
   document.getElementById('add-user-btn').style.display='inline-flex';
   document.getElementById('user-actions-th').style.display='';
-  if(_currentView==='s')renderSolicitudes();
+  if(_currentView==='s'){renderSolicitudes();renderPeticiones();}
   if(_currentView==='l')renderSummary();
   if(_currentView==='u')renderUsers();
 }
@@ -1586,7 +1606,7 @@ function exitEditMode(){
   document.getElementById('add-user-btn').style.display='none';
   document.getElementById('user-actions-th').style.display='none';
   showToast('Modo edición desactivado','info');
-  if(_currentView==='s')renderSolicitudes();
+  if(_currentView==='s'){renderSolicitudes();renderPeticiones();}
   if(_currentView==='l')renderSummary();
   if(_currentView==='u')renderUsers();
   if(_currentView==='c')renderCalendar();
@@ -1632,7 +1652,7 @@ function submitChangePIN(){
   if(n!==r){e.textContent='Los PINs no coinciden';return;}
   localStorage.setItem(PIN_KEY,n);closeOverlay('chpin-overlay');showToast('PIN actualizado ✓');sbSync();
 }
-function closeOverlay(id){document.getElementById(id).classList.remove('open');}
+function closeOverlay(id){document.getElementById(id).classList.remove('open');if(id==='event-overlay')_petApprove=null;}
 ['pin-overlay','chpin-overlay','del-overlay','event-overlay','user-overlay','day-overlay','holiday-overlay'].forEach(id=>{
   const el=document.getElementById(id);
   if(el)el.addEventListener('click',e=>{if(e.target===e.currentTarget)closeOverlay(id);});
@@ -1756,10 +1776,104 @@ document.addEventListener('DOMContentLoaded',async()=>{
   updateAuthUI();
   await sbInit();
   document.getElementById('usr-year').value=Math.max(new Date().getFullYear(),2026);
-  sv('c');
+  const _qv=new URLSearchParams(location.search).get('v');
+  sv(_qv==='s'?'s':'c');
+  try{window.__portalMeData=await window.__portalMe;}catch(e){}
+  loadPeticiones(true);
 });
+
+// ══════ PETICIONES (vacaciones / días con aprobación) ══════
+let _pets=[], _petApprove=null;
+const _PA=()=>window.PortalAuth;
+function petNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
+async function loadPeticiones(silent){
+  try{_pets=await _PA().rest('cal_peticiones?select=*&order=created_at.desc&limit=200')||[];}
+  catch(e){_pets=[];if(!silent&&!/cal_peticiones/.test(e.message))showToast('No se pudieron cargar las peticiones: '+e.message,'err');
+    if(!silent&&/cal_peticiones|relation|Could not find/.test(e.message))showToast('Falta ejecutar supabase_calendario.sql en Supabase','err');}
+  renderPeticiones();
+}
+function petPeriod(p){return p.tipo==='vacaciones'?fmt(p.inicio)+(p.fin&&p.fin!==p.inicio?' → '+fmt(p.fin):''):fmt(p.inicio)+' · '+(p.horas||1)+'h';}
+function renderPeticiones(){
+  const w=document.getElementById('pet-wrap');if(!w)return;
+  const pend=_pets.filter(p=>p.estado==='Pendiente');
+  const rec=_pets.filter(p=>p.estado!=='Pendiente').slice(0,8);
+  if(!pend.length&&!rec.length){w.innerHTML='';return;}
+  const me=window.__portalMeData||{};
+  const row=p=>{
+    const own=p.user_id===me.id;
+    const acts=p.estado==='Pendiente'?(
+      (_editMode?`<button class="btn bb bs" onclick="aprobarPet(${p.id})">✅ Aprobar</button><button class="btn brd bs" onclick="rechazarPet(${p.id})">❌ Rechazar</button>`:'')+
+      (own?`<button class="btn bo bs" onclick="cancelarPet(${p.id})" title="Cancelar mi petición">🗑️</button>`:'')):'';
+    const st=p.estado==='Pendiente'?'<span class="sol-badge" style="background:#fef3c7;color:#92400e">⏳ Pendiente</span>':p.estado==='Aprobada'?'<span class="sol-badge" style="background:#dcfce7;color:#166534">✅ Aprobada</span>':'<span class="sol-badge" style="background:#fee2e2;color:#991b1b">❌ Rechazada</span>';
+    return `<div class="sol-row"><b style="font-size:13px">${esc(p.nombre||p.user_email)}</b>
+      <span class="sol-badge sol-${p.tipo==='vacaciones'?'vac':p.tipo==='asunto'?'asunto':'medica'}">${evIcon(p.tipo)} ${evLabel(p.tipo)}</span>
+      <span style="font-size:13px;font-weight:500">${petPeriod(p)}</span>${st}
+      ${p.notas?`<span style="font-size:11px;color:var(--muted)">${esc(p.notas)}</span>`:''}
+      ${p.motivo?`<span style="font-size:11px;color:#991b1b">Motivo: ${esc(p.motivo)}</span>`:''}
+      ${p.estado!=='Pendiente'&&p.resuelta_por?`<span style="font-size:11px;color:var(--muted)">por ${esc(p.resuelta_por)}</span>`:''}
+      <span style="margin-left:auto;display:flex;gap:6px">${acts}</span></div>`;};
+  w.innerHTML=`<div class="sol-card" style="border-left:4px solid #f59e0b"><div class="sol-card-head"><span style="font-weight:700;font-size:14px">⏳ Peticiones pendientes de aprobación (${pend.length})</span>
+    ${pend.length&&!_editMode?'<span style="font-size:12px;color:var(--muted)">Activa el modo edición para aprobarlas o rechazarlas</span>':''}</div>
+    <div class="sol-card-body">${pend.length?pend.map(row).join(''):'<div style="color:var(--muted);font-size:13px">No hay peticiones pendientes.</div>'}
+    ${rec.length?'<div style="margin-top:12px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">Resueltas recientemente</div>'+rec.map(row).join(''):''}</div></div>`;
+}
+function petTypeChange(){
+  const t=document.getElementById('pet-type').value;
+  document.getElementById('pet-end-wrap').style.display=t==='vacaciones'?'':'none';
+  document.getElementById('pet-hours-wrap').style.display=t==='vacaciones'?'none':'';
+}
+function openPeticion(){
+  document.getElementById('pet-type').value='vacaciones';
+  const d=today();document.getElementById('pet-start').value=d;document.getElementById('pet-end').value=d;
+  document.getElementById('pet-notes').value='';
+  document.getElementById('pet-hours').innerHTML=HOUR_CHIPS.map(h=>`<option value="${h}"${h===1?' selected':''}>${h} h</option>`).join('');
+  petTypeChange();document.getElementById('pet-overlay').classList.add('open');
+}
+async function sendPeticion(){
+  const tipo=document.getElementById('pet-type').value,ini=document.getElementById('pet-start').value;
+  const fin=tipo==='vacaciones'?(document.getElementById('pet-end').value||ini):ini;
+  if(!ini){showToast('Selecciona una fecha','err');return;}
+  if(fin<ini){showToast('La fecha fin no puede ser anterior al inicio','err');return;}
+  const b=document.getElementById('pet-send');b.disabled=true;
+  try{
+    await _PA().rest('cal_peticiones',{method:'POST',body:{tipo,inicio:ini,fin,horas:tipo==='vacaciones'?null:parseFloat(document.getElementById('pet-hours').value),notas:document.getElementById('pet-notes').value.trim()||null}});
+    closeOverlay('pet-overlay');showToast('Petición enviada: queda pendiente de aprobación ✓');await loadPeticiones();
+  }catch(e){showToast(e.message,'err');}finally{b.disabled=false;}
+}
+async function resolvePet(id,estado,motivo){
+  const p=_pets.find(x=>x.id===id);
+  await _PA().rest('cal_peticiones?id=eq.'+id,{method:'PATCH',body:{estado,motivo:motivo||null}});
+  try{PortalRoles.log('Calendario','Petición '+(estado==='Aprobada'?'aprobada':'rechazada'),{resumen:(p?p.nombre+' · '+evLabel(p.tipo)+' · '+petPeriod(p):id)});}catch(e){}
+  await loadPeticiones();
+}
+function aprobarPet(id){
+  const p=_pets.find(x=>x.id===id);if(!p)return;
+  const u=getUsers().find(x=>petNorm(x.name)===petNorm(p.nombre));
+  openAddEvent(p.inicio,u?u.id:null);
+  document.getElementById('event-overlay-title').textContent='✅ Aprobar petición de '+(p.nombre||'');
+  document.getElementById('ev-type').value=p.tipo;
+  document.getElementById('ev-start').value=p.inicio;document.getElementById('ev-end').value=p.fin||p.inicio;
+  document.getElementById('ev-notes').value=p.notas||'';
+  _selectedHours=parseFloat(p.horas)||1;onEvTypeChange();
+  _petApprove=id;
+  if(!u)showToast('Elige a qué empleado del calendario corresponde la petición','err');
+}
+async function rechazarPet(id){
+  const m=prompt('Motivo del rechazo (opcional):','');if(m===null)return;
+  try{await resolvePet(id,'Rechazada',m.trim());showToast('Petición rechazada');}catch(e){showToast(e.message,'err');}
+}
+async function cancelarPet(id){
+  if(!confirm('¿Cancelar tu petición pendiente?'))return;
+  try{await _PA().rest('cal_peticiones?id=eq.'+id,{method:'DELETE'});showToast('Petición cancelada');await loadPeticiones();}catch(e){showToast(e.message,'err');}
+}
+// Al guardar el evento desde «Aprobar», se marca la petición como aprobada
+(function(){const _se=window.saveEvent;window.saveEvent=function(){
+  const pid=_petApprove,n=getEvents().length;_se.apply(this,arguments);
+  if(pid&&getEvents().length>n){_petApprove=null;resolvePet(pid,'Aprobada').then(()=>showToast('Petición aprobada y añadida al calendario ✓')).catch(e=>showToast('Añadida al calendario, pero no se pudo marcar como aprobada: '+e.message,'err'));}
+};})();
+(function(){const _ed=window.editEvent;window.editEvent=function(){_petApprove=null;return _ed.apply(this,arguments);};})();
 </script>
-<script src="portal-roles.js?v=2026-12-12c"></script>
+<script src="portal-roles.js?v=2026-12-12d"></script>
 <script>PortalRoles.wire('calendario');</script>
 </body>
 </html>
