@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usuarios · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12m">
+<link rel="stylesheet" href="portal.css?v=2026-12-12n">
 <style>
 .u-in{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);width:100%;min-width:140px}
 .u-in:disabled{opacity:.55}
@@ -36,13 +36,20 @@ tr.chg td{background:var(--blight)}
   </div>
 </main>
 <datalist id="dl-dist"></datalist>
+<div class="ov" id="ov-del"><div class="mb" style="max-width:440px">
+  <h2 style="color:#b91c1c">🗑 Eliminar usuario</h2>
+  <p style="margin:10px 0 4px">¿Seguro que quieres eliminar esta cuenta?</p>
+  <p style="font-weight:700;margin:0 0 10px" id="del-who"></p>
+  <p class="muted" style="font-size:13px;margin:0 0 16px">Se borrará su cuenta de acceso y también sus incidencias y solicitudes de RMA. <b>No se puede deshacer.</b></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="del-no">Cancelar</button><button class="btn bad" id="del-yes">Sí, eliminar</button></div>
+</div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12m"></script>
-<script src="portal-ui.js?v=2026-12-12m"></script>
+<script src="portal-roles.js?v=2026-12-12n"></script>
+<script src="portal-ui.js?v=2026-12-12n"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
-let me=null, rows=[], filt='pending';
+let me=null, rows=[], filt='pending', delId=null;
 const DEPTS=['SAT','Soporte','Exportación','Expediciones','Comercial','Taller','Mantenimiento','Producción','Ingeniería','Desarrollo','Administración'];
 const isStaffRole=v=>v==='tech'||v==='admin'||v==='owner';
 const FILTERS=[['pending','Pendientes'],['approved','Aprobados'],['rejected','Rechazados'],['all','Todos']];
@@ -118,13 +125,8 @@ document.addEventListener('click',async e=>{
     return;
   }
   if(b.dataset.a==='del'){
-    if(!own){U.toast('Solo el administrador principal puede eliminar cuentas','err');return;}
-    if(!confirm('¿ELIMINAR al usuario '+r.email+'?\n\nSe borrará su cuenta de acceso y también sus incidencias y solicitudes de RMA. No se puede deshacer.'))return;
-    if(prompt('Para confirmar, escribe ELIMINAR')!=='ELIMINAR'){U.toast('Eliminación cancelada');return;}
-    try{
-      await A.rest('rpc/eliminar_usuario',{method:'POST',body:{uid:r.id}});
-      rows=rows.filter(x=>x.id!==r.id);render();U.toast('Usuario eliminado','ok');
-    }catch(e){U.toast('No se pudo eliminar: '+e.message,'err');}
+    if(!PortalRoles.isOwner(me)){U.toast('Solo el administrador principal puede eliminar cuentas','err');return;}
+    delId=r.id;$('del-who').textContent=(r.nombre||'—')+' · '+r.email;U.openOv('ov-del');
     return;
   }
   if(b.dataset.a==='no'){if(confirm('¿Rechazar la solicitud de '+(r.email)+'?'))return save(tr,Object.assign(v,{status:'rejected'}));}
@@ -143,6 +145,16 @@ async function load(){
   try{rows=await A.rest('profiles?select=*&order=created_at.desc');render();}
   catch(e){U.toast('No se pudieron cargar los usuarios: '+e.message,'err');}
 }
+$('del-no').onclick=()=>U.closeOv('ov-del');
+$('ov-del').addEventListener('click',e=>{if(e.target.id==='ov-del')U.closeOv('ov-del');});
+$('del-yes').onclick=async()=>{
+  const r=rows.find(x=>x.id===delId);if(!r)return;const btn=$('del-yes');btn.disabled=true;
+  try{
+    await A.rest('rpc/eliminar_usuario',{method:'POST',body:{uid:r.id}});
+    rows=rows.filter(x=>x.id!==r.id);U.closeOv('ov-del');render();U.toast('Usuario eliminado','ok');
+  }catch(e){U.closeOv('ov-del');U.toast('No se pudo eliminar: '+e.message,'err');}
+  finally{btn.disabled=false;}
+};
 $('q').oninput=render;$('reload').onclick=async()=>{await load();U.toast('Actualizado');};
 (async()=>{
   me=await A.guard({roles:PortalRoles.STAFF});
