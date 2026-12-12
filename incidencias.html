@@ -69,7 +69,7 @@ body.dark .badge.p-baja{background:#14532d;color:#bbf7d0}body.dark .badge.p-norm
 <script src="portal-ui.js?v=2026-12-12d"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
-let unread=new Set(), me=null, rows=[], filt='all', admin=false, edit=false, cur=null, myRmas=[];
+let unread=new Set(), me=null, rows=[], filt='open', admin=false, edit=false, cur=null, myRmas=[];
 const MAXF=5, MAXB=5*1024*1024, EXT=/\.(png|jpe?g|gif|webp|pdf|txt|log|csv|zip|docx?|xlsx?)$/i;
 const fsize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
@@ -108,7 +108,7 @@ const ELBL={'Pendiente':'Pendiente · esperando a Soporte','Por confirmar':'Por 
 const EB={'Pendiente':'b-blue','Por confirmar':'b-amb','Resuelto':'b-ok'};
 const EI={'Pendiente':'⏳ ','Por confirmar':'❓ ','Resuelto':'✅ '};
 const PB={'Baja':'p-baja','Normal':'p-normal','Alta':'p-alta','Crítica':'p-crit'};
-const FILTERS=[['all','Todas'],['open','Activas'],['reab','Reabiertas'],['done','Resueltas']];
+const FILTERS=[['open','Activas'],['done','Resueltas'],['all','Todas']];
 const isOpen=r=>r.estado!=='Resuelto';
 const inF=(r,k)=>k==='all'||(k==='open'?isOpen(r):k==='reab'?!!r.reabierta_de:!isOpen(r));
 // Prioridad automática por antigüedad (SLA): mismo día Baja · +1 día Normal · +2 días Alta · +3 días o más Crítica

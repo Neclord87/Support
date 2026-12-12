@@ -42,6 +42,14 @@ if(A&&A.APPS){
     else if(a.id==='mis-rmas')a.roles=['user'];
     else a.roles=STAFF.slice();
   });
+  if(!A.APPS.some(function(a){return a.id==='documentacion';})){
+    A.APPS.push({id:'documentacion',name:'Documentación',icon:'📚',file:'documentacion.html',roles:ALL.slice(),
+                 desc:'Manuales, guías y fichas técnicas para descargar'});
+  }
+  if(!A.APPS.some(function(a){return a.id==='actualizaciones';})){
+    A.APPS.push({id:'actualizaciones',name:'Actualizaciones',icon:'⬇️',file:'actualizaciones.html',roles:ALL.slice(),
+                 desc:'Firmware, software y drivers por modelo'});
+  }
   if(!A.APPS.some(function(a){return a.id==='avisos';})){
     A.APPS.push({id:'avisos',name:'Avisos por email',icon:'✉️',file:'avisos.html',roles:['owner'],
                  desc:'Correos automáticos de incidencias, solicitudes y RMAs'});

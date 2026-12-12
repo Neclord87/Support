@@ -115,7 +115,7 @@ $('bak').onclick=async()=>{
   const b=$('bak');b.disabled=true;const t0=b.textContent;b.textContent='Preparando…';
   try{
     const tablas={};
-    for(const t of ['epelsa_data','profiles','incidencias','incidencia_msgs','incidencia_adjuntos','rma_solicitudes','actividad']){tablas[t]=await fetchAll(t);}
+    for(const t of ['epelsa_data','profiles','incidencias','incidencia_msgs','incidencia_adjuntos','repo_items','rma_solicitudes','actividad']){tablas[t]=await fetchAll(t);}
     const pkg={portal:'Portal de Soporte · Grupo Epelsa',formato:1,exportado:new Date().toISOString(),por:me.email,tablas};
     download('copia_portal_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(pkg));
     PortalRoles.log('Registro','Copia de seguridad descargada',{tablas:Object.keys(tablas).map(k=>k+': '+tablas[k].length)});

@@ -112,3 +112,9 @@ Ejecutar `supabase_incidencias2.sql` y después `supabase_calendario.sql` (repet
 - Responden, cambian estado y prioridad: técnicos, administradores y principal. Eliminar: solo el principal (✏️ Modo edición).
 - Categoría (Consulta/Hardware/Software/Etiquetas/Otros) y nº de serie obligatorios. Modelos: catálogo compartido con RMAs.
 - «Reabrir» crea una incidencia NUEVA (`reabierta_de`) con el mismo modelo y nº de serie; el personal la ve en «Reabiertas».
+
+## Documentación y Actualizaciones (repositorio)
+- Ejecutar `supabase_repositorio.sql` (crea la tabla `repo_items` y el bucket privado `repositorio`). Subir: `portal-repo.js`, `documentacion.html`, `actualizaciones.html`, `portal-roles.js`.
+- Ver y descargar: cualquier cuenta aprobada (lo marcado «🔒 solo personal» solo lo ve el personal). Subir/editar fichas: administradores y principal. Eliminar: solo el principal (✏️ Modo edición).
+- Migrar el almacenamiento: los ficheros se acceden solo por `path`. Para cambiar de proveedor (R2, B2, servidor propio) copia el bucket manteniendo los paths y reescribe `upload()`, `signedUrl()` y `removeFile()` en `portal-repo.js`.
+- Límite por archivo: 50 MB en el plan Free de Supabase (constante `MAXB` en `portal-repo.js`).
