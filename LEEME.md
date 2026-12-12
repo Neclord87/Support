@@ -161,3 +161,7 @@ Formato `2.X.Y`: cada cambio pequeño suma 1 a la última cifra (2.3.1, 2.3.2…
 - **Usuario**: solo ve al personal que está **en línea** (nombre y departamento, sin rol ni correo) y solo puede escribirle mientras siga en línea; no puede hablar con otros usuarios ni dejar mensajes offline.
 - «En línea» = señal de la web en los últimos 3 minutos (todas las cuentas la envían). Insignia y sonido de mensajes nuevos para todos.
 - La portada avisa de «Chats sin leer» al personal. Se actualizan la copia de seguridad y el estado de la base de datos con las tablas nuevas.
+
+## 2.5.2 · Móvil
+- Login: el emblema animado se ve también en pantallas pequeñas y apaisadas (tamaño reducido).
+- RMAs, Hojas de claves y Calendario: cabecera en dos filas con botones desplazables, tablas con scroll horizontal propio y pestañas desplazables; sin desbordes laterales.

@@ -8,6 +8,26 @@
 window.__portalMe=PortalAuth.guard({roles:['owner','admin','tech']});})();
 </script>
 <style>.pal-wrap{display:none!important}.flab{font-size:13px;font-weight:600;color:var(--navy)}
+
+/* ── Móvil (v2.5.1) ── cabecera en dos filas y contenido sin desbordar */
+@media(max-width:820px){
+  header{height:auto!important;min-height:56px;padding:8px 12px!important;flex-wrap:wrap;row-gap:8px;justify-content:flex-start!important}
+  header .hbrand{flex:1 1 100%;min-width:0;gap:8px}
+  header .hbrand h1{font-size:15px!important;white-space:nowrap}
+  header .hbrand p{font-size:10.5px!important}
+  header .hnav{flex:1 1 100%;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  header .hnav::-webkit-scrollbar{display:none}
+  header .hnav>*{flex:0 0 auto}
+  header .nb{white-space:nowrap;font-size:12.5px;padding:7px 11px}
+  body{overflow-x:hidden}
+  .main,.wrap,main{max-width:100%}
+  .pal-menu{right:auto;left:0}
+}
+@media(max-width:820px){
+  .tc{overflow:visible}.ts{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+  .ts table{min-width:680px}
+  .tc{border-radius:12px}
+}
 </style>
 
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -1944,7 +1964,7 @@ async function setMiDept(){
   catch(e){showToast(e.message,'err');}
 }
 </script>
-<script src="portal-roles.js?v=2026-12-12v"></script>
+<script src="portal-roles.js?v=2026-12-12w"></script>
 <script>PortalRoles.wire('calendario');</script>
 </body>
 </html>
