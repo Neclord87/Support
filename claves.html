@@ -5,7 +5,7 @@
 <script>
 /* Portal de Soporte: acceso solo para administradores aprobados */
 (function(){PortalAuth.patchFetch();
-PortalAuth.guard({roles:['admin']});})();
+window.__portalMe=PortalAuth.guard({roles:['owner','admin','tech']});})();
 </script>
 <style>.pal-wrap{display:none!important}</style>
 
@@ -1602,5 +1602,7 @@ document.addEventListener('DOMContentLoaded', updateAuthUI);
   </div>
 </div>
 
+<script src="portal-roles.js?v=2026-12-12a"></script>
+<script>PortalRoles.wire('claves');</script>
 </body>
 </html>

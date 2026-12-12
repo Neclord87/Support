@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usuarios · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-10i">
+<link rel="stylesheet" href="portal.css?v=2026-12-12a">
 <style>
 .u-in{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);width:100%;min-width:140px}
 .u-in:disabled{opacity:.55}
@@ -38,7 +38,8 @@ tr.chg td{background:var(--blight)}
 <datalist id="dl-dist"></datalist>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-ui.js?v=2026-12-10i"></script>
+<script src="portal-roles.js?v=2026-12-12a"></script>
+<script src="portal-ui.js?v=2026-12-12a"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let me=null, rows=[], filt='pending';
@@ -54,15 +55,25 @@ function render(){
   drawChips();
   const q=$('q').value.trim().toLowerCase();
   const list=rows.filter(r=>(filt==='all'||r.status===filt)&&(!q||[r.nombre,r.email,r.empresa,r.distribuidor].some(v=>String(v||'').toLowerCase().includes(q))));
+  const R=PortalRoles, ed=R.canEdit(me), own=R.isOwner(me);
   $('tb').innerHTML=list.map(r=>{
     const self=r.id===me.id;
-    return '<tr data-id="'+r.id+'"><td><b>'+esc(r.nombre||'—')+'</b><div class="sub">'+esc(r.email)+(self?' · (tú)':'')+'</div></td>'+
+    // Quién puede tocar esta fila: nadie toca al principal; a un administrador solo el principal; el técnico nada
+    const lock=!ed||self||r.role==='owner'||(r.role==='admin'&&!own);
+    const dis=lock?' disabled':'';
+    const roleSel=r.role==='owner'
+      ?'<select class="u-in f-role" disabled><option value="owner" selected>★ Administrador principal</option></select>'
+      :'<select class="u-in f-role"'+dis+'><option value="user"'+(r.role==='user'?' selected':'')+'>Usuario</option><option value="tech"'+(r.role==='tech'?' selected':'')+'>Técnico</option>'+
+        ((own||r.role==='admin')?'<option value="admin"'+(r.role==='admin'?' selected':'')+'>Administrador</option>':'')+'</select>';
+    return '<tr data-id="'+r.id+'"><td><b>'+(r.role==='owner'?'★ ':'')+esc(r.nombre||'—')+'</b><div class="sub">'+esc(r.email)+(self?' · (tú)':'')+'</div></td>'+
     '<td>'+esc(r.empresa||'—')+'</td>'+
-    '<td><input class="u-in f-dist" list="dl-dist" value="'+esc(r.distribuidor||'')+'" placeholder="Sin asignar" maxlength="160"></td>'+
-    '<td><select class="u-in f-role"'+(self?' disabled':'')+'><option value="user"'+(r.role==='user'?' selected':'')+'>Usuario</option><option value="admin"'+(r.role==='admin'?' selected':'')+'>Administrador</option></select></td>'+
-    '<td><select class="u-in f-st"'+(self?' disabled':'')+'>'+['pending','approved','rejected'].map(s=>'<option value="'+s+'"'+(r.status===s?' selected':'')+'>'+LBL[s]+'</option>').join('')+'</select></td>'+
+    '<td><input class="u-in f-dist" list="dl-dist" value="'+esc(r.distribuidor||'')+'" placeholder="'+(lock?'—':'Sin asignar')+'" maxlength="160"'+(ed&&!(r.role==='owner'||(r.role==='admin'&&!own))?'':' disabled')+'></td>'+
+    '<td>'+roleSel+'</td>'+
+    '<td><select class="u-in f-st"'+dis+'>'+['pending','approved','rejected'].map(s=>'<option value="'+s+'"'+(r.status===s?' selected':'')+'>'+LBL[s]+'</option>').join('')+'</select></td>'+
     '<td class="sub" style="white-space:nowrap">'+U.fmtDate(r.created_at)+'</td>'+
-    '<td><div class="acts">'+(r.status!=='approved'&&!self?'<button class="btn sm ok" data-a="ok">✔ Aprobar</button> ':'')+(r.status==='pending'&&!self?'<button class="btn sm bad" data-a="no">✖</button> ':'')+'<button class="btn sm" data-a="save" disabled>Guardar</button>'+(self?'':'<button class="btn sm bad" data-a="del" title="Eliminar usuario">🗑 Eliminar</button>')+'</div></td></tr>';
+    '<td>'+(lock&&!(ed&&self)?'<span class="sub">'+(ed?(r.role==='owner'?'Protegido':'Solo el principal'):'Solo consulta')+'</span>':
+      '<div class="acts">'+(r.status!=='approved'&&!self&&!lock?'<button class="btn sm ok" data-a="ok">✔ Aprobar</button> ':'')+(r.status==='pending'&&!self&&!lock?'<button class="btn sm bad" data-a="no">✖</button> ':'')+
+      (lock?'':'<button class="btn sm" data-a="save" disabled>Guardar</button><button class="btn sm bad" data-a="del" title="Eliminar usuario">🗑 Eliminar</button>')+'</div>')+'</td></tr>';
   }).join('');
   $('empty').style.display=list.length?'none':'';
 }
@@ -118,7 +129,7 @@ async function load(){
 }
 $('q').oninput=render;$('reload').onclick=async()=>{await load();U.toast('Actualizado');};
 (async()=>{
-  me=await A.guard({roles:['admin']});
+  me=await A.guard({roles:PortalRoles.STAFF});
   U.header({title:'GRUPO EPELSA',sub:'Gestión de usuarios y permisos',icon:'👥',me,back:true});
   await load();
   if(!rows.some(r=>r.status==='pending'))filt='all';

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Incidencias · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-10i">
+<link rel="stylesheet" href="portal.css?v=2026-12-12a">
 <style>
 .msg-i{border-radius:12px;padding:10px 13px;margin-bottom:9px;max-width:92%}
 .msg-i.mine{background:var(--blight);margin-left:auto;border:1px solid var(--bdr)}
@@ -52,10 +52,11 @@ tr.row{cursor:pointer}
 <div class="ov" id="ov-d"><div class="mb" id="d-body"></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-ui.js?v=2026-12-10i"></script>
+<script src="portal-roles.js?v=2026-12-12a"></script>
+<script src="portal-ui.js?v=2026-12-12a"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
-let me=null, rows=[], filt='open', admin=false, cur=null;
+let me=null, rows=[], filt='open', admin=false, edit=false, cur=null;
 const ESTADOS=['Abierta','En curso','Resuelta','Cerrada'];
 const EB={'Abierta':'b-blue','En curso':'b-amb','Resuelta':'b-ok','Cerrada':'b-gray'};
 const PB={'Baja':'b-gray','Normal':'b-blue','Alta':'b-amb','Urgente':'b-warn'};
@@ -84,12 +85,13 @@ async function openDetail(id){
     '<b>Modelo</b><span>'+esc(r.modelo||'—')+'</span><b>Nº de serie</b><span class="mono">'+esc(r.num_serie||'—')+'</span></div>'+
     '<div class="msg-i other"><div class="h">Descripción inicial</div>'+esc(r.descripcion||'').replace(/\n/g,'<br>')+'</div>'+
     msgs.map(m=>'<div class="msg-i '+(m.user_id===me.id?'mine':'other')+(m.es_admin?' adm':'')+'"><div class="h">'+esc(m.autor||'')+(m.es_admin?' · Soporte':'')+' · '+U.fmtDT(m.created_at)+'</div>'+esc(m.texto).replace(/\n/g,'<br>')+'</div>').join('')+
-    (r.estado==='Cerrada'&&!admin?'<p class="muted" style="margin-top:10px">Esta incidencia está cerrada. Crea una nueva si el problema continúa.</p>':
+    (admin&&!edit?'<p class="muted" style="margin-top:10px">👁 Perfil de solo consulta: puedes ver la conversación, pero no responder ni cambiar el estado.</p>':
+     r.estado==='Cerrada'&&!admin?'<p class="muted" style="margin-top:10px">Esta incidencia está cerrada. Crea una nueva si el problema continúa.</p>':
       '<div class="fg" style="margin-top:12px"><label>Añadir respuesta</label><textarea id="d-reply" maxlength="8000" style="min-height:70px"></textarea></div>')+
     '<div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:12px">'+
-    (admin?'<label class="muted" style="font-size:12px">Estado</label><select id="d-st" class="btn sm" style="font-weight:600">'+ESTADOS.map(s=>'<option'+(s===r.estado?' selected':'')+'>'+s+'</option>').join('')+'</select><button class="btn sm bad" id="d-del">Eliminar</button>':'')+
+    (edit?'<label class="muted" style="font-size:12px">Estado</label><select id="d-st" class="btn sm" style="font-weight:600">'+ESTADOS.map(s=>'<option'+(s===r.estado?' selected':'')+'>'+s+'</option>').join('')+'</select><button class="btn sm bad" id="d-del">Eliminar</button>':'')+
     '<button class="btn" onclick="PortalUI.closeOv(\'ov-d\')">Cerrar</button>'+
-    (r.estado==='Cerrada'&&!admin?'':'<button class="btn pri" id="d-send">Enviar respuesta</button>')+'</div>';
+    ((admin&&!edit)||(r.estado==='Cerrada'&&!admin)?'':'<button class="btn pri" id="d-send">Enviar respuesta</button>')+'</div>';
   U.openOv('ov-d');
   const s=$('d-send');if(s)s.onclick=reply;
   const st=$('d-st');if(st)st.onchange=async()=>{await patch({estado:st.value});};
@@ -106,7 +108,7 @@ async function reply(){
   const t=($('d-reply').value||'').trim();if(!t){U.toast('Escribe una respuesta','err');return;}
   $('d-send').disabled=true;
   try{await A.rest('incidencia_msgs',{method:'POST',body:{incidencia_id:cur.id,texto:t}});
-    if(admin&&cur.estado==='Abierta')await patch({estado:'En curso'});
+    if(edit&&cur.estado==='Abierta')await patch({estado:'En curso'});
     await load();await openDetail(cur.id);U.toast('Respuesta enviada','ok');}
   catch(e){U.toast(e.message,'err');$('d-send').disabled=false;}
 }
@@ -130,7 +132,8 @@ document.addEventListener('click',e=>{
   const tr=e.target.closest('tr.row');if(tr)openDetail(tr.dataset.id);
 });
 (async()=>{
-  me=await A.guard();admin=me.role==='admin';
+  me=await A.guard({roles:PortalRoles.ALL});admin=PortalRoles.isStaff(me);edit=PortalRoles.canEdit(me);
+  if(admin&&!edit){$('btn-new').style.display='none';}
   U.header({title:'GRUPO EPELSA',sub:'Gestión de incidencias',icon:'🛠️',me,back:true});
   await load();
 })();

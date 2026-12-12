@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Registro de actividad · Portal de Soporte</title>
+<link rel="stylesheet" href="portal.css?v=2026-12-12a">
+<style>
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.filters label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:3px;font-weight:600}
+.filters select,.filters input{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);font-size:12.5px}
+.sub{font-size:11px;color:var(--muted)}
+.det{font-size:12.5px;line-height:1.5;max-width:520px;word-break:break-word}
+.det code{background:var(--blight);padding:1px 6px;border-radius:5px;font-size:11.5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.ro{font-size:10.5px;border-radius:6px;padding:1px 7px;font-weight:700;background:var(--blight);color:var(--blue)}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main class="wrap">
+  <div class="card" style="padding:18px">
+    <p class="muted" style="font-size:12.5px;margin-bottom:12px">🔒 Solo visible para el <b>★ Administrador principal</b>. El registro lo escribe el servidor automáticamente cada vez que alguien con permisos cambia RMAs, calendario, claves, usuarios, incidencias o solicitudes: no se puede editar desde la web. <i>De las claves solo se anota qué campo cambió, nunca su valor.</i></p>
+    <div class="filters">
+      <div><label>Sección</label><select id="f-app"><option value="">Todas</option></select></div>
+      <div><label>Usuario (correo)</label><input id="f-user" placeholder="contiene…" style="width:170px"></div>
+      <div><label>Desde</label><input id="f-from" type="date"></div>
+      <div><label>Hasta</label><input id="f-to" type="date"></div>
+      <div style="flex:1;min-width:160px"><label>Buscar en la descripción</label><input id="q" placeholder="RMA-12, Acme, estado…" style="width:100%"></div>
+      <button class="btn sm" id="reload">↻ Actualizar</button>
+    </div>
+    <div style="overflow-x:auto"><table class="t">
+      <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Sección</th><th>Acción</th><th>Detalle</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <div id="empty" class="empty" style="display:none">No hay actividad con estos filtros.</div>
+    <div class="tools">
+      <button class="btn sm" id="more" style="display:none">Cargar más antiguas</button>
+      <span class="sub" id="count"></span>
+      <span style="flex:1"></span>
+      <button class="btn sm" id="csv">⬇ Exportar CSV</button>
+      <button class="btn sm" id="bak" title="Descarga TODOS los datos del portal en un archivo JSON (sirve para migrar a otro alojamiento)">💾 Copia de seguridad (JSON)</button>
+      <button class="btn sm bad" id="purge">🗑 Borrar entradas antiguas…</button>
+    </div>
+  </div>
+</main>
+<div id="toast"></div>
+<script src="portal-core.js"></script>
+<script src="portal-roles.js?v=2026-12-12a"></script>
+<script src="portal-ui.js?v=2026-12-12a"></script>
+<script>
+const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth, PAGE=200;
+let me=null, rows=[], more=false;
+const APPS=['RMAs','Calendario','Passwords','Usuarios','Incidencias','Solicitudes RMA','Datos','Registro'];
+const RL={owner:'★',admin:'Admin',tech:'Técnico',user:'Usuario'};
+
+function qs(){
+  const p=['select=*','order=id.desc','limit='+PAGE,'offset='+rows.length];
+  if($('f-app').value)p.push('app=eq.'+encodeURIComponent($('f-app').value));
+  const u=$('f-user').value.trim().replace(/[*,()]/g,'');if(u)p.push('user_email=ilike.'+encodeURIComponent('*'+u+'*'));
+  if($('f-from').value)p.push('ts=gte.'+$('f-from').value+'T00:00:00');
+  if($('f-to').value)p.push('ts=lte.'+$('f-to').value+'T23:59:59');
+  return 'actividad?'+p.join('&');
+}
+function fmt(d){
+  if(!d||typeof d!=='object')return '';
+  const o=[];
+  if(d.resumen)o.push('<b>'+esc(d.resumen)+'</b>');
+  else if(d.id!=null&&!d.asunto)o.push('<code>'+esc(d.id)+'</code>');
+  if(d.asunto)o.push('#'+esc(d.id)+' · <b>'+esc(d.asunto)+'</b>');
+  if(d.usuario)o.push(esc(d.usuario));
+  if(d.distribuidor)o.push('Distribuidor: '+esc(d.distribuidor));
+  if(d.rma)o.push('RMA creado: <code>'+esc(d.rma)+'</code>');
+  if(d.motivo_rechazo)o.push('Motivo: '+esc(d.motivo_rechazo));
+  if(d.estado&&typeof d.estado==='object')o.push('Estado: '+esc(d.estado.de||'—')+' → <b>'+esc(d.estado.a||'—')+'</b>');
+  if(d.cambios)Object.keys(d.cambios).forEach(k=>{const c=d.cambios[k]||{};o.push(esc(k)+': '+esc(c.de==null?'—':c.de)+' → <b>'+esc(c.a==null?'—':c.a)+'</b>');});
+  if(d.campos&&d.campos.length)o.push('Campos: '+d.campos.map(c=>'<code>'+esc(c)+'</code>').join(' '));
+  if(d.filas!=null)o.push(esc(d.filas)+' filas');
+  return o.join('<br>');
+}
+function plain(r){return [r.accion,r.user_email,r.app,JSON.stringify(r.detalle||{})].join(' ').toLowerCase();}
+function render(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=q?rows.filter(r=>plain(r).includes(q)):rows;
+  $('tb').innerHTML=list.map(r=>'<tr><td class="sub" style="white-space:nowrap;color:var(--txt)">'+U.fmtDT(r.ts)+'</td>'+
+    '<td>'+esc(r.user_email||'—')+' <span class="ro">'+esc(RL[r.user_role]||'')+'</span></td>'+
+    '<td>'+esc(r.app)+'</td><td><b>'+esc(r.accion)+'</b></td><td class="det">'+fmt(r.detalle)+'</td></tr>').join('');
+  $('empty').style.display=list.length?'none':'';
+  $('more').style.display=more?'':'none';
+  $('count').textContent=rows.length+' entradas cargadas'+(q?' · '+list.length+' coinciden con la búsqueda':'');
+}
+async function load(reset){
+  if(reset){rows=[];}
+  try{const r=await A.rest(qs())||[];rows=rows.concat(r);more=r.length===PAGE;render();}
+  catch(e){U.toast('No se pudo cargar el registro: '+e.message+(/relation|schema cache|permission/i.test(e.message)?' (¿has ejecutado supabase_roles.sql?)':''),'err');}
+}
+function download(name,text,type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));
+  a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function csvCell(v){v=String(v==null?'':v);return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+$('csv').onclick=()=>{
+  const head=['Fecha','Usuario','Rol','Sección','Acción','Detalle'];
+  const lines=[head.join(';')].concat(rows.map(r=>[new Date(r.ts).toLocaleString('es-ES'),r.user_email,r.user_role,r.app,r.accion,JSON.stringify(r.detalle||{})].map(csvCell).join(';')));
+  download('registro_actividad_'+new Date().toISOString().slice(0,10)+'.csv','﻿'+lines.join('\r\n'),'text/csv;charset=utf-8');
+};
+// Copia de seguridad completa: sirve también para migrar el portal a otro alojamiento
+async function fetchAll(table){
+  const out=[];for(let off=0;;off+=1000){
+    const r=await A.rest(table+'?select=*&order='+(table==='epelsa_data'?'key':'id' )+'.asc&limit=1000&offset='+off)||[];
+    out.push(...r);if(r.length<1000)break;}
+  return out;
+}
+$('bak').onclick=async()=>{
+  const b=$('bak');b.disabled=true;const t0=b.textContent;b.textContent='Preparando…';
+  try{
+    const tablas={};
+    for(const t of ['epelsa_data','profiles','incidencias','incidencia_msgs','rma_solicitudes','actividad']){tablas[t]=await fetchAll(t);}
+    const pkg={portal:'Portal de Soporte · Grupo Epelsa',formato:1,exportado:new Date().toISOString(),por:me.email,tablas};
+    download('copia_portal_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(pkg));
+    PortalRoles.log('Registro','Copia de seguridad descargada',{tablas:Object.keys(tablas).map(k=>k+': '+tablas[k].length)});
+    U.toast('Copia descargada ('+Object.keys(tablas).map(k=>tablas[k].length+' '+k).join(', ')+')','ok');
+  }catch(e){U.toast('No se pudo crear la copia: '+e.message,'err');}
+  b.disabled=false;b.textContent=t0;
+};
+$('purge').onclick=async()=>{
+  const d=parseInt(prompt('Se borrarán las entradas con más de N días de antigüedad (mínimo 30).\n¿Cuántos días conservar?','365'),10);
+  if(!d)return;if(d<30){U.toast('El mínimo son 30 días','err');return;}
+  if(!confirm('¿Borrar definitivamente las entradas con más de '+d+' días?'))return;
+  try{const n=await A.rpc('purgar_actividad',{dias:d});U.toast('Entradas borradas: '+n,'ok');load(true);}catch(e){U.toast(e.message,'err');}
+};
+$('more').onclick=()=>load(false);
+$('reload').onclick=()=>load(true);
+['f-app','f-from','f-to'].forEach(i=>$(i).onchange=()=>load(true));
+$('f-user').onchange=()=>load(true);
+$('q').oninput=render;
+(async()=>{
+  me=await A.guard({roles:['owner']});
+  U.header({title:'GRUPO EPELSA',sub:'Registro de actividad',icon:'🧾',me,back:true});
+  $('f-app').innerHTML+=APPS.map(a=>'<option>'+a+'</option>').join('');
+  await load(true);
+})();
+</script>
+</body>
+</html>

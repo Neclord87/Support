@@ -11,6 +11,7 @@
 | `portal-core.js` | Acceso (login, sesión, guardia) y **registro de apps** |
 | `portal-ui.js` · `portal.css` | Cabecera, temas de color, modo día/noche |
 | `supabase_setup.sql` | Seguridad en Supabase (obligatorio) |
+| `supabase_solicitudes.sql` | Solo si ya ejecutaste el SQL anterior: añade las solicitudes de RMA |
 
 Súbelos todos **a la misma carpeta** de tu dominio (con https).
 
@@ -23,11 +24,42 @@ Súbelos todos **a la misma carpeta** de tu dominio (con https).
 5. Vuelve al SQL Editor y ejecuta, con tu correo: `update public.profiles set role='admin', status='approved' where email='TU_CORREO';`
 6. Entra al portal. Verás los 5 botones de administrador. El resto de cuentas las apruebas en **Usuarios**.
 
+## Solicitar RMA (distribuidores)
+1. El distribuidor pulsa **＋ Solicitar RMA** en *Mis RMAs* y rellena el mismo formulario (nº de serie, modelo, motivo y descripción obligatorios; contacto y ficheros opcionales).
+2. Tú ves un contador rojo en **📥 Solicitudes** (web de RMAs) y un aviso en el botón «Gestión de RMAs» del portal.
+3. **Aprobar** crea el RMA con su número y lo asigna a ese distribuidor: lo ve en *Mis RMAs* y descarga la etiqueta. **Rechazar** permite escribir un motivo que él verá.
+4. Para activarlo: ejecuta `supabase_solicitudes.sql` (o el script completo si es una instalación nueva) y sube los archivos actualizados.
+
 ## Cómo funciona la seguridad
 - La protección real está en la base de datos, no en ocultar páginas: `epelsa_data` (RMAs, calendario, claves) solo responde a administradores aprobados.
 - Un distribuidor nunca descarga tus datos: la función `mis_rmas()` filtra en el servidor por su distribuidor y solo devuelve número, fecha, estado, modelo, nº de serie y anotaciones.
 - Nadie puede cambiarse el rol ni aprobarse a sí mismo.
 - La asignación se compara sin acentos ni mayúsculas («pesajes garcia» = «Pesajes García»). «Pesajes García S.L.» sería otro distribuidor distinto.
+
+## Niveles de acceso (v2)
+
+| Nivel | Qué puede hacer |
+|---|---|
+| ★ **Administrador principal** (`owner`) | Todo lo del administrador + **Registro de actividad** + conceder/retirar el rol de administrador. Solo puede existir **uno** y solo se concede desde Supabase (SQL), nunca desde la web. |
+| **Administrador** (`admin`) | Ve y edita RMAs, Calendario, Passwords, Usuarios (no a otros administradores), Incidencias y Solicitudes. Pulsa **✏️ Modo edición** (sin PIN) para editar. |
+| **Técnico** (`tech`) | Ve **todo** como un administrador (excepto el Registro de actividad), pero **no puede editar ni eliminar nada**. Aparece la etiqueta «👁 Solo consulta». |
+| **Usuario** (`user`) | Incidencias, Mis RMAs y Solicitar RMA (como hasta ahora). |
+
+**Cómo se activa (en este orden):**
+1. Sube a GitHub todos los archivos de esta versión (incluidos `portal-roles.js` y `actividad.html`).
+2. En Supabase › SQL Editor, ejecuta `supabase_roles.sql` (una vez; se puede repetir sin problema).
+3. Ejecuta aparte, con **tu** correo: `update public.profiles set role = 'owner', status = 'approved' where email = 'tu_correo@ejemplo.com';`
+4. Entra en el portal (Ctrl+F5). Verás ★ junto a tu nombre y la tarjeta «Registro de actividad».
+5. Desde **Usuarios** puedes cambiar a otras personas a Técnico / Administrador (lo de Administrador solo lo puede hacer el principal).
+
+**El PIN desaparece**: el modo edición lo decide el rol, y lo impone la base de datos (RLS), no el navegador. `supabase_roles.sql` también borra los PIN que estaban guardados en la base de datos.
+
+**Registro de actividad** (`actividad.html`, solo el principal): el servidor anota automáticamente altas, cambios y borrados de RMAs, calendario, claves (solo el *nombre del campo*, nunca su contenido), usuarios, incidencias y solicitudes, además de cuándo se activa el modo edición. Permite filtrar, exportar a CSV y borrar entradas de más de 30 días.
+
+## Migrar a otro alojamiento
+- **Las páginas** son archivos estáticos: valen en cualquier hosting (GitHub Pages, Netlify, un servidor propio, IIS/Apache/Nginx…). Solo hay que copiar la carpeta.
+- **La conexión** está en un único sitio: `CFG` (URL y clave pública) al principio de `portal-core.js`. Si cambias de proyecto/servidor, se cambia ahí y en nada más.
+- **Los datos**: en `actividad.html` › **💾 Copia de seguridad (JSON)** se descargan todas las tablas del portal (datos de RMAs/calendario/claves, usuarios, incidencias, solicitudes y registro). Para una copia completa de la base de datos también sirve `pg_dump` (Supabase › Project Settings › Database) y, para montarlo en otro servidor, Supabase es de código abierto y se puede autoalojar.
 
 ## Añadir páginas nuevas
 Sube el `.html` junto al portal y añade una línea en `APPS` de `portal-core.js` (nombre, icono, archivo y roles). En la página nueva basta con:

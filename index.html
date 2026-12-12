@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portal de Soporte · Grupo Epelsa</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-10i">
+<link rel="stylesheet" href="portal.css?v=2026-12-12a">
 <style>
 .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
   background:linear-gradient(135deg,var(--hd1),var(--hd2) 55%,var(--hd3))}
@@ -105,8 +105,9 @@ body.dark .msg.err{background:#7f1d1d;color:#fecaca}body.dark .msg.ok{background
 
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="login-fx.js?v=2026-12-10i"></script>
-<script src="portal-ui.js?v=2026-12-10i"></script>
+<script src="portal-roles.js?v=2026-12-12a"></script>
+<script src="login-fx.js?v=2026-12-12a"></script>
+<script src="portal-ui.js?v=2026-12-12a"></script>
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
@@ -179,16 +180,17 @@ async function boot(){
   if(nextPage){const ap=A.appsFor(me.role).find(a=>a.file===nextPage);if(ap){location.replace(ap.file);return;}}
   show('v-home');
   $('hello').textContent='Hola, '+(me.nombre||me.email.split('@')[0]);
-  $('hello-sub').textContent=me.role==='admin'?'Panel de administración · elige una sección':
+  const R=PortalRoles;
+  $('hello-sub').textContent=R.canEdit(me)?'Panel de administración · '+R.label(me)+' · elige una sección':R.isStaff(me)?'Panel de consulta (solo lectura) · elige una sección':
      'Desde aquí puedes crear incidencias y consultar tus RMAs'+(me.distribuidor?' ('+me.distribuidor+')':'');
   const apps=A.appsFor(me.role);
   $('apps').innerHTML=apps.map(a=>'<a class="card app" href="'+a.file+'" data-id="'+a.id+'"><div class="ic">'+a.icon+'</div><div><b>'+U.esc(a.name)+'</b><span class="d">'+U.esc(a.desc)+'</span></div></a>').join('');
-  if(me.role==='admin'){
+  if(R.isStaff(me)){
     try{const p=await A.rest('profiles?status=eq.pending&select=id');
       if(p&&p.length){const c=document.querySelector('.app[data-id="usuarios"]');
         if(c)c.insertAdjacentHTML('beforeend','<span class="badge b-warn pend">'+p.length+' pendiente'+(p.length>1?'s':'')+'</span>');}}catch(e){}
   }
-  if(me.role==='admin'){
+  if(R.isStaff(me)){
     try{const q=await A.rest('rma_solicitudes?estado=eq.Pendiente&select=id');
       if(q&&q.length){const c=document.querySelector('.app[data-id="rmas"]');
         if(c)c.insertAdjacentHTML('beforeend','<span class="badge b-warn pend">'+q.length+' solicitud'+(q.length>1?'es':'')+' de RMA</span>');}}catch(e){}
