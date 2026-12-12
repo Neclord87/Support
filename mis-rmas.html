@@ -149,18 +149,22 @@ function detail(id){
 }
 
 /* ───── MIS SOLICITUDES ───── */
+// Las solicitudes aprobadas pasan a «Mis RMAs»; aquí solo quedan las pendientes, las rechazadas
+// y (por si tardara en aparecer) las aprobadas cuyo RMA todavía no figura en la lista.
+function visSols(){return sols.filter(s=>s.estado!=='Aprobada'||!s.rma_id||!rows.some(r=>String(r.id)===String(s.rma_id)));}
 function renderSols(){
-  const pend=sols.filter(s=>s.estado==='Pendiente').length;
-  $('n-s').textContent=sols.length?'('+sols.length+(pend?' · '+pend+' pendiente'+(pend>1?'s':''):'')+')':'';
-  $('tb-s').innerHTML=sols.map(s=>'<tr><td class="mono">#'+s.id+'</td><td>'+U.fmtDate(s.created_at)+'</td><td>'+esc(modTxt({modelos:s.modelos}))+'</td>'+
+  const vs=visSols();
+  const pend=vs.filter(s=>s.estado==='Pendiente').length;
+  $('n-s').textContent=vs.length?'('+vs.length+(pend?' · '+pend+' pendiente'+(pend>1?'s':''):'')+')':'';
+  $('tb-s').innerHTML=vs.map(s=>'<tr><td class="mono">#'+s.id+'</td><td>'+U.fmtDate(s.created_at)+'</td><td>'+esc(modTxt({modelos:s.modelos}))+'</td>'+
     '<td class="mono sn">'+esc(series(s).join('\n'))+'</td>'+
     '<td><span class="badge '+SB[s.estado]+'">'+s.estado+'</span>'+(s.estado==='Aprobada'&&s.rma_id?'<div class="mono" style="font-size:12px;margin-top:3px">'+esc(s.rma_id)+'</div>':'')+'</td>'+
     '<td><button class="btn sm" data-s="'+s.id+'">Ver</button></td></tr>').join('');
-  $('empty-s').style.display=sols.length?'none':'';
+  $('empty-s').style.display=vs.length?'none':'';
 }
 function solDetail(id){
   const s=sols.find(x=>x.id==id);if(!s)return;
-  const note=s.estado==='Aprobada'?'<div class="note ok">✅ Solicitud aprobada. Se ha creado el RMA <b class="mono">'+esc(s.rma_id||'')+'</b>: ya puedes verlo y descargar su etiqueta en «Mis RMAs».</div>':
+  const note=s.estado==='Aprobada'?'<div class="note ok">✅ Solicitud aprobada. Se ha creado el RMA <b class="mono">'+esc(s.rma_id||'')+'</b>. En cuanto aparezca en «Mis RMAs» podrás ver su estado y descargar la etiqueta.</div>':
     s.estado==='Rechazada'?'<div class="note no">❌ Solicitud rechazada.'+(s.motivo_rechazo?'<br><b>Motivo:</b> '+esc(s.motivo_rechazo):'')+'</div>':
     '<div class="note wait">⏳ Pendiente de revisión por Soporte. Te avisaremos aquí cuando se resuelva.</div>';
   $('d-body').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h2 style="margin:0">Solicitud #'+s.id+'</h2><span class="badge '+SB[s.estado]+'">'+s.estado+'</span></div>'+note+

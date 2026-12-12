@@ -2285,6 +2285,9 @@ async function solApprove(id){
     all.unshift(rma);saveRMAs(all);
     if(typeof renderTbl==='function')renderTbl();
   }
+  // El RMA debe estar en la base de datos para que el distribuidor lo vea: se guarda ya y se comprueba
+  try{ await sbFlushNow(); }
+  catch(e){ alert('⚠️ El RMA '+rma.id+' se ha creado en este navegador, pero NO se ha podido guardar en la base de datos, así que el distribuidor aún no lo verá.\n\nMotivo: '+e.message+'\n\nPulsa «Aprobar» otra vez cuando se solucione (no se duplicará).'); return; }
   try{
     const r=await PortalAuth.rest('rma_solicitudes?id=eq.'+id,{method:'PATCH',body:{estado:'Aprobada',rma_id:rma.id},prefer:'return=representation'});
     if(!r||!r.length)throw new Error('sin permisos');
@@ -2949,6 +2952,13 @@ async function sbSave(cfg, dataKey, value){
   await sbRequest(cfg, 'POST', '', [{key: dataKey, value: value, ts: new Date().toISOString()}]);
 }
 
+// Guardado inmediato (sin esperar) y con error visible; se usa al aprobar solicitudes
+async function sbFlushNow(){
+  var cfg = getSBCfg(); if(!cfg) throw new Error('sin conexión configurada');
+  clearTimeout(_sbSyncT); setSBState('sync');
+  try{ await sbSave(cfg, _SB_DATA_K, sbCollectData()); setSBState('ok'); }
+  catch(e){ setSBState('err'); throw e; }
+}
 function sbSync(){
   var cfg = getSBCfg();
   if(!cfg) return;
