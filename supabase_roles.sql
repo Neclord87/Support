@@ -129,7 +129,7 @@ create table if not exists public.actividad (
 create index if not exists actividad_ts on public.actividad (ts desc);
 alter table public.actividad enable row level security;
 drop policy if exists act_select on public.actividad;
-create policy act_select on public.actividad for select to authenticated using (public.is_owner());
+create policy act_select on public.actividad for select to authenticated using (public.is_admin());
 revoke all on public.actividad from anon, authenticated;
 grant select on public.actividad to authenticated;     -- (RLS: solo el principal ve filas)
 

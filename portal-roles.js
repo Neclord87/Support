@@ -65,7 +65,7 @@ if(A&&A.APPS){
                  desc:'Estado de Supabase · vincular o cambiar la base de datos'});
   }
   if(!A.APPS.some(function(a){return a.id==='actividad';})){
-    A.APPS.push({id:'actividad',name:'Registro de actividad',icon:'🧾',file:'actividad.html',roles:['owner'],
+    A.APPS.push({id:'actividad',name:'Registro de actividad',icon:'🧾',file:'actividad.html',roles:['owner','admin'],
                  desc:'Quién ha cambiado qué y cuándo · copia de seguridad'});
   }
 }

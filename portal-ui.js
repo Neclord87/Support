@@ -17,8 +17,7 @@ function applyTheme(i,toast){
   const t=THEMES[i];
   if(t.id==='azul')delete document.body.dataset.theme;else document.body.dataset.theme=t.id;
   try{localStorage.setItem('epelsa_theme_'+_PG,t.id);}catch(e){}
-  const box=document.getElementById('pal-opts');
-  if(box)box.innerHTML=THEMES.map((x,j)=>'<button class="pal-sw'+(j===i?' on':'')+'" title="'+x.n+'" aria-label="'+x.n+'" data-i="'+j+'" style="background:'+x.g+'"></button>').join('');
+  drawRing(i);
   // (sin aviso al cambiar de tema)
 }
 function initTheme(){
@@ -27,8 +26,8 @@ function initTheme(){
 }
 function syncMode(){
   const d=document.body.classList.contains('dark');
-  const l=document.getElementById('pm-label'),t=document.getElementById('pm-thumb');
-  if(l)l.textContent=d?'🌙 Noche':'☀️ Día';if(t)t.textContent=d?'🌙':'☀️';
+  const l=document.getElementById('pm-label'),t=document.getElementById('pm-ic');
+  if(l)l.textContent=d?'Noche':'Día';if(t)t.textContent=d?'🌙':'☀️';
 }
 function toggleDark(){
   const d=document.body.classList.toggle('dark');
@@ -39,20 +38,30 @@ function initDark(){
   syncMode();
 }
 function closePal(){
-  const m=document.getElementById('pal-menu'),b=document.getElementById('pal-btn');
+  const m=document.getElementById('pal-bubble'),b=document.getElementById('pal-fab');
   if(m)m.classList.remove('open');if(b)b.classList.remove('open');
 }
-function palHTML(){
-  return '<div class="pal-wrap"><button class="nb pal-btn" id="pal-btn" title="Colores y modo día/noche" aria-haspopup="true">🎨</button>'+
-   '<div class="pal-menu" id="pal-menu"><div class="pal-t">Tema de color</div><div class="pal-opts" id="pal-opts"></div>'+
-   '<div class="pal-sep"></div><div class="pal-t">Modo</div>'+
-   '<div class="pal-mode" id="pal-mode"><span id="pm-label">☀️ Día</span><div class="pm-track"><div class="pm-thumb" id="pm-thumb">☀️</div></div></div></div></div>';
+function palCSS(){
+  if(document.getElementById('pal-css'))return;
+  const st=document.createElement('style');st.id='pal-css';
+  st.textContent='#pal-fab{position:fixed;right:16px;bottom:16px;z-index:9000;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:var(--blue,#1d4ed8);color:#fff;font-size:21px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.32);transition:transform .15s}#pal-fab:hover{transform:scale(1.08)}#pal-fab.open{transform:rotate(25deg) scale(1.05)}'+
+  '#pal-bubble{position:fixed;right:16px;bottom:70px;z-index:9001;width:250px;height:250px;border-radius:50%;background:var(--surf,#fff);border:1px solid var(--bdr,#d8dee9);box-shadow:0 18px 50px rgba(0,0,0,.38);transform:scale(.2);opacity:0;pointer-events:none;transform-origin:bottom right;transition:transform .22s cubic-bezier(.2,.9,.3,1.2),opacity .18s}#pal-bubble.open{transform:scale(1);opacity:1;pointer-events:auto}'+
+  '#pal-bubble .pal-sw{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid var(--surf,#fff);box-shadow:0 0 0 1px var(--bdr,#d8dee9);cursor:pointer;padding:0;transition:transform .15s}#pal-bubble .pal-sw:hover{transform:scale(1.15)}#pal-bubble .pal-sw.on{box-shadow:0 0 0 3px var(--blue,#1d4ed8)}#pal-bubble .pal-sw.on::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.55)}'+
+  '#pal-mode{position:absolute;left:50%;top:50%;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;border:1px solid var(--bdr,#d8dee9);background:var(--blight,#eef2ff);color:var(--txt,#111);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 11px Inter,system-ui,sans-serif;padding:0}#pal-mode:hover{filter:brightness(.96)}'+
+  '#pal-mode .pm-track{width:38px;height:18px;border-radius:9px;background:var(--bdr,#cbd5e1);position:relative;transition:background .2s}#pal-mode .pm-thumb{position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}body.dark #pal-mode .pm-track{background:var(--blue,#1d4ed8)}body.dark #pal-mode .pm-thumb{left:22px}#pal-mode .pm-ic{font-size:22px;line-height:1}';
+  document.head.appendChild(st);
+}
+function drawRing(cur){
+  const box=document.getElementById('pal-ring');if(!box)return;
+  const n=THEMES.length,R=96,C=125;
+  box.innerHTML=THEMES.map((x,j)=>{const ang=-Math.PI/2+j*2*Math.PI/n;
+    return '<button class="pal-sw'+(j===cur?' on':'')+'" title="'+x.n+'" aria-label="'+x.n+'" data-i="'+j+'" style="left:'+(C+R*Math.cos(ang)).toFixed(1)+'px;top:'+(C+R*Math.sin(ang)).toFixed(1)+'px;background:'+x.g+'"></button>';}).join('');
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-12s',
-  appVersion:'2.3.6',
+  version:'2026-12-12t',
+  appVersion:'2.4.1',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -61,13 +70,35 @@ const UI={
   },
   // Selector de colores: se monta en un hueco (solo en la pantalla de acceso y en la principal)
   mountPal(slot){
-    document.querySelectorAll('.pal-wrap').forEach(n=>n.remove());
-    if(!slot)return;
-    slot.innerHTML=palHTML();
-    document.getElementById('pal-btn').onclick=e=>{e.stopPropagation();document.getElementById('pal-menu').classList.toggle('open');document.getElementById('pal-btn').classList.toggle('open');};
-    document.getElementById('pal-menu').onclick=e=>{e.stopPropagation();const sw=e.target.closest('.pal-sw');if(sw)applyTheme(+sw.dataset.i,true);};
-    document.getElementById('pal-mode').onclick=toggleDark;
+    // Botón flotante abajo a la derecha: abre un globo circular con los temas y, en el centro, el interruptor día/noche
+    ['pal-fab','pal-bubble'].forEach(i=>{const n=document.getElementById(i);if(n)n.remove();});
+    palCSS();
+    const f=document.createElement('button');f.id='pal-fab';f.title='Colores y modo día/noche';f.setAttribute('aria-label','Colores y modo día/noche');f.textContent='🎨';
+    const bb=document.createElement('div');bb.id='pal-bubble';
+    bb.innerHTML='<div id="pal-ring"></div><button id="pal-mode" title="Cambiar entre día y noche"><span class="pm-ic" id="pm-ic">☀️</span><span id="pm-label">Día</span><span class="pm-track"><span class="pm-thumb"></span></span></button>';
+    document.body.appendChild(bb);document.body.appendChild(f);
+    f.onclick=e=>{e.stopPropagation();const o=bb.classList.toggle('open');f.classList.toggle('open',o);};
+    bb.onclick=e=>{e.stopPropagation();const sw=e.target.closest('.pal-sw');if(sw)applyTheme(+sw.dataset.i,true);};
+    document.getElementById('pal-mode').onclick=e=>{e.stopPropagation();toggleDark();};
+    if(!UI._palDoc){UI._palDoc=1;document.addEventListener('click',closePal);document.addEventListener('keydown',e=>{if(e.key==='Escape')closePal();});}
     initTheme();syncMode();
+  },
+  // Confirmación para cerrar sesión (ventana modal con la página oscurecida)
+  confirmOut(){
+    if(document.getElementById('out-ov'))return;
+    const o=document.createElement('div');o.id='out-ov';
+    o.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(8,12,24,.68);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:16px';
+    o.innerHTML='<div role="dialog" aria-modal="true" style="background:var(--surf,#fff);color:var(--txt,#111);border:1px solid var(--bdr,#d8dee9);border-radius:16px;padding:24px;max-width:380px;width:100%;box-shadow:0 24px 70px rgba(0,0,0,.5);text-align:center;font-family:Inter,system-ui,sans-serif">'+
+      '<div style="font-size:34px;margin-bottom:6px">⏻</div><h3 style="margin:0 0 6px;font-size:18px">Cerrar sesión</h3>'+
+      '<p style="margin:0 0 18px;color:var(--muted,#64748b);font-size:14px">¿Está seguro que desea cerrar la sesión?</p>'+
+      '<div style="display:flex;gap:10px;justify-content:center"><button class="btn" id="out-no">Cancelar</button><button class="btn bad" id="out-yes">Sí, cerrar sesión</button></div></div>';
+    document.body.appendChild(o);
+    const close=()=>o.remove();
+    document.getElementById('out-no').onclick=close;
+    o.addEventListener('click',e=>{if(e.target===o)close();});
+    document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k);}});
+    document.getElementById('out-yes').onclick=async()=>{document.getElementById('out-yes').disabled=true;try{await PortalAuth.signOut();}catch(e){}location.replace(PortalAuth.HOME);};
+    document.getElementById('out-no').focus();
   },
   // Cabecera común. opts: {title, sub, me, icon, back, pal (selector de colores), logout (botón Cerrar sesión), extra}
   header(opts){
@@ -76,15 +107,15 @@ const UI={
     el.className='phd';
     el.innerHTML='<div class="phd-in"><h1><img class="plogo" src="logo.png?v='+UI.version+'" alt=""><span>'+esc(opts.title||'Portal de Soporte')+
       (opts.sub?'<small>'+esc(opts.sub)+'</small>':'')+'</span></h1>'+
+      (me&&(me.role==='owner'||me.role==='admin')&&!/\/(incidencias|documentacion|actualizaciones)\.html$/.test(location.pathname)?'<a class="nb" href="ajustes.html" title="Ajustes de Administrador" aria-label="Ajustes de Administrador" style="font-size:15px;padding:4px 9px">⚙️</a>':'')+
       (opts.back?'<a class="nb" href="'+PortalAuth.HOME+'" title="Volver a la página principal">🏠 Inicio</a>':'')+
       '<span class="sp"></span>'+(opts.extra||'')+
-      (me&&(me.role==='owner'||me.role==='admin')?'<a class="nb" href="ajustes.html" title="Ajustes de Administrador" aria-label="Ajustes de Administrador" style="font-size:15px;padding:4px 9px">⚙️</a>':'')+
       (me?'<div class="who"><b>'+esc(me.nombre||me.email)+'</b>'+esc(window.PortalRoles?PortalRoles.label(me):(me.role==='admin'?'Administrador':(me.distribuidor||'Usuario')))+'</div>':'')+
       (me&&opts.logout?'<button class="nb off" id="btn-out" title="Cerrar sesión" aria-label="Cerrar sesión"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>':'')+
-      (opts.pal?'<span id="pal-slot"></span>':'')+'</div>';
-    if(opts.pal)UI.mountPal(document.getElementById('pal-slot'));
+      '</div>';
+    if(opts.pal)UI.mountPal();
     const out=document.getElementById('btn-out');
-    if(out)out.onclick=async()=>{await PortalAuth.signOut();location.replace(PortalAuth.HOME);};
+    if(out)out.onclick=()=>UI.confirmOut();
     initTheme();syncMode();
     // «Soporte en línea»: el personal envía un latido mientras tiene el portal abierto
     if(me&&['owner','admin'].indexOf(me.role)>=0&&!UI._hb){UI._hb=1;const hb=()=>{if(!document.hidden)PortalAuth.rpc('soporte_latido').catch(()=>{});};hb();setInterval(hb,90000);}

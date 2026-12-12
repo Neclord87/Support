@@ -145,3 +145,8 @@ Formato `2.X.Y`: cada cambio pequeño suma 1 a la última cifra (2.3.1, 2.3.2…
 ## 2.3.5 · Base de datos
 - Se quita el punto de estado de Supabase de RMAs, Calendario y Passwords.
 - Nueva sección **Ajustes de Administrador → Base de datos** (solo administrador principal, a la izquierda de Registro de actividad): estado en vivo (Auth, REST y tablas, con latencia; se refresca cada minuto), conexión actual, probador de otro proyecto Supabase con generación de las dos líneas para `portal-core.js` y guía de migración. Rechaza claves secretas.
+
+## 2.4.1
+- Registro de actividad: los administradores pueden verlo y exportarlo (CSV); la copia de seguridad y el borrado siguen siendo solo del principal. SQL: `supabase_actividad_admin.sql`.
+- Tuerca de Ajustes junto al logo (no aparece en Incidencias, Documentación ni Actualizaciones). Botón de apagado solo en la cabecera, con ventana de confirmación.
+- Paleta: botón flotante abajo a la derecha (inicio de sesión y página principal) que abre un globo circular con los temas y el interruptor día/noche en el centro.
