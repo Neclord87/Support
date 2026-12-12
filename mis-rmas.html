@@ -75,6 +75,18 @@ body.dark .note.ok{background:#14532d;color:#bbf7d0}body.dark .note.no{backgroun
 <div class="ov" id="ov-d"><div class="mb" id="d-body"></div></div>
 
 <!-- FORMULARIO DE SOLICITUD -->
+<div class="ov" id="ov-av"><div class="mb" style="max-width:520px">
+  <h2 style="margin:0 0 12px">⚠️ Aviso antes de solicitar un RMA</h2>
+  <div style="background:#fff7ed;border:1px solid #fdba74;border-left:5px solid #f59e0b;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.6;color:#431407">
+    <p style="margin:0 0 10px"><b>Aviso:</b> los RMAs son un trámite que se recoge en la garantía de compra y contemplan un periodo no superior a <b>45 días desde su compra</b>.</p>
+    <p style="margin:0">Si el equipo tiene más tiempo desde que fue adquirido, por favor, deberá proceder a tramitar la reparación en garantía directamente con taller; o, si desconoce la antigüedad, consultar con soporte indicando el número de serie. Gracias.</p>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;align-items:center">
+    <button type="button" class="btn" id="av-no">Cancelar</button>
+    <button type="button" class="btn pri" id="av-ok" disabled>Aceptar (5)</button>
+  </div>
+</div></div>
+
 <div class="ov" id="ov-f"><div class="mb" style="max-width:760px">
   <h2>📨 Solicitar RMA</h2>
   <p class="muted" style="font-size:13px;margin:-6px 0 14px">Rellena los datos del equipo. Soporte revisará la solicitud y, si la aprueba, se creará el RMA y podrás descargar su etiqueta. Los campos con <span class="req">*</span> son obligatorios.</p>
@@ -221,9 +233,18 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-rf]');if(r
 
 $('btn-sol').onclick=async()=>{
   if(!me.distribuidor){U.toast('Tu cuenta aún no tiene un distribuidor asignado. Contacta con Soporte.','err');return;}
+  // Aviso de garantía: el botón de aceptar se activa a los 5 segundos
+  let t=5;const ok=$('av-ok');ok.disabled=true;ok.textContent='Aceptar ('+t+')';
+  clearInterval(window._avT);
+  window._avT=setInterval(()=>{t--;if(t>0){ok.textContent='Aceptar ('+t+')';}else{clearInterval(window._avT);ok.disabled=false;ok.textContent='Aceptar y continuar';}},1000);
+  U.openOv('ov-av');
+  $('av-no').onclick=()=>{clearInterval(window._avT);U.closeOv('ov-av');};
+  ok.onclick=()=>{if(ok.disabled)return;U.closeOv('ov-av');openFormSol();};
+};
+async function openFormSol(){
   resetForm();U.openOv('ov-f');
   try{const m=await A.rpc('catalogo_modelos');$('dl-mod').innerHTML=(m||[]).map(x=>'<option value="'+esc(x)+'">').join('');}catch(e){}
-};
+}
 $('f-sol').onsubmit=async e=>{
   e.preventDefault();showErr('');
   const ser=[...$('r-ser').querySelectorAll('input.ser')].map(i=>i.value.trim()).filter(Boolean);
