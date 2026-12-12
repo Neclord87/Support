@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portal de Soporte · Grupo Epelsa</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-12j">
+<link rel="stylesheet" href="portal.css?v=2026-12-12k">
 <style>
 .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
   background:linear-gradient(135deg,var(--hd1),var(--hd2) 55%,var(--hd3))}
@@ -103,7 +103,6 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
   <div class="card auth-card">
     <h1 class="neon-t">PORTAL DE SOPORTE</h1>
     <div class="neon-l" aria-hidden="true"></div>
-    <p class="sub">Grupo Epelsa · Acceso solo para usuarios registrados</p>
     <div class="tabs"><button id="tab-in" class="on">Entrar</button><button id="tab-up">Crear cuenta</button></div>
 
     <form id="f-in" autocomplete="on">
@@ -125,7 +124,6 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
       <label class="pol"><input type="checkbox" id="up-pol"> <span>He leído y acepto la <a href="#" id="lnk-pol">Política de Privacidad</a> y el tratamiento de mis datos.</span></label>
       <div id="up-msg" class="msg"></div>
       <div class="rowb"><button type="button" class="btn back" id="up-back" title="Volver a Entrar" aria-label="Volver">←</button><button class="btn pri" style="justify-content:center;flex:1" id="up-btn" disabled>👤 REGISTRARSE</button></div>
-      <p class="muted" style="font-size:12px;text-align:center">Tu cuenta quedará pendiente hasta que un administrador la apruebe.</p>
     </form>
 
     <form id="f-rec" class="hide">
@@ -143,9 +141,9 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
       <div id="new-msg" class="msg"></div>
       <button class="btn pri" style="justify-content:center" id="new-btn">Guardar contraseña</button>
     </form>
-    <p id="ver" class="muted" style="text-align:center;font-size:11px;margin-top:16px"></p>
   </div>
   </div>
+  <div id="ver" style="position:fixed;right:14px;bottom:10px;z-index:5;font-size:12px;font-weight:600;color:rgba(255,255,255,.75);letter-spacing:.3px;text-shadow:0 1px 3px rgba(0,0,0,.4)"></div>
 </div>
 
 <!-- CUENTA PENDIENTE / RECHAZADA -->
@@ -165,13 +163,13 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" onclick="PortalUI.closeOv('ov-pol')">Cerrar</button><button type="button" class="btn pri" id="pol-ok">Acepto</button></div></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-12j"></script>
-<script src="login-fx.js?v=2026-12-12j"></script>
-<script src="portal-ui.js?v=2026-12-12j"></script>
+<script src="portal-roles.js?v=2026-12-12k"></script>
+<script src="login-fx.js?v=2026-12-12k"></script>
+<script src="portal-ui.js?v=2026-12-12k"></script>
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
-setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión del portal: '+(U.version||'antigua (sube portal-ui.js)');},0);
+setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.0');},0);
 const show=v=>{['v-auth','v-state','v-home'].forEach(x=>$(x).classList.toggle('hide',x!==v));
   if(v==='v-auth')U.mountPal($('auth-pal'));};
 const setMsg=(id,txt,kind)=>{const m=$(id);m.className='msg'+(txt?' '+kind:'');m.textContent=txt||'';};
