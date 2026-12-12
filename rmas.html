@@ -2908,14 +2908,9 @@ var _SB_STATIC_KEY = PortalAuth.CFG.key;
 // el valor del localStorage tiene prioridad (permite rotación de claves
 // sin redesplegar el HTML).
 function getSBCfg(){
-  var stored = null;
-  try { stored = JSON.parse(localStorage.getItem(_SB_CFG_K)||'null'); } catch{}
-  if(stored && stored.url && stored.key) return stored;
-  if(_SB_STATIC_URL && _SB_STATIC_KEY){
-    var cfg = {url:_SB_STATIC_URL, key:_SB_STATIC_KEY};
-    try { localStorage.setItem(_SB_CFG_K, JSON.stringify(cfg)); } catch{}
-    return cfg;
-  }
+  // Siempre la conexión del portal (portal-core.js); se ignora cualquier configuración antigua guardada en el navegador
+  try { localStorage.removeItem(_SB_CFG_K); } catch{}
+  if(_SB_STATIC_URL && _SB_STATIC_KEY) return {url:_SB_STATIC_URL, key:_SB_STATIC_KEY};
   return null;
 }
 
@@ -2966,6 +2961,7 @@ function sbSync(){
     } catch(e){
       setSBState('err');
       console.error('[SB]', e.message);
+      try{showToast('⚠️ No se pudo guardar en la base de datos: '+e.message,'err');}catch(_){}
     }
   }, 800);
 }
@@ -2977,6 +2973,7 @@ async function sbInit(){
   try{
     var data = await sbLoad(cfg, _SB_DATA_K);
     if(data){ sbApplyData(data); }
+    else if(localStorage.getItem('epelsa_rma_data')){ sbSync(); }   // la base está vacía: se sube lo que hay en este navegador
     setSBState('ok');
   } catch(e){
     setSBState('err');
