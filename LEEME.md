@@ -118,3 +118,9 @@ Ejecutar `supabase_incidencias2.sql` y después `supabase_calendario.sql` (repet
 - Ver y descargar: cualquier cuenta aprobada (lo marcado «🔒 solo personal» solo lo ve el personal). Subir/editar fichas: administradores y principal. Eliminar: solo el principal (✏️ Modo edición).
 - Migrar el almacenamiento: los ficheros se acceden solo por `path`. Para cambiar de proveedor (R2, B2, servidor propio) copia el bucket manteniendo los paths y reescribe `upload()`, `signedUrl()` y `removeFile()` en `portal-repo.js`.
 - Límite por archivo: 50 MB en el plan Free de Supabase (constante `MAXB` en `portal-repo.js`).
+
+## Ayuda · Chat con Soporte
+- Ejecutar `supabase_chat.sql` (antes que `supabase_calendario.sql`, que añade «chats sin atender» al resumen). Subir `ayuda.html`, `portal-ui.js`, `portal-roles.js`, `index.html` y el resto de páginas (cambia `?v=2026-12-12e`).
+- Un chat continuo por cuenta de distribuidor; cualquier miembro del personal responde (se muestra su nombre) y puede cerrar la conversación (el historial se conserva; se reabre al escribir el distribuidor).
+- Los mensajes se actualizan consultando cada 4 s (sin servicios externos, fácil de migrar). «Soporte en línea» = personal con el portal abierto en los últimos 3 minutos.
+- Adjuntos en el bucket privado `chat` (5 MB).

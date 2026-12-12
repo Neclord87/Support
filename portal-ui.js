@@ -51,7 +51,7 @@ function palHTML(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-12d',
+  version:'2026-12-12e',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -84,6 +84,8 @@ const UI={
     const out=document.getElementById('btn-out');
     if(out)out.onclick=async()=>{await PortalAuth.signOut();location.replace(PortalAuth.HOME);};
     initTheme();syncMode();
+    // «Soporte en línea»: el personal envía un latido mientras tiene el portal abierto
+    if(me&&['owner','admin','tech'].indexOf(me.role)>=0&&!UI._hb){UI._hb=1;const hb=()=>{if(!document.hidden)PortalAuth.rpc('soporte_latido').catch(()=>{});};hb();setInterval(hb,90000);}
   },
   fmtDate(s){if(!s)return '—';const d=new Date(s);if(isNaN(d))return String(s);
     return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});},

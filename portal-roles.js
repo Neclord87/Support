@@ -41,7 +41,12 @@ if(A&&A.APPS){
     if(a.id==='incidencias')a.roles=ALL.slice();
     else if(a.id==='mis-rmas')a.roles=['user'];
     else a.roles=STAFF.slice();
+    if(a.id==='rmas')a.icon='📦';
   });
+  if(!A.APPS.some(function(a){return a.id==='ayuda';})){
+    A.APPS.push({id:'ayuda',name:'Ayuda',icon:'💬',file:'ayuda.html',roles:ALL.slice(),
+                 desc:'Habla con un agente de Soporte online'});
+  }
   if(!A.APPS.some(function(a){return a.id==='documentacion';})){
     A.APPS.push({id:'documentacion',name:'Documentación',icon:'📚',file:'documentacion.html',roles:ALL.slice(),
                  desc:'Manuales, guías y fichas técnicas para descargar'});

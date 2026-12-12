@@ -293,9 +293,10 @@ create trigger av_rma_estado_t after update on public.epelsa_data for each row e
 -- 4) RESUMEN PARA EL PANEL DE INICIO (solo personal) ──────────────────
 create or replace function public.resumen_portal() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare arr jsonb; ab int := 0; ob int := 0; ce int := 0; viejos int := 0; tot int := 0; e jsonb; f date;
+declare arr jsonb; ab int := 0; ob int := 0; ce int := 0; viejos int := 0; tot int := 0; e jsonb; f date; chats int := 0;
 begin
   if not public.is_staff() then raise exception 'Sin permiso'; end if;
+  begin execute 'select count(*) from public.chat_hilos where estado = ''Sin atender''' into chats; exception when others then chats := 0; end;
   arr := public._unwrap((select value from public.epelsa_data where key = 'rma_all') -> 'epelsa_rma_data');
   if arr is not null and jsonb_typeof(arr) = 'array' then
     for e in select * from jsonb_array_elements(arr) loop
@@ -311,6 +312,7 @@ begin
     'rmas_total', tot, 'rmas_abiertos', ab, 'rmas_observacion', ob, 'rmas_cerrados', ce, 'rmas_antiguos', viejos,
     'inc_sin_responder', (select count(*) from public.incidencias where estado = 'Pendiente'),
     'inc_en_curso',      (select count(*) from public.incidencias where estado = 'Por confirmar'),
+    'chats_sin_atender', chats,
     'inc_total',         (select count(*) from public.incidencias),
     'cuentas_total',     (select count(*) from public.profiles where status = 'approved'),
     'solicitudes',       (select count(*) from public.rma_solicitudes where estado = 'Pendiente'),
