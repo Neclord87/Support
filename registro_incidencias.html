@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Registro de incidencias · Portal de Soporte</title>
+<link rel="stylesheet" href="portal.css?v=2026-12-13b">
+<style>
+.flt{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.flt label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:3px;font-weight:600}
+.flt select,.flt input{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);font-size:12.5px}
+.tabs2{display:flex;gap:6px;margin-bottom:12px}.tabs2 .on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-bottom:14px}
+.kp div{border:1px solid var(--bdr);border-radius:12px;padding:11px 14px;background:var(--surf)}
+.kp b{display:block;font-size:26px;line-height:1.1;color:var(--navy,inherit)}.kp span{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}
+.ch{border:1px solid var(--bdr);border-radius:12px;padding:14px;background:var(--surf);min-width:0}
+.ch h3{font-size:14px;margin:0 0 10px;color:var(--navy,inherit)}
+.ch svg{width:100%;height:auto;display:block;overflow:visible}
+.ch text{fill:var(--txt,#111);font-size:12px;font-family:inherit}.ch .mu{fill:var(--muted,#667)}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-top:8px;color:var(--muted)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.sub{font-size:11px;color:var(--muted)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main class="wrap">
+  <div class="card" style="padding:18px">
+    <p class="muted" style="font-size:12.5px;margin-bottom:12px">📈 Quién ha llevado cada incidencia, cuántas tiene pendientes o resueltas cada persona y cuánto se tarda en resolverlas. Los datos se calculan a partir de las incidencias y su historial.</p>
+    <div class="flt">
+      <div><label>Periodo (fecha de creación)</label><select id="f-per"><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="180">Últimos 6 meses</option><option value="365" selected>Últimos 12 meses</option><option value="0">Todo el histórico</option><option value="x">Personalizado…</option></select></div>
+      <div id="f-xw" style="display:none;gap:8px"><div><label>Desde</label><input type="date" id="f-from"></div><div><label>Hasta</label><input type="date" id="f-to"></div></div>
+      <div><label>Responsable</label><select id="f-who"><option value="">Todos</option></select></div>
+      <div><label>Categoría</label><select id="f-cat"><option value="">Todas</option><option>Consulta</option><option>Hardware</option><option>Software</option><option>Etiquetas</option><option>Otros</option></select></div>
+      <button class="btn sm" id="reload">↻ Actualizar</button>
+    </div>
+    <div class="tabs2"><button class="btn sm on" data-t="est">📊 Estadísticas</button><button class="btn sm" data-t="reg">📋 Registro</button></div>
+
+    <div id="t-est">
+      <div class="kp" id="kp"></div>
+      <div class="grid2">
+        <div class="ch"><h3>Carga por persona</h3><div id="c-who"></div><div class="lg"><span><i style="background:#16a34a"></i>Resueltas</span><span><i style="background:#2563eb"></i>Pendientes</span></div></div>
+        <div class="ch"><h3>Evolución mensual</h3><div id="c-mon"></div><div class="lg"><span><i style="background:#94a3b8"></i>Creadas</span><span><i style="background:#16a34a"></i>Resueltas</span></div></div>
+        <div class="ch"><h3>Por categoría</h3><div id="c-cat"></div></div>
+        <div class="ch"><h3>Estado actual</h3><div id="c-est"></div></div>
+      </div>
+      <div style="overflow-x:auto"><table class="t"><thead><tr><th>Persona</th><th>Asignadas</th><th>Pendientes</th><th>Resueltas</th><th>% resueltas</th><th>Tiempo medio</th></tr></thead><tbody id="tb-who"></tbody></table></div>
+    </div>
+
+    <div id="t-reg" style="display:none">
+      <input id="q" placeholder="Buscar por nº, asunto, distribuidor o persona…" style="width:100%;margin-bottom:10px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)">
+      <div style="overflow-x:auto"><table class="t"><thead><tr><th>Nº</th><th>Asunto</th><th>Distribuidor</th><th>Creada</th><th>Asignada a</th><th>Resuelta por</th><th>Cerrada</th><th>Duración</th></tr></thead><tbody id="tb-reg"></tbody></table></div>
+      <div id="empty" class="empty" style="display:none">No hay incidencias con estos filtros.</div>
+      <div class="tools"><span class="sub" id="count"></span><span style="flex:1"></span><button class="btn sm" id="csv">⬇ Exportar CSV</button></div>
+    </div>
+  </div>
+</main>
+<div id="toast"></div>
+<script src="portal-core.js"></script>
+<script src="portal-roles.js?v=2026-12-13b"></script>
+<script src="portal-ui.js?v=2026-12-13b"></script>
+<script>
+const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
+let all=[],view=[];
+const COL={res:'#16a34a',pen:'#2563eb',cre:'#94a3b8',est:{'Pendiente':'#2563eb','Por confirmar':'#d97706','Resuelto':'#16a34a'}};
+const CATC=['#2563eb','#7c3aed','#0891b2','#d97706','#64748b'];
+const isOpen=r=>r.estado!=='Resuelto';
+const cierre=r=>r.cerrado_at||(isOpen(r)?null:r.updated_at);
+const resp=r=>isOpen(r)?(r.asignado_nombre||null):(r.cerrado_nombre||r.asignado_nombre||null);
+const dur=r=>{const c=cierre(r);return c?(new Date(c)-new Date(r.created_at))/36e5:null;};   // horas
+const fh=h=>h==null?'—':h<1?Math.max(1,Math.round(h*60))+' min':h<48?h.toFixed(1).replace('.0','')+' h':(h/24).toFixed(1).replace('.0','')+' d';
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+
+async function fetchAll(){
+  let out=[],off=0;
+  const sel='id,asunto,categoria,estado,distribuidor,user_email,created_at,updated_at,asignado_a,asignado_nombre,asignado_at,cerrado_por,cerrado_nombre,cerrado_at';
+  for(;;){const r=await A.rest('incidencias?select='+sel+'&order=id.desc&limit=1000&offset='+off)||[];out=out.concat(r);if(r.length<1000)break;off+=1000;}
+  return out;
+}
+function filtered(){
+  const per=$('f-per').value,who=$('f-who').value,cat=$('f-cat').value;let from=null,to=null;
+  if(per==='x'){from=$('f-from').value?new Date($('f-from').value+'T00:00:00'):null;to=$('f-to').value?new Date($('f-to').value+'T23:59:59'):null;}
+  else if(per!=='0')from=new Date(Date.now()-(+per)*864e5);
+  return all.filter(r=>{const d=new Date(r.created_at);
+    if(from&&d<from)return false;if(to&&d>to)return false;
+    if(cat&&r.categoria!==cat)return false;
+    if(who){const w=resp(r);if(who==='__none'?!!w:w!==who)return false;}
+    return true;});
+}
+function svgBars(items,{w=400}={}){
+  if(!items.length)return '<div class="muted" style="padding:20px;text-align:center;font-size:13px">Sin datos</div>';
+  const rh=26,lw=118,max=Math.max(1,...items.map(i=>i.a+i.b)),bw=w-lw-40,h=items.length*rh+6;
+  return '<svg viewBox="0 0 '+w+' '+h+'" role="img">'+items.map((i,k)=>{const y=k*rh+4,wa=bw*i.a/max,wb=bw*i.b/max;
+    return '<text x="0" y="'+(y+14)+'">'+esc(i.n.length>17?i.n.slice(0,16)+'…':i.n)+'</text>'+
+      '<g><title>'+esc(i.n)+': '+i.a+' resueltas · '+i.b+' pendientes</title><rect x="'+lw+'" y="'+y+'" width="'+Math.max(wa,i.a?2:0)+'" height="18" rx="3" fill="'+COL.res+'"/><rect x="'+(lw+wa)+'" y="'+y+'" width="'+Math.max(wb,i.b?2:0)+'" height="18" rx="3" fill="'+COL.pen+'"/></g>'+
+      '<text class="mu" x="'+(lw+wa+wb+6)+'" y="'+(y+13)+'">'+(i.a+i.b)+'</text>';}).join('')+'</svg>';
+}
+function svgMonths(list){
+  const now=new Date(),ms=[];for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push({k:d.getFullYear()+'-'+d.getMonth(),n:d.toLocaleDateString('es-ES',{month:'short'}),c:0,r:0});}
+  const ix=Object.fromEntries(ms.map(m=>[m.k,m]));
+  list.forEach(r=>{const d=new Date(r.created_at),m=ix[d.getFullYear()+'-'+d.getMonth()];if(m)m.c++;const c=cierre(r);if(c){const e=new Date(c),mm=ix[e.getFullYear()+'-'+e.getMonth()];if(mm)mm.r++;}});
+  const max=Math.max(1,...ms.map(m=>Math.max(m.c,m.r))),W=420,H=190,pb=24,pt=14,bw=(W-10)/12,ch=H-pb-pt;
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img"><line x1="0" x2="'+W+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" stroke="currentColor" opacity=".25"/>'+ms.map((m,k)=>{const x=5+k*bw,hc=ch*m.c/max,hr=ch*m.r/max;
+    return '<g><title>'+m.n+': '+m.c+' creadas · '+m.r+' resueltas</title><rect x="'+(x+3)+'" y="'+(H-pb-hc)+'" width="'+(bw/2-4)+'" height="'+hc+'" rx="2" fill="'+COL.cre+'"/><rect x="'+(x+bw/2)+'" y="'+(H-pb-hr)+'" width="'+(bw/2-4)+'" height="'+hr+'" rx="2" fill="'+COL.res+'"/>'+
+      (m.c?'<text class="mu" x="'+(x+bw/4+1)+'" y="'+(H-pb-hc-3)+'" text-anchor="middle" style="font-size:9px">'+m.c+'</text>':'')+(m.r?'<text class="mu" x="'+(x+bw*3/4-1)+'" y="'+(H-pb-hr-3)+'" text-anchor="middle" style="font-size:9px">'+m.r+'</text>':'')+
+      '<text class="mu" x="'+(x+bw/2)+'" y="'+(H-8)+'" text-anchor="middle">'+m.n+'</text></g>';}).join('')+'</svg>';
+}
+function svgDonut(parts){
+  const tot=parts.reduce((a,p)=>a+p.v,0);if(!tot)return '<div class="muted" style="padding:20px;text-align:center;font-size:13px">Sin datos</div>';
+  const R=62,r=40,cx=70,cy=70;let a0=-Math.PI/2;
+  const arcs=parts.filter(p=>p.v).map(p=>{const a1=a0+2*Math.PI*p.v/tot,big=a1-a0>Math.PI?1:0;
+    const pt=(rr,a)=>(cx+rr*Math.cos(a)).toFixed(2)+' '+(cy+rr*Math.sin(a)).toFixed(2);
+    const d=p.v===tot?'M'+pt(R,a0)+' A'+R+' '+R+' 0 1 1 '+pt(R,a0+Math.PI*1.9999)+' L'+pt(r,a0+Math.PI*1.9999)+' A'+r+' '+r+' 0 1 0 '+pt(r,a0)+'Z':'M'+pt(R,a0)+' A'+R+' '+R+' 0 '+big+' 1 '+pt(R,a1)+' L'+pt(r,a1)+' A'+r+' '+r+' 0 '+big+' 0 '+pt(r,a0)+'Z';
+    a0=a1;return '<path d="'+d+'" fill="'+p.c+'"><title>'+esc(p.n)+': '+p.v+'</title></path>';}).join('');
+  return '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 140 140" style="width:140px;flex:none">'+arcs+'<text x="70" y="75" text-anchor="middle" style="font-size:20px;font-weight:700">'+tot+'</text></svg><div style="font-size:13px;display:grid;gap:5px">'+
+    parts.map(p=>'<div><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+p.c+';margin-right:7px"></i>'+esc(p.n)+' <b>'+p.v+'</b> <span class="muted">('+Math.round(100*p.v/tot)+'%)</span></div>').join('')+'</div></div>';
+}
+function drawStats(){
+  const L=view,res=L.filter(r=>!isOpen(r)),op=L.filter(isOpen),sa=op.filter(r=>!r.asignado_a);
+  $('kp').innerHTML=[[L.length,'Incidencias'],[op.length,'Abiertas'],[res.length,'Resueltas'],[sa.length,'Sin asignar'],[fh(avg(res.map(dur).filter(x=>x!=null&&x>=0))),'Tiempo medio']].map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+  const by={};
+  L.forEach(r=>{const n=resp(r);if(!n)return;const o=by[n]||(by[n]={n,a:0,b:0,d:[]});if(isOpen(r))o.b++;else{o.a++;const d=dur(r);if(d!=null&&d>=0)o.d.push(d);}});
+  const people=Object.values(by).sort((x,y)=>(y.a+y.b)-(x.a+x.b));
+  $('c-who').innerHTML=svgBars(people);
+  $('c-mon').innerHTML=svgMonths(L);
+  const cats=['Consulta','Hardware','Software','Etiquetas','Otros'].map((n,i)=>({n,v:L.filter(r=>r.categoria===n).length,c:CATC[i]}));
+  $('c-cat').innerHTML=svgDonut(cats);
+  $('c-est').innerHTML=svgDonut(['Pendiente','Por confirmar','Resuelto'].map(n=>({n,v:L.filter(r=>r.estado===n).length,c:COL.est[n]})));
+  $('tb-who').innerHTML=people.map(p=>'<tr><td><b>'+esc(p.n)+'</b></td><td>'+(p.a+p.b)+'</td><td>'+p.b+'</td><td>'+p.a+'</td><td>'+Math.round(100*p.a/(p.a+p.b))+'%</td><td>'+fh(avg(p.d))+'</td></tr>').join('')||'<tr><td colspan="6" class="muted">Aún no hay incidencias asignadas en este periodo.</td></tr>';
+}
+function drawReg(){
+  const q=$('q').value.trim().toLowerCase().replace(/^#/,'');
+  const L=view.filter(r=>!q||[r.id,r.asunto,r.distribuidor,r.user_email,r.asignado_nombre,r.cerrado_nombre].some(v=>String(v||'').toLowerCase().includes(q)));
+  $('tb-reg').innerHTML=L.slice(0,500).map(r=>'<tr><td class="mono">#'+r.id+'</td><td><b>'+esc(r.asunto)+'</b><div class="sub">'+esc(r.categoria||'')+'</div></td><td>'+esc(r.distribuidor||'—')+'<div class="sub">'+esc(r.user_email||'')+'</div></td><td>'+U.fmtDate(r.created_at)+'</td><td>'+esc(r.asignado_nombre||'—')+'</td><td>'+(isOpen(r)?'<span class="muted">abierta</span>':esc(r.cerrado_nombre||'—'))+'</td><td>'+(cierre(r)?U.fmtDate(cierre(r)):'—')+'</td><td>'+fh(dur(r))+'</td></tr>').join('');
+  $('empty').style.display=L.length?'none':'';$('count').textContent=L.length+' incidencia(s)'+(L.length>500?' · se muestran las 500 más recientes (el CSV las incluye todas)':'');
+  return L;
+}
+function render(){view=filtered();drawStats();drawReg();}
+function fillWho(){
+  const cur=$('f-who').value,names=[...new Set(all.map(resp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  $('f-who').innerHTML='<option value="">Todos</option><option value="__none">Sin responsable</option>'+names.map(n=>'<option'+(n===cur?' selected':'')+'>'+esc(n)+'</option>').join('');
+}
+async function load(){try{all=await fetchAll();fillWho();render();}catch(e){U.toast('No se pudieron cargar las incidencias: '+e.message+' (¿has ejecutado supabase_incidencias3.sql?)','err');}}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));$('t-est').style.display=b.dataset.t==='est'?'':'none';$('t-reg').style.display=b.dataset.t==='reg'?'':'none';});
+['f-per','f-who','f-cat','f-from','f-to'].forEach(id=>$(id).onchange=()=>{$('f-xw').style.display=$('f-per').value==='x'?'flex':'none';render();});
+$('q').oninput=drawReg;$('reload').onclick=async()=>{await load();U.toast('Actualizado');};
+$('csv').onclick=()=>{
+  const q=$('q').value;const L=view.filter(r=>!q.trim()||[r.id,r.asunto,r.distribuidor,r.user_email,r.asignado_nombre,r.cerrado_nombre].some(v=>String(v||'').toLowerCase().includes(q.trim().toLowerCase().replace(/^#/,''))));
+  const c=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',h=['Nº','Asunto','Categoría','Estado','Distribuidor','Usuario','Creada','Asignada a','Asignada el','Resuelta por','Cerrada el','Duración (h)'];
+  const rows=L.map(r=>[r.id,r.asunto,r.categoria,r.estado,r.distribuidor,r.user_email,r.created_at,r.asignado_nombre,r.asignado_at,r.cerrado_nombre,cierre(r),dur(r)==null?'':dur(r).toFixed(1)].map(c).join(';'));
+  const blob=new Blob(['﻿'+h.map(c).join(';')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='registro-incidencias-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+(async()=>{
+  const me=await A.guard({roles:['owner','admin']});
+  U.header({title:'GRUPO EPELSA',sub:'Registro de incidencias',icon:'📈',me,back:true});
+  await load();
+})();
+</script>
+</body>
+</html>

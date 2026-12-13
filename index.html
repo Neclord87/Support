@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portal de Soporte · Grupo Epelsa</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-13a">
+<link rel="stylesheet" href="portal.css?v=2026-12-13b">
 <style>
 .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
   background:linear-gradient(135deg,var(--hd1),var(--hd2) 55%,var(--hd3))}
@@ -163,13 +163,13 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" onclick="PortalUI.closeOv('ov-pol')">Cerrar</button><button type="button" class="btn pri" id="pol-ok">Acepto</button></div></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-13a"></script>
-<script src="login-fx.js?v=2026-12-13a"></script>
-<script src="portal-ui.js?v=2026-12-13a"></script>
+<script src="portal-roles.js?v=2026-12-13b"></script>
+<script src="login-fx.js?v=2026-12-13b"></script>
+<script src="portal-ui.js?v=2026-12-13b"></script>
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
-setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.5.7');},0);
+setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.6.3');},0);
 const show=v=>{['v-auth','v-state','v-home'].forEach(x=>$(x).classList.toggle('hide',x!==v));
   if(v==='v-auth')U.mountPal();};
 const setMsg=(id,txt,kind)=>{const m=$(id);m.className='msg'+(txt?' '+kind:'');m.textContent=txt||'';};
@@ -248,7 +248,7 @@ async function boot(){
 
   const DESC={incidencias:'Crea una incidencia y realiza un seguimiento de su estado.',claves:'Hojas de claves para los equipos',calendario:'Vacaciones y festivos de los empleados',avisos:'Correos automáticos de incidencias, solicitudes y RMAs',ayuda:'Habla con un agente de Soporte online'};
   const NAME={claves:'Hojas de claves',avisos:'Configuración email'};
-  const ORDER=['incidencias','mis-rmas','rmas','claves','calendario','documentacion','actualizaciones'],ADM=['usuarios','avisos','basedatos','actividad'];
+  const ORDER=['incidencias','mis-rmas','rmas','claves','calendario','documentacion','actualizaciones'],ADM=['usuarios','avisos','basedatos','regincidencias','actividad'];
   const all=A.appsFor(me.role);
   const mkCard=a=>'<a class="card app" href="'+a.file+'" data-id="'+a.id+'"><div class="ic">'+a.icon+'</div><div><b>'+U.esc(NAME[a.id]||a.name)+'</b><span class="d">'+U.esc(DESC[a.id]||a.desc)+'</span></div></a>';
   const main=all.filter(a=>ADM.indexOf(a.id)<0&&a.id!=='ayuda').sort((a,b)=>{const x=ORDER.indexOf(a.id),y=ORDER.indexOf(b.id);return (x<0?99:x)-(y<0?99:y);});

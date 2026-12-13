@@ -165,3 +165,9 @@ Formato `2.X.Y`: cada cambio pequeño suma 1 a la última cifra (2.3.1, 2.3.2…
 ## 2.5.2 · Móvil
 - Login: el emblema animado se ve también en pantallas pequeñas y apaisadas (tamaño reducido).
 - RMAs, Hojas de claves y Calendario: cabecera en dos filas con botones desplazables, tablas con scroll horizontal propio y pestañas desplazables; sin desbordes laterales.
+
+## v2.6.3 · Chat y incidencias
+- SQL (por este orden, repetible): `supabase_chat3.sql` y `supabase_incidencias3.sql`.
+- Chat: botón 🗑 Borrar conversación (borra mensajes, imágenes y notas de voz para las dos personas), vista previa de imágenes con ampliación y notas de voz 🎤 (el navegador pedirá permiso de micrófono).
+- Incidencias: cada incidencia se puede asignar («Asignármela», liberar, o un administrador asigna a otra persona). Se guarda quién la lleva y quién la resolvió; el usuario lo ve. «Mi historial» muestra tus pendientes y resueltas.
+- Ajustes → Registro de incidencias: estadísticas con gráficas por persona, mes, categoría y estado, tabla de registro y exportación CSV.

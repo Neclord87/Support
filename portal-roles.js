@@ -64,6 +64,10 @@ if(A&&A.APPS){
     A.APPS.push({id:'basedatos',name:'Base de datos',icon:'🗄️',file:'basedatos.html',roles:['owner'],
                  desc:'Estado de Supabase · vincular o cambiar la base de datos'});
   }
+  if(!A.APPS.some(function(a){return a.id==='regincidencias';})){
+    A.APPS.push({id:'regincidencias',name:'Registro de incidencias',icon:'📈',file:'registro_incidencias.html',roles:['owner','admin'],
+                 desc:'Quién lleva cada incidencia · pendientes, resueltas y estadísticas'});
+  }
   if(!A.APPS.some(function(a){return a.id==='actividad';})){
     A.APPS.push({id:'actividad',name:'Registro de actividad',icon:'🧾',file:'actividad.html',roles:['owner','admin'],
                  desc:'Quién ha cambiado qué y cuándo · copia de seguridad'});

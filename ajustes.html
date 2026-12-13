@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ajustes de Administrador · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-13a">
+<link rel="stylesheet" href="portal.css?v=2026-12-13b">
 <style>
 .apps{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:860px;margin:0 auto}
 .app{display:flex;gap:16px;align-items:center;padding:22px;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s,box-shadow .15s;position:relative}
@@ -22,20 +22,20 @@
 <body>
 <header id="hdr"></header>
 <main class="wrap">
-  <div class="hello"><h2>⚙️ Ajustes de Administrador</h2><p>Gestión de cuentas, correo automático, base de datos y registro de actividad.</p></div>
+  <div class="hello"><h2>⚙️ Ajustes de Administrador</h2><p>Gestión de cuentas, correo automático, base de datos, registro de incidencias y registro de actividad.</p></div>
   <div class="apps" id="apps"></div>
 </main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-13a"></script>
-<script src="portal-ui.js?v=2026-12-13a"></script>
+<script src="portal-roles.js?v=2026-12-13b"></script>
+<script src="portal-ui.js?v=2026-12-13b"></script>
 <script>
 const U=PortalUI,A=PortalAuth,$=id=>document.getElementById(id);
 (async()=>{
   const me=await A.guard({roles:['owner','admin']});
   U.header({title:'GRUPO EPELSA',sub:'Ajustes de Administrador',icon:'⚙️',me,back:true});
   const NAME={avisos:'Configuración email'},DESC={avisos:'Correos automáticos de incidencias, solicitudes y RMAs'};
-  const apps=['usuarios','avisos','basedatos','actividad'].map(id=>A.appsFor(me.role).find(a=>a.id===id)).filter(Boolean);
+  const apps=['usuarios','avisos','basedatos','regincidencias','actividad'].map(id=>A.appsFor(me.role).find(a=>a.id===id)).filter(Boolean);
   $('apps').innerHTML=apps.map(a=>'<a class="card app" href="'+a.file+'" data-id="'+a.id+'"><div class="ic">'+a.icon+'</div><div><b>'+U.esc(NAME[a.id]||a.name)+'</b><span class="d">'+U.esc(DESC[a.id]||a.desc)+'</span></div></a>').join('');
   try{const r=await A.rpc('resumen_portal');if(r&&+r.cuentas){const c=document.querySelector('.app[data-id="usuarios"]');
     if(c)c.insertAdjacentHTML('beforeend','<span class="badge b-warn pend">'+r.cuentas+(r.cuentas==1?' cuenta por aprobar':' cuentas por aprobar')+'</span>');}}catch(e){}

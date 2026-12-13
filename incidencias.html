@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Incidencias · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-13a">
+<link rel="stylesheet" href="portal.css?v=2026-12-13b">
 <style>
 .msg-i{border-radius:12px;padding:10px 13px;margin-bottom:9px;max-width:92%}
 .msg-i.mine{background:var(--blight);margin-left:auto;border:1px solid var(--bdr)}
@@ -29,6 +29,10 @@ tr.row.unr td b{font-weight:800;color:var(--navy,inherit)}
 .att a{border:1px solid var(--bdr);background:var(--surf);border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer;text-decoration:none;color:var(--txt,inherit)}
 .att a:hover{border-color:var(--blue)}
 .fl{font-size:12px;color:var(--muted);margin-top:4px}
+.who{font-size:12.5px;white-space:nowrap}.who.me{font-weight:700;color:var(--blue)}.who.free{color:var(--muted);font-style:italic}
+.asg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.hist{font-size:12px;color:var(--muted);margin:8px 0 2px}.hist summary{cursor:pointer;font-weight:600}.hist div{padding:2px 0 2px 12px;border-left:2px solid var(--bdr);margin-left:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}.kpis div{border:1px solid var(--bdr);border-radius:10px;padding:9px 12px;background:var(--surf)}.kpis b{display:block;font-size:22px}.kpis span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
 .rmal{color:var(--blue);cursor:pointer;font-weight:600;text-decoration:underline}
 .badge.p-baja{background:#dcfce7;color:#166534}.badge.p-normal{background:#dbeafe;color:#1e40af}
 .badge.p-alta{background:#ffedd5;color:#c2410c}.badge.p-crit{background:#dc2626;color:#fff}
@@ -45,6 +49,8 @@ body.dark .badge.p-baja{background:#14532d;color:#bbf7d0}body.dark .badge.p-norm
       <select id="sortby" class="btn sm" style="display:none" title="Ordenar por"><option value="estado">Ordenar: Estado (agrupado)</option><option value="fecha">Ordenar: Última actividad</option><option value="num">Ordenar: Nº de ticket</option><option value="dist">Ordenar: Distribuidor</option><option value="pri">Ordenar: Prioridad</option></select>
       <input id="q" class="grow" placeholder="Buscar por nº de incidencia, asunto, modelo, serie…">
       <button class="btn sm" id="reload">↻ Actualizar</button>
+      <button class="btn sm" id="btn-hist" style="display:none" title="Mis incidencias resueltas y pendientes">📊 Mi historial</button>
+      <a class="btn sm" id="btn-reg" href="registro_incidencias.html" style="display:none;text-decoration:none" title="Registro de incidencias y estadísticas">📈 Registro</a>
       <button class="btn sm" id="btn-edit" style="display:none" title="Solo el administrador principal">✏️ Modo edición</button>
     </div>
     <div style="overflow-x:auto"><table class="t">
@@ -69,13 +75,14 @@ body.dark .badge.p-baja{background:#14532d;color:#bbf7d0}body.dark .badge.p-norm
 </div></div>
 
 <div class="ov" id="ov-d"><div class="mb" id="d-body"></div></div>
+<div class="ov" id="ov-h"><div class="mb" id="h-body"></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-13a"></script>
-<script src="portal-ui.js?v=2026-12-13a"></script>
+<script src="portal-roles.js?v=2026-12-13b"></script>
+<script src="portal-ui.js?v=2026-12-13b"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
-let unread=new Set(), me=null, rows=[], filt=(['open','done','all'].find(x=>x===new URLSearchParams(location.search).get('f'))||'open'), admin=false, edit=false, cur=null, myRmas=[];
+let unread=new Set(), me=null, personal=[], rows=[], filt=(['open','done','all','mine','minedone','free'].find(x=>x===new URLSearchParams(location.search).get('f'))||'open'), admin=false, edit=false, cur=null, myRmas=[];
 const MAXF=5, MAXB=5*1024*1024, EXT=/\.(png|jpe?g|gif|webp|pdf|txt|log|csv|zip|docx?|xlsx?)$/i;
 const fsize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
@@ -114,9 +121,16 @@ const ELBL={'Pendiente':'Pendiente · esperando a Soporte','Por confirmar':'Por 
 const EB={'Pendiente':'b-blue','Por confirmar':'b-amb','Resuelto':'b-ok'};
 const EI={'Pendiente':'⏳ ','Por confirmar':'❓ ','Resuelto':'✅ '};
 const PB={'Baja':'p-baja','Normal':'p-normal','Alta':'p-alta','Crítica':'p-crit'};
-const FILTERS=[['open','Activas'],['done','Resueltas'],['all','Todas']];
+const FILTERS=[['open','Activas'],['mine','Mías (abiertas)'],['free','Sin asignar'],['minedone','Mis resueltas'],['done','Resueltas'],['all','Todas']];
 const isOpen=r=>r.estado!=='Resuelto';
-const inF=(r,k)=>k==='all'||(k==='open'?isOpen(r):k==='reab'?!!r.reabierta_de:!isOpen(r));
+const mineOpen=r=>isOpen(r)&&me&&r.asignado_a===me.id;
+const mineDone=r=>!isOpen(r)&&me&&(r.cerrado_por===me.id||(!r.cerrado_por&&r.asignado_a===me.id));
+const inF=(r,k)=>k==='all'||(k==='open'?isOpen(r):k==='mine'?mineOpen(r):k==='free'?isOpen(r)&&!r.asignado_a:k==='minedone'?mineDone(r):k==='reab'?!!r.reabierta_de:!isOpen(r));
+function whoCell(r){
+  if(!isOpen(r)){const n=r.cerrado_nombre||r.asignado_nombre;return n?'<span class="who">✅ '+(me&&(r.cerrado_por===me.id)?'Tú':esc(n))+'</span>':'<span class="muted">—</span>';}
+  if(r.asignado_a)return '<span class="who'+(me&&r.asignado_a===me.id?' me':'')+'">👤 '+(me&&r.asignado_a===me.id?'Tú':esc(r.asignado_nombre||'—'))+'</span>';
+  return admin?'<span class="who free">Sin asignar</span>':'<span class="who free">En cola</span>';
+}
 // Prioridad automática por antigüedad (SLA): mismo día Baja · +1 día Normal · +2 días Alta · +3 días o más Crítica
 function prio(r){
   const d0=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate());
@@ -139,15 +153,15 @@ function render(){
   if(admin)$('fview').innerHTML=FILTERS.map(([k,n])=>'<option value="'+k+'"'+(filt===k?' selected':'')+'>'+n+' ('+rows.filter(r=>inF(r,k)).length+')</option>').join('');
   const q=$('q').value.trim().toLowerCase().replace(/^#/,'');
   const list=sorted(rows.filter(r=>(!admin||inF(r,filt))&&(!q||[r.id,r.asunto,r.rma_id,r.user_email,r.distribuidor,r.modelo,r.num_serie,r.categoria].some(v=>String(v||'').toLowerCase().includes(q)))));
-  const cols=6+(admin?2:0)+(delMode?1:0);
-  $('thr').innerHTML='<th>Nº</th><th>Fecha</th><th>Asunto</th>'+(admin?'<th>Distribuidor</th>':'')+'<th>Modelo</th>'+(admin?'<th>Prioridad</th>':'')+'<th>Estado</th><th>Actualizada</th>'+(delMode?'<th></th>':'');
+  const cols=7+(admin?2:0)+(delMode?1:0);
+  $('thr').innerHTML='<th>Nº</th><th>Fecha</th><th>Asunto</th>'+(admin?'<th>Distribuidor</th>':'')+'<th>Modelo</th>'+(admin?'<th>Prioridad</th>':'')+'<th>'+(admin?'Responsable':'Atendida por')+'</th><th>Estado</th><th>Actualizada</th>'+(delMode?'<th></th>':'');
   let html='',last=null;
   list.forEach(r=>{
     if(admin&&sortby==='estado'&&r.estado!==last){last=r.estado;const n=list.filter(x=>x.estado===r.estado).length;
       html+='<tr class="grp"><td colspan="'+cols+'" style="background:var(--surf);font-weight:700;font-size:12px;letter-spacing:.3px"><span class="badge '+EB[r.estado]+'">'+EI[r.estado]+esc(ELBL[r.estado]||r.estado)+'</span> <span class="muted">'+n+'</span></td></tr>';}
     html+='<tr class="row'+(isOpen(r)?'':' res')+(unread.has(+r.id)?' unr':'')+'" data-id="'+r.id+'"><td class="mono">#'+r.id+'</td><td>'+U.fmtDate(r.created_at)+'</td><td><b>'+esc(r.asunto)+'</b>'+(r.reabierta_de?' <span class="badge b-amb" style="margin-left:6px">🔁 Reabierta de #'+r.reabierta_de+'</span>':'')+(unread.has(+r.id)?' <span class="badge b-warn" style="margin-left:6px">💬 Nueva respuesta</span>':'')+'<div class="muted" style="font-size:12px">'+esc(r.categoria||'')+(r.num_serie?' · S/N '+esc(r.num_serie):'')+(r.rma_id?' · 📦 '+esc(r.rma_id):'')+'</div></td>'+
       (admin?'<td>'+esc(r.distribuidor||'—')+'<div class="muted" style="font-size:12px">'+esc(r.user_email||'')+'</div></td>':'')+
-      '<td>'+esc(r.modelo||'—')+'</td>'+(admin?'<td><span class="badge '+PB[prio(r)]+'">'+prio(r)+'</span></td>':'')+
+      '<td>'+esc(r.modelo||'—')+'</td>'+(admin?'<td><span class="badge '+PB[prio(r)]+'">'+prio(r)+'</span></td>':'')+'<td>'+whoCell(r)+'</td>'+
       '<td><span class="badge '+EB[r.estado]+'">'+EI[r.estado]+r.estado+'</span></td><td class="muted">'+U.fmtDT(r.updated_at)+'</td>'+(delMode?'<td><button class="btn sm bad" data-del="'+r.id+'" title="Eliminar">🗑</button></td>':'')+'</tr>';
   });
   $('tb').innerHTML=html;
@@ -165,6 +179,9 @@ async function openDetail(id){
   try{msgs=await A.rest('incidencia_msgs?incidencia_id=eq.'+id+'&select=*&order=created_at.asc')||[];}catch(e){U.toast(e.message,'err');}
   try{atts=await A.rest('incidencia_adjuntos?incidencia_id=eq.'+id+'&select=*&order=created_at.asc')||[];}catch(e){atts=[];}
   window._atts=atts;
+  let histHtml='';
+  if(admin){try{const h=await A.rest('incidencia_hist?incidencia_id=eq.'+id+'&select=*&order=id.asc')||[];
+    if(h.length)histHtml='<details class="hist"><summary>🕘 Historial de la incidencia ('+h.length+')</summary>'+h.map(x=>'<div>'+U.fmtDT(x.created_at)+' · <b>'+esc(x.nombre||'—')+'</b> · '+({asignada:'asignó',reasignada:'reasignó',liberada:'liberó',estado:'estado'}[x.accion]||x.accion)+(x.detalle?': '+esc(x.detalle):'')+'</div>').join('')+'</details>';}catch(e){}}
   if(!admin){A.rpc('marcar_vista',{p_id:+id}).then(()=>{unread.delete(+id);render();}).catch(()=>{});}
   const closed=!isOpen(r), canReply=admin||canUserReply(r,msgs);
   let box='';
@@ -182,12 +199,14 @@ async function openDetail(id){
     '<div class="kv"><b>Creada</b><span>'+U.fmtDT(r.created_at)+'</span>'+(admin?'<b>Usuario</b><span>'+esc(r.user_email||'')+(r.distribuidor?' · '+esc(r.distribuidor):'')+'</span>':'')+
     '<b>Categoría</b><span>'+esc(r.categoria||'—')+'</span>'+
     (admin?'<b>Prioridad</b><span><span class="badge '+PB[prio(r)]+'">'+prio(r)+'</span> <span class="muted" style="font-size:11px">(automática por antigüedad)</span></span>':'')+
+    '<b>'+(closed?'Atendida por':'Responsable')+'</b><span>'+whoCell(r)+(r.asignado_at&&r.asignado_nombre?' <span class="muted" style="font-size:11px">desde '+U.fmtDT(r.asignado_at)+'</span>':'')+assignBox(r,closed)+'</span>'+
+    (closed?'<b>Resuelta por</b><span>'+(r.cerrado_nombre?esc(r.cerrado_nombre)+(r.cerrado_at?' · '+U.fmtDT(r.cerrado_at):''):'—')+'</span>':'')+
     '<b>Modelo</b><span>'+esc(r.modelo||'—')+'</span><b>Nº de serie</b><span class="mono">'+esc(r.num_serie||'—')+'</span>'+
     (r.reabierta_de?'<b>Origen</b><span>🔁 Reabierta de la incidencia '+(admin||rows.some(x=>x.id===r.reabierta_de)?'<a class="rmal" id="d-orig">#'+r.reabierta_de+'</a>':'#'+r.reabierta_de)+'</span>':'')+
     '<b>RMA</b><span>'+(r.rma_id?(admin?'<a class="rmal" id="d-rmago">📦 '+esc(r.rma_id)+'</a>':'📦 '+esc(r.rma_id)):'—')+(admin?' <button class="btn sm" id="d-rmaed" style="margin-left:8px">'+(r.rma_id?'Cambiar':'Vincular RMA')+'</button>':'')+'</span></div>'+
     '<div class="msg-i other"><div class="h">Descripción inicial</div>'+esc(r.descripcion||'').replace(/\n/g,'<br>')+attHtml(atts.filter(a=>!a.msg_id))+'</div>'+
     msgs.map(m=>'<div class="msg-i '+(m.interna?'nota':(m.user_id===me.id?'mine':'other')+(m.es_admin?' adm':''))+'"><div class="h">'+(m.interna?'🔒 NOTA INTERNA (el distribuidor no la ve) · ':'')+esc(m.autor||'')+(m.es_admin?' · Soporte':'')+' · '+U.fmtDT(m.created_at)+'</div>'+esc(m.texto).replace(/\n/g,'<br>')+attHtml(atts.filter(a=>a.msg_id===m.id))+'</div>').join('')+
-    box+
+    box+histHtml+
     '<div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:12px">'+
     stSel+
     (closed?'<button class="btn" id="d-reopen">🔁 Reabrir incidencia</button>':'')+
@@ -195,6 +214,9 @@ async function openDetail(id){
     '<button class="btn" onclick="PortalUI.closeOv(\'ov-d\')">Cerrar</button>'+
     (canReply?'<button class="btn pri" id="d-send">Responder</button>':'')+'</div>';
   U.openOv('ov-d');
+  const tk=$('d-take');if(tk)tk.onclick=()=>asignar(r,me.id);
+  const fr=$('d-free');if(fr)fr.onclick=()=>asignar(r,null);
+  const as=$('d-asg');if(as)as.onclick=()=>{const v=$('d-asgsel').value;if(v)asignar(r,v);};
   const s=$('d-send');if(s)s.onclick=reply;
   const ri=$('d-int');if(ri)ri.onchange=()=>{$('d-reply').style.background=ri.checked?'#fff8e1':'';$('d-send').textContent=ri.checked?'Guardar nota interna':'Responder';};
   const rg=$('d-rmago');if(rg)rg.onclick=()=>{try{localStorage.setItem('rma_open_on_load',r.rma_id);}catch(e){}location.href='rmas.html';};
@@ -205,6 +227,30 @@ async function openDetail(id){
     const ss=$('d-stsave');if(ss)ss.onclick=async()=>{await patch({estado:$('d-st').value});openDetail(r.id);};
   const ro=$('d-reopen');if(ro)ro.onclick=()=>reopen(r);
   const dl=$('d-del');if(dl)dl.onclick=()=>delTicket(r);
+}
+function assignBox(r,closed){
+  if(!admin||closed)return '';
+  const mine=r.asignado_a===me.id;let h='<div class="asg">';
+  if(!r.asignado_a)h+='<button class="btn sm pri" id="d-take">🙋 Asignármela</button>';
+  else if(mine)h+='<button class="btn sm" id="d-free">Liberar</button>';
+  else if(owner||PortalRoles.canEdit(me))h+='<button class="btn sm" id="d-take">Quedármela</button>';
+  else h+='<span class="muted" style="font-size:11.5px">La lleva '+esc(r.asignado_nombre||'otra persona')+'</span>';
+  if(owner||PortalRoles.canEdit(me)){h+='<select id="d-asgsel" class="btn sm"><option value="">Asignar a…</option>'+personal.filter(x=>x.id!==r.asignado_a).map(x=>'<option value="'+x.id+'">'+esc(x.nombre)+(x.id===me.id?' (yo)':'')+'</option>').join('')+'</select><button class="btn sm" id="d-asg">Asignar</button>';}
+  return h+'</div>';
+}
+async function asignar(r,uid){
+  try{await A.rpc('incidencia_asignar',{p_id:+r.id,p_a:uid});await load();await openDetail(r.id);U.toast(uid?'Asignada':'Incidencia liberada','ok');}
+  catch(e){U.toast(e.message,'err');await load();openDetail(r.id);}
+}
+function openHist(){
+  const mo=rows.filter(mineOpen),md=rows.filter(mineDone);
+  const dias=md.map(r=>{const a=new Date(r.asignado_at||r.created_at),b=new Date(r.cerrado_at||r.updated_at);return (b-a)/864e5;}).filter(x=>x>=0);
+  const avg=dias.length?(dias.reduce((a,b)=>a+b,0)/dias.length):null;
+  const row=r=>'<tr class="hrow" data-open="'+r.id+'" style="cursor:pointer"><td class="mono">#'+r.id+'</td><td>'+esc(r.asunto)+'<div class="muted" style="font-size:11px">'+esc(r.distribuidor||'')+'</div></td><td><span class="badge '+EB[r.estado]+'">'+r.estado+'</span></td><td class="muted">'+U.fmtDate(r.cerrado_at||r.updated_at)+'</td></tr>';
+  $('h-body').innerHTML='<h2>📊 Mi historial de incidencias</h2><div class="kpis"><div><b>'+mo.length+'</b><span>Pendientes míos</span></div><div><b>'+md.length+'</b><span>Resueltas por mí</span></div><div><b>'+(avg===null?'—':avg<1?Math.round(avg*24)+' h':avg.toFixed(1)+' d')+'</b><span>Tiempo medio</span></div></div>'+
+    '<div style="max-height:46vh;overflow:auto"><table class="t"><thead><tr><th>Nº</th><th>Asunto</th><th>Estado</th><th>Fecha</th></tr></thead><tbody>'+(mo.concat(md).map(row).join('')||'<tr><td colspan="4" class="muted">Todavía no tienes incidencias asignadas. Ábrelas y pulsa «Asignármela».</td></tr>')+'</tbody></table></div>'+
+    '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="PortalUI.closeOv(\'ov-h\')">Cerrar</button></div>';
+  U.openOv('ov-h');
 }
 async function reopen(r){
   const m=prompt('Motivo de la reapertura (se creará una NUEVA incidencia con el mismo modelo y nº de serie):','');
@@ -285,6 +331,7 @@ $('n-files').onchange=()=>{const e=checkFiles($('n-files'));$('n-fl').textConten
 $('q').oninput=render;$('reload').onclick=async()=>{await load();U.toast('Actualizado');};
 document.addEventListener('click',e=>{
   const at=e.target.closest('[data-att]');if(at){const a=(window._atts||[]).find(x=>String(x.id)===at.dataset.att);if(a)openFile(a.path,a.nombre,a.mime);return;}
+  const ho=e.target.closest('[data-open]');if(ho){U.closeOv('ov-h');openDetail(ho.dataset.open);return;}
   const dd=e.target.closest('[data-del]');if(dd){const r=rows.find(x=>String(x.id)===dd.dataset.del);if(r)delTicket(r);return;}
   const tr=e.target.closest('tr.row');if(tr)openDetail(tr.dataset.id);
 });
@@ -292,12 +339,15 @@ document.addEventListener('click',e=>{
   me=await A.guard({roles:PortalRoles.ALL});admin=PortalRoles.isStaff(me);edit=PortalRoles.canEdit(me);owner=PortalRoles.isOwner(me);
   if(admin&&!edit){$('btn-new').style.display='none';}
   if(owner)$('btn-edit').style.display='';
+  if(admin){$('btn-hist').style.display='';$('btn-hist').onclick=openHist;try{personal=await A.rpc('incidencias_personal')||[];}catch(e){personal=[];}}
+  if(PortalRoles.canEdit(me))$('btn-reg').style.display='';
   U.header({title:'GRUPO EPELSA',sub:'Gestión de incidencias',icon:'🛠️',me,back:true});
   if(admin){$('fview').style.display='';$('sortby').style.display='';}
   loadModelos();
   if(!admin){try{myRmas=await A.rpc('mis_rmas')||[];}catch(e){myRmas=[];}
     if(myRmas.length){$('n-rmaw').style.display='';$('n-rma').innerHTML='<option value="">— Ninguno —</option>'+myRmas.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.id)+' · '+esc(x.estado||'')+(x.modelo?' · '+esc(x.modelo):'')+(x.num_serie?' · S/N '+esc(x.num_serie):'')+'</option>').join('');}}
   await load();
+  setInterval(async()=>{if(document.hidden||document.querySelector('.ov.open'))return;try{rows=await A.rest('incidencias?select=*&order=updated_at.desc')||rows;await loadUnread();render();}catch(e){}},20000);
   if(new URLSearchParams(location.search).get('nueva')==='1'&&(!admin||edit))U.openOv('ov-n');
 })();
 </script>
