@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-13c">
+<link rel="stylesheet" href="portal.css?v=2026-12-13e">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -30,8 +30,12 @@
 #lb .bt{display:flex;gap:8px}#lb .bt a,#lb .bt button{background:#fff;color:#111;border:0;border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer;text-decoration:none;font-size:13px}
 .sep{align-self:center;font-size:11px;color:var(--muted);background:var(--surf);border:1px solid var(--bdr);border-radius:20px;padding:2px 12px}
 .sep.cl{background:#fee2e2;color:#991b1b;border-color:#fecaca;font-weight:700}
-.inp{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
-.inp textarea{flex:1;min-height:44px;max-height:120px;resize:none;padding:10px 12px;border:1px solid var(--bdr);border-radius:12px;background:var(--surf);color:var(--txt);font:inherit;outline:none}
+.inp{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.inp .tl{display:flex;gap:6px;align-items:center}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:38px;height:36px;border:1px solid var(--bdr);border-radius:10px;background:var(--surf);color:var(--txt);font-size:17px;cursor:pointer;padding:0}.ib:hover{background:var(--blight)}.ib:disabled{opacity:.45;cursor:default}
+.wc{display:flex;justify-content:flex-end;gap:6px;margin-bottom:10px}
+.wb{width:36px;height:32px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}.wb:hover{background:var(--blight)}.wb.x:hover{background:#dc2626;border-color:#dc2626;color:#fff}
+.inp textarea{width:100%;box-sizing:border-box;min-height:48px;max-height:120px;resize:none;padding:10px 12px;border:1px solid var(--bdr);border-radius:12px;background:var(--surf);color:var(--txt);font:inherit;outline:none}
 .sp2{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px}.sp2>div{min-width:0}
 .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}.tabs .on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .od{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9ca3af;margin-right:6px}.od.on{background:#22c55e}
@@ -42,7 +46,7 @@
 .hi b{font-size:13px}.hi .u{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{display:inline-block;min-width:8px;height:8px;border-radius:50%;background:#dc2626;margin-right:6px;animation:pls 1.8s ease-in-out infinite}
 body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body.emb .card{border:0;border-radius:0;box-shadow:none;padding:10px!important}body.emb .cht{height:calc(100vh - 80px);min-height:0}body.emb .sp2{grid-template-columns:1fr}body.emb .lst{height:calc(100vh - 130px);min-height:0}
-@media(max-width:800px){.sp2{grid-template-columns:1fr}.lst{height:240px;min-height:0}.m{max-width:92%}}
+@media(max-width:800px){.sp2{grid-template-columns:1fr}.lst{height:calc(100vh - 290px);height:calc(100dvh - 290px);min-height:240px}.m{max-width:92%}.cht{height:calc(100vh - 250px);height:calc(100dvh - 250px);min-height:300px}}
 </style>
 </head>
 <body>
@@ -50,11 +54,12 @@ body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body
 <main class="wrap"><div class="card" style="padding:16px" id="root"></div></main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-13c"></script>
-<script src="portal-ui.js?v=2026-12-13c"></script>
+<script src="portal-roles.js?v=2026-12-13e"></script>
+<script src="portal-ui.js?v=2026-12-13e"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
+const NARROW=()=>EMB||window.matchMedia('(max-width:800px)').matches;   // móvil: lista y conversación van en pantallas separadas
 let me=null,staff=false,conv=null,msgs=[],convs=[],cts=[],tab='conv',q='',timer=null,lastId=0,firstId=0,more=false,busy=false,pendFile=null,loaded=false;
 const MAXB=5*1024*1024,EXT=/\.(png|jpe?g|gif|webp|pdf|txt|log|csv|zip|docx?|xlsx?)$/i;
 const ROL={owner:'Administrador',admin:'Administrador',tech:'Empleado',user:'Usuario'};
@@ -162,9 +167,10 @@ async function openAdj(m){
   }catch(e){U.toast(e.message,'err');}
 }
 function inputBar(){
-  return '<div id="nt"></div><div class="inp"><label class="btn" style="cursor:pointer;padding:10px 12px" title="Adjuntar archivo (máx. 5 MB)">📎<input type="file" id="file" hidden accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.log,.csv,.zip,.doc,.docx,.xls,.xlsx"></label>'+
-    '<textarea id="txt" maxlength="4000" placeholder="Escribe tu mensaje…" title="Intro envía · Mayús+Intro salto de línea"></textarea>'+(window.MediaRecorder&&navigator.mediaDevices?'<button class="btn" id="mic" style="padding:10px 12px" title="Grabar nota de voz">🎤</button>':'')+'<button class="btn pri" id="go" style="padding:10px 18px">Enviar</button></div>'+
-    '<div class="rec" id="rec"><span class="rd"></span><span id="rt">0:00</span><span class="sp">Grabando nota de voz…</span><button class="btn sm" id="rc">✖ Cancelar</button><button class="btn sm pri" id="rs">➤ Enviar</button></div><div class="fl muted" id="fn" style="font-size:12px;margin-top:4px"></div>';
+  return '<div id="nt"></div><div class="inp"><textarea id="txt" maxlength="4000" placeholder="Escribe tu mensaje…" title="Intro envía · Mayús+Intro salto de línea"></textarea>'+
+    '<div class="tl"><label class="ib" style="cursor:pointer" title="Adjuntar archivo (máx. 5 MB)">📎<input type="file" id="file" hidden accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.log,.csv,.zip,.doc,.docx,.xls,.xlsx"></label>'+
+    (window.MediaRecorder&&navigator.mediaDevices?'<button class="ib" id="mic" title="Grabar nota de voz">🎤</button>':'')+'<span class="fl muted" id="fn" style="flex:1;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button class="btn pri" id="go" style="padding:8px 18px">Enviar</button></div></div>'+
+    '<div class="rec" id="rec"><span class="rd"></span><span id="rt">0:00</span><span class="sp">Grabando nota de voz…</span><button class="btn sm" id="rc">✖ Cancelar</button><button class="btn sm pri" id="rs">➤ Enviar</button></div>';
 }
 /* ── Notas de voz ── */
 let rec=null;
@@ -237,7 +243,7 @@ async function doDel(){
 function resetPane(){
   conv=null;msgs=[];pendFile=null;if(rec)recStop(false);
   $('pane').innerHTML='<div class="muted" style="padding:40px 10px;text-align:center">Elige una conversación o un contacto.</div>';
-  if(EMB){$('pane').style.display='none';$('colL').style.display='';}
+  if(NARROW()){$('pane').style.display='none';$('colL').style.display='';}
 }
 
 /* ── Lista (conversaciones / contactos) ── */
@@ -267,14 +273,14 @@ async function loadConvs(){
   drawList();
 }
 async function loadContacts(){try{cts=await A.rpc('chat_contactos')||[];}catch(e){cts=[];}if(tab==='ct')drawList();}
-function headHTML(c){return '<button class="btn sm" id="delc" title="Borrar conversación" style="order:2;margin-left:8px">🗑 Borrar</button><div style="flex:1"><b><span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre||'')+'</b><div class="muted" style="font-size:12px">'+esc(sub(c))+(staff&&c.email?(sub(c)?' · ':'')+esc(c.email):'')+' · '+(c.en_linea?'en línea':'fuera de línea')+'</div></div>';}
+function headHTML(c){return '<button class="wb" id="delc" title="Borrar conversación" aria-label="Borrar conversación" style="order:2;margin-left:8px;flex:none">🗑</button><div style="flex:1"><b><span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre||'')+'</b><div class="muted" style="font-size:12px">'+esc(sub(c))+(staff&&c.email?(sub(c)?' · ':'')+esc(c.email):'')+' · '+(c.en_linea?'en línea':'fuera de línea')+'</div></div>';}
 async function startWith(id){
   try{const cid=await A.rpc('chat_abrir',{p_otro:id});await loadConvs();tab='conv';await openConv(+cid);}catch(e){U.toast(e.message,'err');}
 }
 async function openConv(id){
   if(rec)recStop(false);conv=id;pendFile=null;const c=cur();
-  $('pane').innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+(EMB?'<button class="btn sm" id="bk">←</button>':'')+'<div id="hd" style="flex:1;display:flex">'+headHTML(c)+'</div></div><div class="cht"><div class="box" id="box"></div>'+inputBar()+'</div>';
-  if(EMB){$('colL').style.display='none';$('pane').style.display='';$('bk').onclick=()=>{conv=null;$('pane').style.display='none';$('colL').style.display='';drawList();};}
+  $('pane').innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+(NARROW()?'<button class="btn sm" id="bk">← Conversaciones</button>':'')+'<div id="hd" style="flex:1;display:flex">'+headHTML(c)+'</div></div><div class="cht"><div class="box" id="box"></div>'+inputBar()+'</div>';
+  if(NARROW()){$('colL').style.display='none';$('pane').style.display='';window.scrollTo(0,0);$('bk').onclick=()=>{if(rec)recStop(false);conv=null;msgs=[];$('pane').style.display='none';$('colL').style.display='';drawList();};}
   wireInput();applyWrite();
   try{await fetchMsgs(id,true);}catch(e){U.toast('No se pudo cargar: '+e.message,'err');}
   paint();drawList();A.rpc('chat_marcar_visto',{p_conv:id}).then(loadConvs).catch(()=>{});
@@ -284,15 +290,16 @@ async function openConv(id){
   me=await A.guard({roles:PortalRoles.ALL});staff=PortalRoles.isStaff(me);
   U.header({title:'GRUPO EPELSA',sub:'Ayuda · Chat',icon:'💬',me,back:true});
   A.rpc('portal_latido').catch(()=>{});
-  $('root').innerHTML=(EMB?'':'<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn sm" id="minb" title="Volver a la ventana pequeña de chat">⤡ Minimizar chat</button></div>')+'<div class="sp2"><div id="colL"><div class="tabs"><button class="btn sm on" data-tab="conv">💬 Conversaciones <span id="cnt" class="muted"></span></button><button class="btn sm" data-tab="ct">'+(staff?'👥 Contactos':'🟢 Personal en línea')+'</button></div>'+
+  $('root').innerHTML=(EMB?'':'<div class="wc"><button class="wb" id="minb" title="Minimizar (volver a la ventana pequeña)" aria-label="Minimizar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 11h10"/></svg></button><button class="wb x" id="xb" title="Cerrar el chat" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div>')+'<div class="sp2"><div id="colL"><div class="tabs"><button class="btn sm on" data-tab="conv">💬 Conversaciones <span id="cnt" class="muted"></span></button><button class="btn sm" data-tab="ct">'+(staff?'👥 Contactos':'🟢 Personal en línea')+'</button></div>'+
     '<input id="hq" placeholder="Buscar…" style="width:100%;margin-bottom:8px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)"><div class="lst" id="lst"></div></div>'+
     '<div id="pane"><div class="muted" style="padding:40px 10px;text-align:center">'+(staff?'Elige una conversación o un contacto.':'👋 Elige a alguien del personal que esté en línea para escribirle.<br>Si tu consulta necesita seguimiento, <a href="incidencias.html?nueva=1">abre una incidencia</a>.')+'</div></div></div>';
+  if($('xb'))$('xb').onclick=()=>{location.href='index.html';};
   if($('minb'))$('minb').onclick=()=>{let ref='';try{ref=document.referrer;}catch(e){}
     let ok=false;try{ok=ref&&new URL(ref).origin===location.origin&&!/ayuda\.html/.test(ref);}catch(e){}
     try{localStorage.setItem('hlp_reopen','1');}catch(e){}
     location.href=ok?ref:'index.html';};
   $('hq').oninput=()=>{q=$('hq').value.trim().toLowerCase();drawList();};
-  if(EMB)$('pane').style.display='none';
+  if(NARROW())$('pane').style.display='none';
   await Promise.all([loadConvs(),loadContacts()]);
   if(!staff&&!convs.length)tab='ct';drawList();
   const want=new URLSearchParams(location.search).get('c');if(want){const c=convs.find(x=>String(x.otro)===want);if(c)openConv(c.id);else startWith(want);}

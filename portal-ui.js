@@ -60,8 +60,8 @@ function drawRing(cur){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-13c',
-  appVersion:'2.6.6',
+  version:'2026-12-13e',
+  appVersion:'2.6.8',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -151,7 +151,7 @@ const UI={
       '@media(max-width:600px){#hlp-win{left:8px;right:8px;top:8px;bottom:62px;width:auto;max-width:none;height:auto;max-height:none}}';
     document.head.appendChild(st);
     const b=document.createElement('button');b.id='hlp-btn';b.title='¿Necesitas ayuda? Habla con Soporte online';b.innerHTML='💬 <span>¿Necesitas ayuda?</span><i class="n" id="hlp-n"></i>';
-    const w=document.createElement('div');w.id='hlp-win';w.innerHTML='<div class="hh"><span>¿Necesitas ayuda?<br><small style="font-weight:500;opacity:.9">Habla con Soporte online</small></span><button id="hlp-s" title="Sonido de notificación"></button><a href="ayuda.html" title="Abrir en pantalla completa">⤢</a><button id="hlp-x" title="Cerrar">✕</button></div><iframe title="Chat con Soporte" allow="microphone"></iframe>';
+    const w=document.createElement('div');w.id='hlp-win';w.innerHTML='<div class="hh"><span>¿Necesitas ayuda?<br><small style="font-weight:500;opacity:.9">Habla con Soporte online</small></span><button id="hlp-s" title="Sonido de notificación"></button><a href="ayuda.html" title="Ampliar a pantalla completa" aria-label="Ampliar"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" style="display:block"><rect x="2" y="2" width="10" height="10" rx="1.5"/></svg></a><button id="hlp-x" title="Cerrar" aria-label="Cerrar"><svg width="13" height="13" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div><iframe title="Chat con Soporte" allow="microphone"></iframe>';
     document.body.appendChild(b);document.body.appendChild(w);
     const fr=w.querySelector('iframe'),sb=document.getElementById('hlp-s');
     const paintS=()=>{sb.textContent=UI.soundOn()?'🔔':'🔕';};paintS();sb.onclick=()=>{UI.setSound(!UI.soundOn());paintS();if(UI.soundOn())UI.drop();};
