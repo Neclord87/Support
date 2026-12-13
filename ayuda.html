@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-13e">
+<link rel="stylesheet" href="portal.css?v=2026-12-13f">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -30,14 +30,24 @@
 #lb .bt{display:flex;gap:8px}#lb .bt a,#lb .bt button{background:#fff;color:#111;border:0;border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer;text-decoration:none;font-size:13px}
 .sep{align-self:center;font-size:11px;color:var(--muted);background:var(--surf);border:1px solid var(--bdr);border-radius:20px;padding:2px 12px}
 .sep.cl{background:#fee2e2;color:#991b1b;border-color:#fecaca;font-weight:700}
-.inp{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.inp .tl{display:flex;gap:6px;align-items:center}
+.cht{position:relative}
+.inp{display:flex;align-items:flex-end;gap:2px;margin-top:10px;border:1px solid var(--bdr);background:var(--surf);border-radius:26px;padding:5px 6px}
+.inp textarea{flex:1;border:0!important;background:transparent!important;border-radius:0!important;min-height:36px!important;max-height:120px;padding:8px 6px!important;resize:none;outline:none;box-shadow:none}
+.ic{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.ic:hover{background:var(--blight);color:var(--txt)}.ic:disabled{opacity:.4;cursor:default}
+.ic.snd{background:var(--blue);color:#fff}.ic.snd:hover{filter:brightness(1.1);background:var(--blue);color:#fff}
+#emo-p{display:none;position:absolute;left:0;right:0;bottom:64px;max-height:190px;overflow-y:auto;background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);grid-template-columns:repeat(8,1fr);gap:2px;z-index:5}
+#emo-p.on{display:grid}#emo-p button{border:0;background:transparent;font-size:22px;padding:4px 0;cursor:pointer;border-radius:8px}#emo-p button:hover{background:var(--blight)}
+.tabs .wb{flex:none}
+.hi{position:relative}.hi .ck{display:none;float:right;width:20px;height:20px;border:2px solid var(--bdr);border-radius:6px;background:var(--surf);margin-left:8px}
+body.selm .hi .ck{display:block}body.selm .hi.sel{background:var(--blight)}body.selm .hi.sel .ck{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 3px var(--surf)}
+#selbar{position:fixed;right:14px;bottom:14px;z-index:60;display:none;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:8px 10px;box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:13px}
+#selbar.on{display:flex}
 .ib{display:inline-flex;align-items:center;justify-content:center;width:38px;height:36px;border:1px solid var(--bdr);border-radius:10px;background:var(--surf);color:var(--txt);font-size:17px;cursor:pointer;padding:0}.ib:hover{background:var(--blight)}.ib:disabled{opacity:.45;cursor:default}
 .wc{display:flex;justify-content:flex-end;gap:6px;margin-bottom:10px}
 .wb{width:36px;height:32px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}.wb:hover{background:var(--blight)}.wb.x:hover{background:#dc2626;border-color:#dc2626;color:#fff}
-.inp textarea{width:100%;box-sizing:border-box;min-height:48px;max-height:120px;resize:none;padding:10px 12px;border:1px solid var(--bdr);border-radius:12px;background:var(--surf);color:var(--txt);font:inherit;outline:none}
+/*.inp textarea*/.inpx{max-height:120px;resize:none;padding:10px 12px;border:1px solid var(--bdr);border-radius:12px;background:var(--surf);color:var(--txt);font:inherit;outline:none}
 .sp2{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px}.sp2>div{min-width:0}
-.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}.tabs .on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}.tabs .on{background:var(--blue);color:#fff;border-color:var(--blue)}.wb.on{background:#dc2626!important;border-color:#dc2626!important;color:#fff}
 .od{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9ca3af;margin-right:6px}.od.on{background:#22c55e}
 .hi .r{font-size:11px;color:var(--muted)}.note{font-size:12px;padding:6px 10px;border-radius:8px;margin-top:8px}.note.w{background:#fef3c7;color:#92400e}.note.i{background:var(--blight);color:var(--muted)}
 .lst{border:1px solid var(--bdr);border-radius:12px;overflow-y:auto;height:calc(100vh - 210px);min-height:420px;background:var(--surf)}
@@ -53,9 +63,10 @@ body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body
 <header id="hdr"></header>
 <main class="wrap"><div class="card" style="padding:16px" id="root"></div></main>
 <div id="toast"></div>
+<div id="selbar"><span id="sel-n">0 seleccionadas</span><button class="btn sm" id="sel-all">Todas</button><button class="btn sm" id="sel-no">Cancelar</button><button class="btn sm" id="sel-del" style="background:#dc2626;color:#fff;border-color:#dc2626">🗑 Eliminar</button></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-13e"></script>
-<script src="portal-ui.js?v=2026-12-13e"></script>
+<script src="portal-roles.js?v=2026-12-13f"></script>
+<script src="portal-ui.js?v=2026-12-13f"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
@@ -140,8 +151,8 @@ function noteHTML(){
 }
 function applyWrite(){
   const ok=canWrite(),t=$('txt'),g=$('go'),f=$('file'),mc=$('mic');if(!t)return;
-  t.disabled=!ok;g.disabled=!ok||busy;if(f)f.disabled=!ok;if(mc)mc.disabled=!ok||busy;
-  t.placeholder=ok?'Escribe tu mensaje…':'No disponible: la otra persona no está en línea';
+  t.disabled=!ok;g.disabled=!ok||busy;if($('emo'))$('emo').disabled=!ok;if(f)f.disabled=!ok;if(mc)mc.disabled=!ok||busy;
+  t.placeholder=ok?'Escribe un mensaje':'No disponible: la otra persona no está en línea';
   const n=$('nt');if(n)n.innerHTML=noteHTML();
 }
 async function send(){
@@ -155,7 +166,7 @@ async function send(){
       adj={adj_path:path,adj_nombre:f.name.slice(0,200),adj_mime:(f.type||'').split(';')[0].slice(0,150)||null,adj_size:f.size};
     }
     await A.rest('chat_mensajes',{method:'POST',body:Object.assign({conv_id:conv,texto:t||(pendFile&&pendFile.voz?'🎤 Nota de voz':'📎 '+pendFile.name)},adj)});
-    $('txt').value='';pendFile=null;$('fn').textContent='';
+    $('txt').value='';pendFile=null;$('fn').textContent='';updSlot();
     const k=msgs.length;await fetchMsgs(conv,false);appendFrom(k);loadConvs();
   }catch(e){U.toast(e.message,'err');}finally{busy=false;applyWrite();if($('txt'))$('txt').focus();}
 }
@@ -166,11 +177,20 @@ async function openAdj(m){
     window.open(A.CFG.url+'/storage/v1'+j.signedURL+(/^image\/|pdf/.test(m.adj_mime||'')?'':'&download='+encodeURIComponent(m.adj_nombre||'archivo')),'_blank','noopener');
   }catch(e){U.toast(e.message,'err');}
 }
+const IC={"clip": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2\"/></svg>", "smile": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M8 14.2a4.6 4.6 0 0 0 8 0\"/><circle cx=\"9\" cy=\"9.8\" r=\".9\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"9.8\" r=\".9\" fill=\"currentColor\"/></svg>", "mic": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"9\" y=\"2.5\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M5 11.5a7 7 0 0 0 14 0M12 18.5V22\"/></svg>", "send": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3.4 20.4L21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9z\"/></svg>"};
+const EMO="\ud83d\ude00\ud83d\ude03\ud83d\ude04\ud83d\ude01\ud83d\ude06\ud83d\ude05\ud83d\ude02\ud83e\udd23\ud83d\ude0a\ud83d\ude07\ud83d\ude42\ud83d\ude09\ud83d\ude0d\ud83e\udd70\ud83d\ude18\ud83d\ude0b\ud83d\ude0e\ud83e\udd29\ud83e\udd73\ud83d\ude0f\ud83d\ude34\ud83e\udd14\ud83d\ude44\ud83d\ude2c\ud83d\ude22\ud83d\ude2d\ud83d\ude21\ud83d\ude31\ud83e\udd2f\ud83e\udd7a\ud83d\ude24\ud83e\udd17\ud83d\ude4c\ud83d\udc4f\ud83d\udc4d\ud83d\udc4e\ud83d\udc4c\u270c\ufe0f\ud83e\udd1e\ud83d\ude4f\ud83d\udcaa\ud83d\udc4b\ud83e\udd1d\u2764\ufe0f\ud83e\udde1\ud83d\udc9b\ud83d\udc9a\ud83d\udc99\ud83d\udc9c\ud83d\udda4\ud83d\udc94\ud83d\udd25\u2b50\u2728\ud83c\udf89\ud83c\udf82\u2615\ud83c\udf55\ud83c\udf7a\ud83d\ude80\ud83d\udca1\u2705\u274c\u26a0\ufe0f\u2753\u2757\ud83d\udcce\ud83d\udcde\ud83d\udce6\ud83d\udd27\ud83d\udee0\ufe0f\ud83d\udcbb\ud83d\udda8\ufe0f\u2696\ufe0f\ud83d\udd52\ud83d\udcc5";
 function inputBar(){
-  return '<div id="nt"></div><div class="inp"><textarea id="txt" maxlength="4000" placeholder="Escribe tu mensaje…" title="Intro envía · Mayús+Intro salto de línea"></textarea>'+
-    '<div class="tl"><label class="ib" style="cursor:pointer" title="Adjuntar archivo (máx. 5 MB)">📎<input type="file" id="file" hidden accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.log,.csv,.zip,.doc,.docx,.xls,.xlsx"></label>'+
-    (window.MediaRecorder&&navigator.mediaDevices?'<button class="ib" id="mic" title="Grabar nota de voz">🎤</button>':'')+'<span class="fl muted" id="fn" style="flex:1;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button class="btn pri" id="go" style="padding:8px 18px">Enviar</button></div></div>'+
+  const mic=window.MediaRecorder&&navigator.mediaDevices;
+  return '<div id="nt"></div><div class="fl muted" id="fn" style="font-size:12px;margin:6px 4px 0"></div><div id="emo-p">'+[...new Intl.Segmenter('es',{granularity:'grapheme'}).segment(EMO)].map(x=>'<button type="button" data-e="'+x.segment+'">'+x.segment+'</button>').join('')+'</div>'+
+    '<div class="inp" id="inp"><label class="ic" title="Adjuntar archivo (máx. 5 MB)" style="cursor:pointer">'+IC.clip+'<input type="file" id="file" hidden accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.log,.csv,.zip,.doc,.docx,.xls,.xlsx"></label>'+
+    '<button type="button" class="ic" id="emo" title="Emojis">'+IC.smile+'</button>'+
+    '<textarea id="txt" rows="1" maxlength="4000" placeholder="Escribe un mensaje" title="Intro envía · Mayús+Intro salto de línea"></textarea>'+
+    (mic?'<button type="button" class="ic" id="mic" title="Grabar nota de voz">'+IC.mic+'</button>':'')+'<button type="button" class="ic snd" id="go" title="Enviar" style="'+(mic?'display:none':'')+'">'+IC.send+'</button></div>'+
     '<div class="rec" id="rec"><span class="rd"></span><span id="rt">0:00</span><span class="sp">Grabando nota de voz…</span><button class="btn sm" id="rc">✖ Cancelar</button><button class="btn sm pri" id="rs">➤ Enviar</button></div>';
+}
+function updSlot(){
+  const t=$('txt');if(!t)return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px';
+  const has=!!(t.value.trim()||pendFile),m=$('mic');if(m){m.style.display=has?'none':'';$('go').style.display=has?'':'none';}
 }
 /* ── Notas de voz ── */
 let rec=null;
@@ -184,7 +204,7 @@ async function recStart(){
     mr.ondataavailable=e=>{if(e.data&&e.data.size)r.ch.push(e.data);};
     mr.onstop=()=>{
       clearInterval(r.iv);st.getTracks().forEach(t=>t.stop());rec=null;
-      if($('rec'))$('rec').classList.remove('on');if($('mic'))$('mic').style.display='';
+      if($('rec'))$('rec').classList.remove('on');if($('inp'))$('inp').style.display='';updSlot();
       const dur=Date.now()-r.t0;
       if(!r.send)return;
       if(dur<1000){U.toast('Nota de voz demasiado corta','err');return;}
@@ -194,54 +214,67 @@ async function recStart(){
       f.voz=true;pendFile=f;send();
     };
     mr.start();
-    $('rec').classList.add('on');$('mic').style.display='none';$('rt').textContent='0:00';
+    $('rec').classList.add('on');$('inp').style.display='none';$('rt').textContent='0:00';
     r.iv=setInterval(()=>{const s=Math.floor((Date.now()-r.t0)/1000);$('rt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=180){r.send=true;try{mr.stop();}catch(e){}}},300);
   }catch(e){rec=null;U.toast(e.name==='NotAllowedError'?'Permite el acceso al micrófono para grabar notas de voz':'No se pudo usar el micrófono: '+e.message,'err');}
 }
 function recStop(send){if(!rec)return;rec.send=send;try{rec.mr.stop();}catch(e){}}
 function wireInput(){
-  $('go').onclick=send;
+  $('go').onclick=send;$('txt').addEventListener('input',updSlot);
+  $('emo').onclick=e=>{e.stopPropagation();$('emo-p').classList.toggle('on');};
+  $('emo-p').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const t=$('txt'),a=t.selectionStart||t.value.length,z=t.selectionEnd||a;t.value=t.value.slice(0,a)+b.dataset.e+t.value.slice(z);t.focus();t.selectionStart=t.selectionEnd=a+b.dataset.e.length;updSlot();};
   if($('mic')){$('mic').onclick=recStart;$('rc').onclick=()=>recStop(false);$('rs').onclick=()=>recStop(true);}
   $('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
   $('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
-    if(!EXT.test(f.name)){U.toast('Tipo de archivo no permitido','err');return;}if(f.size>MAXB){U.toast('Máximo 5 MB','err');return;}pendFile=f;$('fn').textContent='📎 '+f.name+' ('+fsize(f.size)+') · se enviará con el mensaje';};
+    if(!EXT.test(f.name)){U.toast('Tipo de archivo no permitido','err');return;}if(f.size>MAXB){U.toast('Máximo 5 MB','err');return;}pendFile=f;$('fn').textContent='📎 '+f.name+' ('+fsize(f.size)+') · se enviará con el mensaje';updSlot();};
 }
 document.addEventListener('click',e=>{const pv=e.target.closest('img.pv');if(pv){const m=msgs.find(x=>String(x.id)===pv.dataset.m);if(m)lightbox(m);return;}
-  if(e.target.closest('#delc')){askDel();return;}
+  if(!e.target.closest('#emo-p,#emo')){const ep=$('emo-p');if(ep)ep.classList.remove('on');}
+  if(e.target.closest('#seltog')){toggleSel();return;}
+  if(e.target.closest('#sel-no')){toggleSel(false);return;}
+  if(e.target.closest('#sel-all')){const all=convs.filter(match).map(c=>c.id);if(all.every(i=>sel.has(i)))sel.clear();else all.forEach(i=>sel.add(i));drawList();return;}
+  if(e.target.closest('#sel-del')){if(sel.size)askDel([...sel]);return;}
   const a=e.target.closest('[data-adj]');if(a){const m=msgs.find(x=>String(x.id)===a.dataset.adj);if(m)openAdj(m);}
   if(e.target.id==='older')older();
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;drawList();return;}
-  const h=e.target.closest('[data-c]');if(h)openConv(+h.dataset.c);
+  const h=e.target.closest('[data-c]');if(h){const id=+h.dataset.c;if(selMode){sel.has(id)?sel.delete(id):sel.add(id);drawList();}else openConv(id);}
   const k=e.target.closest('[data-k]');if(k)startWith(k.dataset.k);});
 
 /* ── Borrar conversación ── */
-function askDel(){
-  const c=cur();if(!conv)return;
-  let o=$('ov-bd');if(!o){o=document.createElement('div');o.className='ov';o.id='ov-bd';document.body.appendChild(o);}
-  o.innerHTML='<div class="mb" style="max-width:420px;text-align:center"><div style="font-size:34px">🗑️</div><h2 style="margin:6px 0">Borrar conversación</h2>'+
-    '<p class="muted" style="font-size:14px;line-height:1.5">Se borrarán <b>todos los mensajes, imágenes y notas de voz</b> de la conversación con <b>'+esc(c.nombre||'esta persona')+'</b>. Desaparecerá también para la otra persona y no se puede deshacer.</p>'+
-    '<div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn" id="bd-no">Cancelar</button><button class="btn bad" id="bd-si" style="background:#dc2626;color:#fff;border-color:#dc2626">Sí, borrar</button></div></div>';
-  U.openOv('ov-bd');$('bd-no').onclick=()=>U.closeOv('ov-bd');$('bd-si').onclick=doDel;
+let selMode=false,sel=new Set();
+function toggleSel(on){
+  selMode=on===undefined?!selMode:on;if(!selMode)sel.clear();
+  document.body.classList.toggle('selm',selMode);const t=$('seltog');if(t)t.classList.toggle('on',selMode);
+  drawList();
 }
-async function doDel(){
-  const id=conv,b=$('bd-si');b.disabled=true;b.textContent='Borrando…';
+function askDel(ids){
+  let o=$('ov-bd');if(!o){o=document.createElement('div');o.className='ov';o.id='ov-bd';document.body.appendChild(o);}
+  const one=ids.length===1,c=convs.find(x=>x.id===ids[0])||{};
+  o.innerHTML='<div class="mb" style="max-width:420px;text-align:center"><div style="font-size:34px">🗑️</div><h2 style="margin:6px 0">Borrar '+(one?'conversación':ids.length+' conversaciones')+'</h2>'+
+    '<p class="muted" style="font-size:14px;line-height:1.5">Se borrarán <b>todos los mensajes, imágenes y notas de voz</b> '+(one?'de la conversación con <b>'+esc(c.nombre||'esta persona')+'</b>':'de las '+ids.length+' conversaciones seleccionadas')+'. Desaparecerá también para la otra persona y no se puede deshacer.</p>'+
+    '<div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn" id="bd-no">Cancelar</button><button class="btn bad" id="bd-si" style="background:#dc2626;color:#fff;border-color:#dc2626">Sí, borrar</button></div></div>';
+  U.openOv('ov-bd');$('bd-no').onclick=()=>U.closeOv('ov-bd');$('bd-si').onclick=()=>doDel(ids);
+}
+async function doDel(ids){
+  const b=$('bd-si');b.disabled=true;b.textContent='Borrando…';let warn='',ok=0;
   try{
-    let paths=[];try{paths=(await A.rest('chat_mensajes?conv_id=eq.'+id+'&adj_path=not.is.null&select=adj_path')||[]).map(x=>x.adj_path);}catch(e){}
-    let warn='';
-    if(paths.length){
-      try{const tk=await A.token();
-        for(let i=0;i<paths.length;i+=100){
-          const r=await fetch(A.CFG.url+'/storage/v1/object/chat',{method:'DELETE',headers:{apikey:A.CFG.key,Authorization:'Bearer '+(tk||A.CFG.key),'Content-Type':'application/json'},body:JSON.stringify({prefixes:paths.slice(i,i+100)})});
-          if(!r.ok)throw new Error('storage '+r.status);}
-      }catch(e){warn=' (algunos archivos no se pudieron borrar del almacén)';}
+    for(const id of ids){
+      let paths=[];try{paths=(await A.rest('chat_mensajes?conv_id=eq.'+id+'&adj_path=not.is.null&select=adj_path')||[]).map(x=>x.adj_path);}catch(e){}
+      if(paths.length){
+        try{const tk=await A.token();
+          for(let i=0;i<paths.length;i+=100){
+            const r=await fetch(A.CFG.url+'/storage/v1/object/chat',{method:'DELETE',headers:{apikey:A.CFG.key,Authorization:'Bearer '+(tk||A.CFG.key),'Content-Type':'application/json'},body:JSON.stringify({prefixes:paths.slice(i,i+100)})});
+            if(!r.ok)throw new Error('storage '+r.status);}
+        }catch(e){warn=' (algunos archivos no se pudieron borrar del almacén)';}
+      }
+      await A.rpc('chat_borrar',{p_conv:id});ok++;paths.forEach(x=>delete urlc[x]);
+      if(conv===id)resetPane();
     }
-    await A.rpc('chat_borrar',{p_conv:id});
-    paths.forEach(x=>delete urlc[x]);
-    U.closeOv('ov-bd');resetPane();await loadConvs();U.toast('Conversación borrada'+warn,warn?'err':'ok');
+    U.closeOv('ov-bd');toggleSel(false);await loadConvs();U.toast((ok===1?'Conversación borrada':ok+' conversaciones borradas')+warn,warn?'err':'ok');
   }catch(e){U.toast(e.message,'err');b.disabled=false;b.textContent='Sí, borrar';}
 }
 function resetPane(){
-  conv=null;msgs=[];pendFile=null;if(rec)recStop(false);
+  conv=null;msgs=[];pendFile=null;if(rec)recStop(false);if($('wcl'))$('wcl').innerHTML='';
   $('pane').innerHTML='<div class="muted" style="padding:40px 10px;text-align:center">Elige una conversación o un contacto.</div>';
   if(NARROW()){$('pane').style.display='none';$('colL').style.display='';}
 }
@@ -254,13 +287,15 @@ function drawList(){
   let h='';
   if(tab==='conv'){
     const items=convs.filter(match);
-    h=items.map(c=>'<div class="hi'+(conv===c.id?' on':'')+'" data-c="'+c.id+'"><b>'+(c.sin_leer?'<span class="dot"></span>':'')+'<span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre)+'</b>'+
+    h=items.map(c=>'<div class="hi'+(conv===c.id&&!selMode?' on':'')+(sel.has(c.id)?' sel':'')+'" data-c="'+c.id+'"><span class="ck"></span><b>'+(c.sin_leer?'<span class="dot"></span>':'')+'<span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre)+'</b>'+
       '<div class="r">'+esc(sub(c))+'</div><div class="u">'+(c.mio?'Tú: ':'')+esc(c.ultimo_texto||'')+'</div></div>').join('')||'<div class="muted" style="padding:16px;font-size:13px">'+(staff?'Aún no hay conversaciones. Abre una desde «Contactos».':'Aún no tienes conversaciones. Mira quién está en línea en «Personal en línea».')+'</div>';
   }else{
     const items=cts.filter(match);
     h=items.map(c=>'<div class="hi" data-k="'+c.id+'"><b><span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre)+'</b><div class="r">'+esc(sub(c))+'</div></div>').join('')||'<div class="muted" style="padding:16px;font-size:13px">'+(staff?'No hay contactos.':'Ahora mismo no hay nadie del personal en línea. Vuelve a probar en un momento o abre una incidencia.')+'</div>';
   }
   l.innerHTML=h;
+  const st=$('seltog');if(st)st.style.display=tab==='conv'&&convs.length?'':'none';
+  const sbar=$('selbar');if(sbar){sbar.classList.toggle('on',selMode&&tab==='conv');$('sel-n').textContent=sel.size+' seleccionada'+(sel.size===1?'':'s');$('sel-del').disabled=!sel.size;}
   const n=convs.filter(c=>c.sin_leer).length;if($('cnt'))$('cnt').textContent=n?n+' sin leer':'';
 }
 async function loadConvs(){
@@ -268,19 +303,20 @@ async function loadConvs(){
   try{const r=await A.rpc('chat_conversaciones')||[];
     if(loaded&&r.some(c=>c.sin_leer&&c.id!==conv&&prev.get(c.id)!==c.updated_at))U.drop();
     convs=r;loaded=true;}catch(e){if(!loaded)U.toast('No se pudo cargar el chat: '+e.message+' (¿has ejecutado supabase_chat2.sql?)','err');}
+  [...sel].forEach(i=>{if(!convs.some(c=>c.id===i))sel.delete(i);});
   if(conv&&loaded&&!convs.some(c=>c.id===conv)){resetPane();U.toast('Esta conversación ha sido borrada','err');}
   if(conv&&$('hd')){const c=cur();$('hd').innerHTML=headHTML(c);applyWrite();}
   drawList();
 }
 async function loadContacts(){try{cts=await A.rpc('chat_contactos')||[];}catch(e){cts=[];}if(tab==='ct')drawList();}
-function headHTML(c){return '<button class="wb" id="delc" title="Borrar conversación" aria-label="Borrar conversación" style="order:2;margin-left:8px;flex:none">🗑</button><div style="flex:1"><b><span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre||'')+'</b><div class="muted" style="font-size:12px">'+esc(sub(c))+(staff&&c.email?(sub(c)?' · ':'')+esc(c.email):'')+' · '+(c.en_linea?'en línea':'fuera de línea')+'</div></div>';}
+function headHTML(c){return '<div style="flex:1;min-width:0"><b><span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre||'')+'</b><div class="muted" style="font-size:12px">'+esc(sub(c))+(staff&&c.email?(sub(c)?' · ':'')+esc(c.email):'')+' · '+(c.en_linea?'en línea':'fuera de línea')+'</div></div>';}
 async function startWith(id){
   try{const cid=await A.rpc('chat_abrir',{p_otro:id});await loadConvs();tab='conv';await openConv(+cid);}catch(e){U.toast(e.message,'err');}
 }
 async function openConv(id){
   if(rec)recStop(false);conv=id;pendFile=null;const c=cur();
-  $('pane').innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+(NARROW()?'<button class="btn sm" id="bk">← Conversaciones</button>':'')+'<div id="hd" style="flex:1;display:flex">'+headHTML(c)+'</div></div><div class="cht"><div class="box" id="box"></div>'+inputBar()+'</div>';
-  if(NARROW()){$('colL').style.display='none';$('pane').style.display='';window.scrollTo(0,0);$('bk').onclick=()=>{if(rec)recStop(false);conv=null;msgs=[];$('pane').style.display='none';$('colL').style.display='';drawList();};}
+  $('pane').innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+(EMB?'<button class="wb" id="bk" title="Volver a conversaciones" aria-label="Volver"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>':'')+'<div id="hd" style="flex:1;display:flex;min-width:0">'+headHTML(c)+'</div></div><div class="cht"><div class="box" id="box"></div>'+inputBar()+'</div>';
+  if(NARROW()){if(!EMB)$('wcl').innerHTML='<button class="wb" id="bk" title="Volver a conversaciones" aria-label="Volver"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>';$('colL').style.display='none';$('pane').style.display='';window.scrollTo(0,0);$('bk').onclick=()=>{if(rec)recStop(false);conv=null;msgs=[];if($('wcl'))$('wcl').innerHTML='';$('pane').style.display='none';$('colL').style.display='';drawList();};}
   wireInput();applyWrite();
   try{await fetchMsgs(id,true);}catch(e){U.toast('No se pudo cargar: '+e.message,'err');}
   paint();drawList();A.rpc('chat_marcar_visto',{p_conv:id}).then(loadConvs).catch(()=>{});
@@ -290,7 +326,7 @@ async function openConv(id){
   me=await A.guard({roles:PortalRoles.ALL});staff=PortalRoles.isStaff(me);
   U.header({title:'GRUPO EPELSA',sub:'Ayuda · Chat',icon:'💬',me,back:true});
   A.rpc('portal_latido').catch(()=>{});
-  $('root').innerHTML=(EMB?'':'<div class="wc"><button class="wb" id="minb" title="Minimizar (volver a la ventana pequeña)" aria-label="Minimizar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 11h10"/></svg></button><button class="wb x" id="xb" title="Cerrar el chat" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div>')+'<div class="sp2"><div id="colL"><div class="tabs"><button class="btn sm on" data-tab="conv">💬 Conversaciones <span id="cnt" class="muted"></span></button><button class="btn sm" data-tab="ct">'+(staff?'👥 Contactos':'🟢 Personal en línea')+'</button></div>'+
+  $('root').innerHTML=(EMB?'':'<div class="wc"><span id="wcl" style="margin-right:auto"></span><button class="wb" id="minb" title="Minimizar (volver a la ventana pequeña)" aria-label="Minimizar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 11h10"/></svg></button><button class="wb x" id="xb" title="Cerrar el chat" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div>')+'<div class="sp2"><div id="colL"><div class="tabs"><button class="btn sm on" data-tab="conv">💬 Conversaciones <span id="cnt" class="muted"></span></button><button class="btn sm" data-tab="ct">'+(staff?'👥 Contactos':'🟢 Personal en línea')+'</button><button class="wb" id="seltog" title="Borrar conversaciones…" aria-label="Borrar conversaciones" style="display:none">🗑</button></div>'+
     '<input id="hq" placeholder="Buscar…" style="width:100%;margin-bottom:8px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)"><div class="lst" id="lst"></div></div>'+
     '<div id="pane"><div class="muted" style="padding:40px 10px;text-align:center">'+(staff?'Elige una conversación o un contacto.':'👋 Elige a alguien del personal que esté en línea para escribirle.<br>Si tu consulta necesita seguimiento, <a href="incidencias.html?nueva=1">abre una incidencia</a>.')+'</div></div></div>';
   if($('xb'))$('xb').onclick=()=>{location.href='index.html';};
