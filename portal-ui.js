@@ -60,8 +60,8 @@ function drawRing(cur){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-13f',
-  appVersion:'2.7.1',
+  version:'2026-12-13g',
+  appVersion:'2.7.2',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -159,11 +159,12 @@ const UI={
     ['click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{try{if(UI._ac&&UI._ac.state==='suspended')UI._ac.resume();else if(!UI._ac&&UI.soundOn()){const C=window.AudioContext||window.webkitAudioContext;if(C)UI._ac=new C();}}catch(e){}},{once:true,capture:true}));
     const setN=(n,silent)=>{if(!silent&&n>last&&!w.classList.contains('open'))UI.drop();last=n;const e=document.getElementById('hlp-n');e.textContent=n>9?'9+':n;e.style.display=n>0&&!w.classList.contains('open')?'flex':'none';};
     const toggle=open=>{w.classList.toggle('open',open);if(open){fr.src='ayuda.html?embed=1';setN(0);}else{fr.src='about:blank';poll(true);}};
-    b.onclick=()=>toggle(!w.classList.contains('open'));document.getElementById('hlp-x').onclick=()=>toggle(false);
+    const mob=()=>window.matchMedia('(max-width:600px)').matches;   // en móvil el chat siempre va a pantalla completa
+    b.onclick=()=>{if(mob()){location.href='ayuda.html';return;}toggle(!w.classList.contains('open'));};document.getElementById('hlp-x').onclick=()=>toggle(false);
     const poll=async(silent)=>{if(document.hidden||w.classList.contains('open'))return;
       try{setN(+(await PortalAuth.rpc('chat_nuevas'))||0,silent);}catch(e){}};
     poll(true);setInterval(()=>poll(),30000);
-    try{if(localStorage.getItem('hlp_reopen')==='1'){localStorage.removeItem('hlp_reopen');toggle(true);}}catch(e){}
+    try{if(localStorage.getItem('hlp_reopen')==='1'){localStorage.removeItem('hlp_reopen');if(!mob())toggle(true);}}catch(e){}
   },
   fmtDate(s){if(!s)return '—';const d=new Date(s);if(isNaN(d))return String(s);
     return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});},
