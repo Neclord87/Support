@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Incidencias · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-13b">
+<link rel="stylesheet" href="portal.css?v=2026-12-13c">
 <style>
 .msg-i{border-radius:12px;padding:10px 13px;margin-bottom:9px;max-width:92%}
 .msg-i.mine{background:var(--blight);margin-left:auto;border:1px solid var(--bdr)}
@@ -29,6 +29,10 @@ tr.row.unr td b{font-weight:800;color:var(--navy,inherit)}
 .att a{border:1px solid var(--bdr);background:var(--surf);border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer;text-decoration:none;color:var(--txt,inherit)}
 .att a:hover{border-color:var(--blue)}
 .fl{font-size:12px;color:var(--muted);margin-top:4px}
+.mark{background:var(--blight)!important;font-weight:700;font-size:12px;letter-spacing:.3px}
+@keyframes blk{0%,100%{background:transparent}50%{background:rgba(245,158,11,.30)}}
+tr.row.blink td{animation:blk 1.3s ease-in-out infinite}
+tr.row.blink td:first-child{box-shadow:inset 4px 0 0 #f59e0b}
 .who{font-size:12.5px;white-space:nowrap}.who.me{font-weight:700;color:var(--blue)}.who.free{color:var(--muted);font-style:italic}
 .asg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .hist{font-size:12px;color:var(--muted);margin:8px 0 2px}.hist summary{cursor:pointer;font-weight:600}.hist div{padding:2px 0 2px 12px;border-left:2px solid var(--bdr);margin-left:4px}
@@ -78,8 +82,8 @@ body.dark .badge.p-baja{background:#14532d;color:#bbf7d0}body.dark .badge.p-norm
 <div class="ov" id="ov-h"><div class="mb" id="h-body"></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-13b"></script>
-<script src="portal-ui.js?v=2026-12-13b"></script>
+<script src="portal-roles.js?v=2026-12-13c"></script>
+<script src="portal-ui.js?v=2026-12-13c"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let unread=new Set(), me=null, personal=[], rows=[], filt=(['open','done','all','mine','minedone','free'].find(x=>x===new URLSearchParams(location.search).get('f'))||'open'), admin=false, edit=false, cur=null, myRmas=[];
@@ -138,6 +142,10 @@ function prio(r){
   const d=Math.round((d0(ref)-d0(new Date(r.created_at)))/864e5);
   return d<=0?'Baja':d===1?'Normal':d===2?'Alta':'Crítica';
 }
+const seenKey=()=>'inc_seen_'+(me&&me.id);
+function seenMap(){try{return JSON.parse(localStorage.getItem(seenKey())||'{}');}catch(e){return {};}}
+function markSeen(r){if(!r||!r.asignado_a)return;try{const m=seenMap();m[r.id]=r.asignado_at||'1';localStorage.setItem(seenKey(),JSON.stringify(m));}catch(e){}}
+const isNew=(r,m)=>mineOpen(r)&&m[r.id]!==(r.asignado_at||'1');
 let sortby='estado', delMode=false, owner=false;
 const PRI_ORD={'Crítica':0,Alta:1,Normal:2,Baja:3};
 
@@ -154,12 +162,17 @@ function render(){
   const q=$('q').value.trim().toLowerCase().replace(/^#/,'');
   const list=sorted(rows.filter(r=>(!admin||inF(r,filt))&&(!q||[r.id,r.asunto,r.rma_id,r.user_email,r.distribuidor,r.modelo,r.num_serie,r.categoria].some(v=>String(v||'').toLowerCase().includes(q)))));
   const cols=7+(admin?2:0)+(delMode?1:0);
-  $('thr').innerHTML='<th>Nº</th><th>Fecha</th><th>Asunto</th>'+(admin?'<th>Distribuidor</th>':'')+'<th>Modelo</th>'+(admin?'<th>Prioridad</th>':'')+'<th>'+(admin?'Responsable':'Atendida por')+'</th><th>Estado</th><th>Actualizada</th>'+(delMode?'<th></th>':'');
-  let html='',last=null;
-  list.forEach(r=>{
-    if(admin&&sortby==='estado'&&r.estado!==last){last=r.estado;const n=list.filter(x=>x.estado===r.estado).length;
+  $('thr').innerHTML='<th>Nº</th><th>Fecha</th><th>Asunto</th>'+(admin?'<th>Distribuidor</th>':'')+'<th>Modelo</th>'+(admin?'<th>Prioridad</th>':'')+'<th>'+(admin?'Asignado a':'Atendida por')+'</th><th>Estado</th><th>Actualizada</th>'+(delMode?'<th></th>':'');
+  let html='',last=null;const sm=seenMap();
+  const top=admin?list.filter(mineOpen):[];
+  const rest=admin?list.filter(r=>!mineOpen(r)):list;
+  const rowH=r=>{
+    return '<tr class="row'+(isOpen(r)?'':' res')+(unread.has(+r.id)?' unr':'')+(isNew(r,sm)?' blink':'')+'" data-id="'+r.id+'">';};
+  if(top.length&&filt!=='mine')html+='<tr class="grp"><td colspan="'+cols+'" class="mark">📌 ASIGNADAS A TI · '+top.length+(top.some(r=>isNew(r,sm))?' · <span style="color:#b45309">hay nuevas sin abrir</span>':'')+'</td></tr>';
+  top.concat(rest).forEach(r=>{
+    if(admin&&sortby==='estado'&&!mineOpen(r)&&r.estado!==last){last=r.estado;const n=rest.filter(x=>x.estado===r.estado).length;
       html+='<tr class="grp"><td colspan="'+cols+'" style="background:var(--surf);font-weight:700;font-size:12px;letter-spacing:.3px"><span class="badge '+EB[r.estado]+'">'+EI[r.estado]+esc(ELBL[r.estado]||r.estado)+'</span> <span class="muted">'+n+'</span></td></tr>';}
-    html+='<tr class="row'+(isOpen(r)?'':' res')+(unread.has(+r.id)?' unr':'')+'" data-id="'+r.id+'"><td class="mono">#'+r.id+'</td><td>'+U.fmtDate(r.created_at)+'</td><td><b>'+esc(r.asunto)+'</b>'+(r.reabierta_de?' <span class="badge b-amb" style="margin-left:6px">🔁 Reabierta de #'+r.reabierta_de+'</span>':'')+(unread.has(+r.id)?' <span class="badge b-warn" style="margin-left:6px">💬 Nueva respuesta</span>':'')+'<div class="muted" style="font-size:12px">'+esc(r.categoria||'')+(r.num_serie?' · S/N '+esc(r.num_serie):'')+(r.rma_id?' · 📦 '+esc(r.rma_id):'')+'</div></td>'+
+    html+=rowH(r)+'<td class="mono">#'+r.id+'</td><td>'+U.fmtDate(r.created_at)+'</td><td><b>'+esc(r.asunto)+'</b>'+(r.reabierta_de?' <span class="badge b-amb" style="margin-left:6px">🔁 Reabierta de #'+r.reabierta_de+'</span>':'')+(unread.has(+r.id)?' <span class="badge b-warn" style="margin-left:6px">💬 Nueva respuesta</span>':'')+'<div class="muted" style="font-size:12px">'+esc(r.categoria||'')+(r.num_serie?' · S/N '+esc(r.num_serie):'')+(r.rma_id?' · 📦 '+esc(r.rma_id):'')+'</div></td>'+
       (admin?'<td>'+esc(r.distribuidor||'—')+'<div class="muted" style="font-size:12px">'+esc(r.user_email||'')+'</div></td>':'')+
       '<td>'+esc(r.modelo||'—')+'</td>'+(admin?'<td><span class="badge '+PB[prio(r)]+'">'+prio(r)+'</span></td>':'')+'<td>'+whoCell(r)+'</td>'+
       '<td><span class="badge '+EB[r.estado]+'">'+EI[r.estado]+r.estado+'</span></td><td class="muted">'+U.fmtDT(r.updated_at)+'</td>'+(delMode?'<td><button class="btn sm bad" data-del="'+r.id+'" title="Eliminar">🗑</button></td>':'')+'</tr>';
@@ -174,7 +187,7 @@ function canUserReply(r,msgs){
   return v.length>0&&!!v[v.length-1].es_admin;
 }
 async function openDetail(id){
-  const r=rows.find(x=>x.id==id);if(!r)return;cur=r;
+  const r=rows.find(x=>x.id==id);if(!r)return;cur=r;if(mineOpen(r)){markSeen(r);render();}
   let msgs=[],atts=[];
   try{msgs=await A.rest('incidencia_msgs?incidencia_id=eq.'+id+'&select=*&order=created_at.asc')||[];}catch(e){U.toast(e.message,'err');}
   try{atts=await A.rest('incidencia_adjuntos?incidencia_id=eq.'+id+'&select=*&order=created_at.asc')||[];}catch(e){atts=[];}
@@ -199,7 +212,7 @@ async function openDetail(id){
     '<div class="kv"><b>Creada</b><span>'+U.fmtDT(r.created_at)+'</span>'+(admin?'<b>Usuario</b><span>'+esc(r.user_email||'')+(r.distribuidor?' · '+esc(r.distribuidor):'')+'</span>':'')+
     '<b>Categoría</b><span>'+esc(r.categoria||'—')+'</span>'+
     (admin?'<b>Prioridad</b><span><span class="badge '+PB[prio(r)]+'">'+prio(r)+'</span> <span class="muted" style="font-size:11px">(automática por antigüedad)</span></span>':'')+
-    '<b>'+(closed?'Atendida por':'Responsable')+'</b><span>'+whoCell(r)+(r.asignado_at&&r.asignado_nombre?' <span class="muted" style="font-size:11px">desde '+U.fmtDT(r.asignado_at)+'</span>':'')+assignBox(r,closed)+'</span>'+
+    '<b>'+(closed?'Atendida por':'Asignado a')+'</b><span>'+whoCell(r)+(r.asignado_at&&r.asignado_nombre?' <span class="muted" style="font-size:11px">desde '+U.fmtDT(r.asignado_at)+'</span>':'')+assignBox(r,closed)+'</span>'+
     (closed?'<b>Resuelta por</b><span>'+(r.cerrado_nombre?esc(r.cerrado_nombre)+(r.cerrado_at?' · '+U.fmtDT(r.cerrado_at):''):'—')+'</span>':'')+
     '<b>Modelo</b><span>'+esc(r.modelo||'—')+'</span><b>Nº de serie</b><span class="mono">'+esc(r.num_serie||'—')+'</span>'+
     (r.reabierta_de?'<b>Origen</b><span>🔁 Reabierta de la incidencia '+(admin||rows.some(x=>x.id===r.reabierta_de)?'<a class="rmal" id="d-orig">#'+r.reabierta_de+'</a>':'#'+r.reabierta_de)+'</span>':'')+

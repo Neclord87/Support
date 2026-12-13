@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-13b">
+<link rel="stylesheet" href="portal.css?v=2026-12-13c">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -50,8 +50,8 @@ body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body
 <main class="wrap"><div class="card" style="padding:16px" id="root"></div></main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-13b"></script>
-<script src="portal-ui.js?v=2026-12-13b"></script>
+<script src="portal-roles.js?v=2026-12-13c"></script>
+<script src="portal-ui.js?v=2026-12-13c"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
@@ -284,9 +284,13 @@ async function openConv(id){
   me=await A.guard({roles:PortalRoles.ALL});staff=PortalRoles.isStaff(me);
   U.header({title:'GRUPO EPELSA',sub:'Ayuda · Chat',icon:'💬',me,back:true});
   A.rpc('portal_latido').catch(()=>{});
-  $('root').innerHTML='<div class="sp2"><div id="colL"><div class="tabs"><button class="btn sm on" data-tab="conv">💬 Conversaciones <span id="cnt" class="muted"></span></button><button class="btn sm" data-tab="ct">'+(staff?'👥 Contactos':'🟢 Personal en línea')+'</button></div>'+
+  $('root').innerHTML=(EMB?'':'<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn sm" id="minb" title="Volver a la ventana pequeña de chat">⤡ Minimizar chat</button></div>')+'<div class="sp2"><div id="colL"><div class="tabs"><button class="btn sm on" data-tab="conv">💬 Conversaciones <span id="cnt" class="muted"></span></button><button class="btn sm" data-tab="ct">'+(staff?'👥 Contactos':'🟢 Personal en línea')+'</button></div>'+
     '<input id="hq" placeholder="Buscar…" style="width:100%;margin-bottom:8px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)"><div class="lst" id="lst"></div></div>'+
     '<div id="pane"><div class="muted" style="padding:40px 10px;text-align:center">'+(staff?'Elige una conversación o un contacto.':'👋 Elige a alguien del personal que esté en línea para escribirle.<br>Si tu consulta necesita seguimiento, <a href="incidencias.html?nueva=1">abre una incidencia</a>.')+'</div></div></div>';
+  if($('minb'))$('minb').onclick=()=>{let ref='';try{ref=document.referrer;}catch(e){}
+    let ok=false;try{ok=ref&&new URL(ref).origin===location.origin&&!/ayuda\.html/.test(ref);}catch(e){}
+    try{localStorage.setItem('hlp_reopen','1');}catch(e){}
+    location.href=ok?ref:'index.html';};
   $('hq').oninput=()=>{q=$('hq').value.trim().toLowerCase();drawList();};
   if(EMB)$('pane').style.display='none';
   await Promise.all([loadConvs(),loadContacts()]);

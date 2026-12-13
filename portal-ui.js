@@ -60,8 +60,8 @@ function drawRing(cur){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-13b',
-  appVersion:'2.6.3',
+  version:'2026-12-13c',
+  appVersion:'2.6.6',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -163,6 +163,7 @@ const UI={
     const poll=async(silent)=>{if(document.hidden||w.classList.contains('open'))return;
       try{setN(+(await PortalAuth.rpc('chat_nuevas'))||0,silent);}catch(e){}};
     poll(true);setInterval(()=>poll(),30000);
+    try{if(localStorage.getItem('hlp_reopen')==='1'){localStorage.removeItem('hlp_reopen');toggle(true);}}catch(e){}
   },
   fmtDate(s){if(!s)return '—';const d=new Date(s);if(isNaN(d))return String(s);
     return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});},
