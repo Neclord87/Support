@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-13g">
+<link rel="stylesheet" href="portal.css?v=2026-12-13h">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -37,7 +37,7 @@
 .ic.snd{background:var(--blue);color:#fff}.ic.snd:hover{filter:brightness(1.1);background:var(--blue);color:#fff}
 #emo-p{display:none;position:absolute;left:0;right:0;bottom:64px;max-height:190px;overflow-y:auto;background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);grid-template-columns:repeat(8,1fr);gap:2px;z-index:5}
 #emo-p.on{display:grid}#emo-p button{border:0;background:transparent;font-size:22px;padding:4px 0;cursor:pointer;border-radius:8px}#emo-p button:hover{background:var(--blight)}
-.tabs .wb{flex:none}
+.tabs .wb{flex:none}.tabs [data-tab]{white-space:nowrap;padding-left:8px;padding-right:8px}@media(max-width:600px){.tabs [data-tab]{font-size:12px}}
 .hi{position:relative}.hi .ck{display:none;float:right;width:20px;height:20px;border:2px solid var(--bdr);border-radius:6px;background:var(--surf);margin-left:8px}
 body.selm .hi .ck{display:block}body.selm .hi.sel{background:var(--blight)}body.selm .hi.sel .ck{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 3px var(--surf)}
 #selbar{position:fixed;right:14px;bottom:14px;z-index:60;display:none;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:8px 10px;box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:13px}
@@ -65,11 +65,13 @@ body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body
 <div id="toast"></div>
 <div id="selbar"><span id="sel-n">0 seleccionadas</span><button class="btn sm" id="sel-all">Todas</button><button class="btn sm" id="sel-no">Cancelar</button><button class="btn sm" id="sel-del" style="background:#dc2626;color:#fff;border-color:#dc2626">🗑 Eliminar</button></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-13g"></script>
-<script src="portal-ui.js?v=2026-12-13g"></script>
+<script src="portal-roles.js?v=2026-12-13h"></script>
+<script src="portal-ui.js?v=2026-12-13h"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
+const ISMOB=()=>!EMB&&window.matchMedia('(max-width:600px)').matches;   // móvil: chat siempre a pantalla completa
+function closeChat(){let ref='',ok=false;try{ref=document.referrer;ok=ref&&new URL(ref).origin===location.origin&&!/ayuda\.html/.test(ref);}catch(e){}location.href=ok?ref:'index.html';}
 const NARROW=()=>EMB||window.matchMedia('(max-width:800px)').matches;   // móvil: lista y conversación van en pantallas separadas
 let me=null,staff=false,conv=null,msgs=[],convs=[],cts=[],tab='conv',q='',timer=null,lastId=0,firstId=0,more=false,busy=false,pendFile=null,loaded=false;
 const MAXB=5*1024*1024,EXT=/\.(png|jpe?g|gif|webp|pdf|txt|log|csv|zip|docx?|xlsx?)$/i;
@@ -230,6 +232,7 @@ function wireInput(){
 }
 document.addEventListener('click',e=>{const pv=e.target.closest('img.pv');if(pv){const m=msgs.find(x=>String(x.id)===pv.dataset.m);if(m)lightbox(m);return;}
   if(!e.target.closest('#emo-p,#emo')){const ep=$('emo-p');if(ep)ep.classList.remove('on');}
+  if(e.target.closest('#xbm')){closeChat();return;}
   if(e.target.closest('#seltog')){toggleSel();return;}
   if(e.target.closest('#sel-no')){toggleSel(false);return;}
   if(e.target.closest('#sel-all')){const all=convs.filter(match).map(c=>c.id);if(all.every(i=>sel.has(i)))sel.clear();else all.forEach(i=>sel.add(i));drawList();return;}
@@ -315,8 +318,8 @@ async function startWith(id){
 }
 async function openConv(id){
   if(rec)recStop(false);conv=id;pendFile=null;const c=cur();
-  $('pane').innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+(EMB?'<button class="wb" id="bk" title="Volver a conversaciones" aria-label="Volver"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>':'')+'<div id="hd" style="flex:1;display:flex;min-width:0">'+headHTML(c)+'</div></div><div class="cht"><div class="box" id="box"></div>'+inputBar()+'</div>';
-  if(NARROW()){if(!EMB)$('wcl').innerHTML='<button class="wb" id="bk" title="Volver a conversaciones" aria-label="Volver"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>';$('colL').style.display='none';$('pane').style.display='';window.scrollTo(0,0);$('bk').onclick=()=>{if(rec)recStop(false);conv=null;msgs=[];if($('wcl'))$('wcl').innerHTML='';$('pane').style.display='none';$('colL').style.display='';drawList();};}
+  $('pane').innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+(EMB||ISMOB()?'<button class="wb" id="bk" title="Volver a conversaciones" aria-label="Volver"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>':'')+'<div id="hd" style="flex:1;display:flex;min-width:0">'+headHTML(c)+'</div>'+(ISMOB()?'<button class="wb x" id="xbm" title="Cerrar el chat" aria-label="Cerrar" style="flex:none"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button>':'')+'</div><div class="cht"><div class="box" id="box"></div>'+inputBar()+'</div>';
+  if(NARROW()){if(!EMB&&!ISMOB())$('wcl').innerHTML='<button class="wb" id="bk" title="Volver a conversaciones" aria-label="Volver"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>';$('colL').style.display='none';$('pane').style.display='';window.scrollTo(0,0);$('bk').onclick=()=>{if(rec)recStop(false);conv=null;msgs=[];if($('wcl'))$('wcl').innerHTML='';$('pane').style.display='none';$('colL').style.display='';drawList();};}
   wireInput();applyWrite();
   try{await fetchMsgs(id,true);}catch(e){U.toast('No se pudo cargar: '+e.message,'err');}
   paint();drawList();A.rpc('chat_marcar_visto',{p_conv:id}).then(loadConvs).catch(()=>{});
@@ -326,14 +329,10 @@ async function openConv(id){
   me=await A.guard({roles:PortalRoles.ALL});staff=PortalRoles.isStaff(me);
   U.header({title:'GRUPO EPELSA',sub:'Ayuda · Chat',icon:'💬',me,back:true});
   A.rpc('portal_latido').catch(()=>{});
-  $('root').innerHTML=(EMB?'':'<div class="wc"><span id="wcl" style="margin-right:auto"></span><button class="wb" id="minb" title="Minimizar (volver a la ventana pequeña)" aria-label="Minimizar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 11h10"/></svg></button><button class="wb x" id="xb" title="Cerrar el chat" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div>')+'<div class="sp2"><div id="colL"><div class="tabs"><button class="btn sm on" data-tab="conv">💬 Conversaciones <span id="cnt" class="muted"></span></button><button class="btn sm" data-tab="ct">'+(staff?'👥 Contactos':'🟢 Personal en línea')+'</button><button class="wb" id="seltog" title="Borrar conversaciones…" aria-label="Borrar conversaciones" style="display:none">🗑</button></div>'+
+  $('root').innerHTML=(EMB||ISMOB()?'':'<div class="wc"><span id="wcl" style="margin-right:auto"></span><button class="wb" id="minb" title="Minimizar (volver a la ventana pequeña)" aria-label="Minimizar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 11h10"/></svg></button><button class="wb x" id="xb" title="Cerrar el chat" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div>')+'<div class="sp2"><div id="colL"><div class="tabs"><button class="btn sm on" data-tab="conv">💬 Conversaciones <span id="cnt" class="muted"></span></button><button class="btn sm" data-tab="ct">'+(staff?'👥 Contactos':'🟢 Personal en línea')+'</button><button class="wb" id="seltog" title="Borrar conversaciones…" aria-label="Borrar conversaciones" style="display:none">🗑</button>'+(ISMOB()?'<button class="wb x" id="xbm" title="Cerrar el chat" aria-label="Cerrar" style="flex:none"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button>':'')+'</div>'+
     '<input id="hq" placeholder="Buscar…" style="width:100%;margin-bottom:8px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)"><div class="lst" id="lst"></div></div>'+
     '<div id="pane"><div class="muted" style="padding:40px 10px;text-align:center">'+(staff?'Elige una conversación o un contacto.':'👋 Elige a alguien del personal que esté en línea para escribirle.<br>Si tu consulta necesita seguimiento, <a href="incidencias.html?nueva=1">abre una incidencia</a>.')+'</div></div></div>';
-  const MOB=window.matchMedia('(max-width:600px)').matches;
-  if(MOB&&$('minb'))$('minb').remove();
-  if($('xb'))$('xb').onclick=()=>{if(!MOB){location.href='index.html';return;}
-    let ref='',ok=false;try{ref=document.referrer;ok=ref&&new URL(ref).origin===location.origin&&!/ayuda\.html/.test(ref);}catch(e){}
-    location.href=ok?ref:'index.html';};
+  if($('xb'))$('xb').onclick=()=>{location.href='index.html';};
   if($('minb'))$('minb').onclick=()=>{let ref='';try{ref=document.referrer;}catch(e){}
     let ok=false;try{ok=ref&&new URL(ref).origin===location.origin&&!/ayuda\.html/.test(ref);}catch(e){}
     try{localStorage.setItem('hlp_reopen','1');}catch(e){}
