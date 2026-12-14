@@ -79,8 +79,13 @@ td{padding:8px 12px;vertical-align:middle}
 .color-dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex-shrink:0;border:2px solid rgba(0,0,0,.12)}
 /* CALENDAR */
 .cal-wrap{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
-.cal-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bdr);gap:8px;flex-wrap:wrap}
-.cal-header h2{font-size:15px;font-weight:700;flex:1;text-align:center}
+.cal-header{display:flex;align-items:center;justify-content:center;padding:12px 16px;border-bottom:1px solid var(--bdr);gap:10px 14px;flex-wrap:wrap;position:relative}
+.cal-header h2{font-size:16px;font-weight:700;text-align:center;margin:0;min-width:150px;text-transform:capitalize}
+.cal-nv{display:flex;align-items:center;justify-content:center;gap:10px;flex:0 1 auto;min-width:0}
+.cal-nav.ar{width:38px;height:36px;padding:0;font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.cal-flt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(min-width:700px){.cal-header #cal-view-sel{position:absolute;right:16px;top:50%;transform:translateY(-50%)}}
+@media(max-width:600px){.cal-flt{flex:1 1 100%;flex-wrap:nowrap}.cal-flt .flab{display:none}.cal-flt select{flex:1 1 0;min-width:0;width:100%;font-size:12.5px!important;padding:8px 10px!important}.cal-nv{flex:1 1 100%}.cal-header #cal-view-sel{padding:6px 12px!important}.cal-header h2{min-width:0;flex:1}}
 .cal-nav{background:none;border:1px solid var(--bdr);border-radius:8px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--txt);transition:all .14s;font-family:'Inter',sans-serif}
 .cal-nav:hover{border-color:var(--blue);color:var(--blue);background:var(--blight)}
 .cal-nav.on{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -283,7 +288,7 @@ body{transition:background-color .3s,color .3s}
     <button class="nb ng" id="btnE" onclick="reqAuth(enterEditMode)" title="Modo edición (PIN)" style="padding:6px 9px">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
-    <a class="nb ng" href="index.html" id="btn-home" title="Volver a la página principal del portal" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap">🏠 Inicio</a>
+    <a class="nb ng" href="index.html" id="btn-home" title="Inicio" aria-label="Inicio" style="text-decoration:none;display:inline-flex;align-items:center;padding:6px 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v10h4.5v-6h4v6h4.5V10"/></svg></a>
   </div>
   <div class="hnav">
     <button class="nb ng on" id="btnCal" onclick="sv('c')">📅 Calendario</button>
@@ -352,27 +357,26 @@ body{transition:background-color .3s,color .3s}
     <div class="export-wrap" id="cal-holiday-btn-wrap" style="display:none">
       <button class="btn bb" onclick="openAddHoliday()">📌 Añadir festivo</button>
     </div>
-    <span class="flab">Departamento:</span>
+    <div class="cal-flt"><span class="flab">Departamento:</span>
     <select id="cal-dept-filter" onchange="onCalDeptChange()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none">
       <option value="">Todos los departamentos</option>
     </select>
     <select id="cal-user-filter" onchange="renderCalendar()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none">
       <option value="">Todos los usuarios</option>
-    </select>
+    </select></div>
   </div>
   <div class="cal-wrap">
     <div class="cal-header">
-      <button class="cal-nav" onclick="changeMonth(-1)">‹ Anterior</button>
-      <h2 id="cal-title" style="flex:1;text-align:center"></h2>
-      <div style="display:flex;gap:6px;align-items:center">
-        <select id="cal-view-sel" onchange="onCalViewChange()" style="padding:5px 9px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;outline:none;cursor:pointer">
-          <option value="monthly">Vista mensual</option>
-          <option value="annual">Vista anual</option>
-          <option value="daily">Vista diaria</option>
-        </select>
-        <button class="cal-nav" onclick="goToday()">Hoy</button>
-        <button class="cal-nav" onclick="changeMonth(1)">Siguiente ›</button>
+      <div class="cal-nv">
+        <button class="cal-nav ar" onclick="changeMonth(-1)" aria-label="Anterior" title="Anterior">‹</button>
+        <h2 id="cal-title"></h2>
+        <button class="cal-nav ar" onclick="changeMonth(1)" aria-label="Siguiente" title="Siguiente">›</button>
       </div>
+      <select id="cal-view-sel" onchange="onCalViewChange()" style="padding:5px 9px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;outline:none;cursor:pointer">
+        <option value="monthly">Vista mensual</option>
+        <option value="annual">Vista anual</option>
+        <option value="daily">Vista diaria</option>
+      </select>
     </div>
     <div id="cal-body"></div>
   </div>
@@ -1964,7 +1968,7 @@ async function setMiDept(){
   catch(e){showToast(e.message,'err');}
 }
 </script>
-<script src="portal-roles.js?v=2026-12-13h"></script>
+<script src="portal-roles.js?v=2026-12-14a"></script>
 <script>PortalRoles.wire('calendario');</script>
 </body>
 </html>

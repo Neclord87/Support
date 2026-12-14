@@ -60,8 +60,8 @@ function drawRing(cur){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-13h',
-  appVersion:'2.7.3',
+  version:'2026-12-14a',
+  appVersion:'2.7.9',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -108,7 +108,7 @@ const UI={
     el.innerHTML='<div class="phd-in"><h1><img class="plogo" src="logo.png?v='+UI.version+'" alt=""><span>'+esc(opts.title||'Portal de Soporte')+
       (opts.sub?'<small>'+esc(opts.sub)+'</small>':'')+'</span></h1>'+
       (me&&(me.role==='owner'||me.role==='admin')&&!/\/(incidencias|documentacion|actualizaciones)\.html$/.test(location.pathname)?'<a class="nb" href="ajustes.html" title="Ajustes de Administrador" aria-label="Ajustes de Administrador" style="font-size:15px;padding:4px 9px">⚙️</a>':'')+
-      (opts.back?'<a class="nb" href="'+PortalAuth.HOME+'" title="Volver a la página principal">🏠 Inicio</a>':'')+
+      (opts.back?'<a class="nb" href="'+PortalAuth.HOME+'" title="Inicio" aria-label="Inicio" style="padding:5px 9px;display:inline-flex;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v10h4.5v-6h4v6h4.5V10"/></svg></a>':'')+
       '<span class="sp"></span>'+(opts.extra||'')+
       (me?'<div class="who"><b>'+esc(me.nombre||me.email)+'</b>'+esc(window.PortalRoles?PortalRoles.label(me):(me.role==='admin'?'Administrador':(me.distribuidor||'Usuario')))+'</div>':'')+
       (me&&opts.logout?'<button class="nb off" id="btn-out" title="Cerrar sesión" aria-label="Cerrar sesión"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>':'')+
