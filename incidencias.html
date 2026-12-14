@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Incidencias · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-14a">
+<link rel="stylesheet" href="portal.css?v=2026-12-14b">
 <style>
 .msg-i{border-radius:12px;padding:10px 13px;margin-bottom:9px;max-width:92%}
 .msg-i.mine{background:var(--blight);margin-left:auto;border:1px solid var(--bdr)}
@@ -82,8 +82,8 @@ body.dark .badge.p-baja{background:#14532d;color:#bbf7d0}body.dark .badge.p-norm
 <div class="ov" id="ov-h"><div class="mb" id="h-body"></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-14a"></script>
-<script src="portal-ui.js?v=2026-12-14a"></script>
+<script src="portal-roles.js?v=2026-12-14b"></script>
+<script src="portal-ui.js?v=2026-12-14b"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let unread=new Set(), me=null, personal=[], rows=[], filt=(['open','done','all','mine','minedone','free'].find(x=>x===new URLSearchParams(location.search).get('f'))||'open'), admin=false, edit=false, cur=null, myRmas=[];
@@ -351,7 +351,7 @@ document.addEventListener('click',e=>{
 (async()=>{
   me=await A.guard({roles:PortalRoles.ALL});admin=PortalRoles.isStaff(me);edit=PortalRoles.canEdit(me);owner=PortalRoles.isOwner(me);
   if(admin&&!edit){$('btn-new').style.display='none';}
-  if(owner)$('btn-edit').style.display='';
+  if(owner){delMode=true;}   // el principal siempre tiene el modo edición activo (sin botón)
   if(admin){$('btn-hist').style.display='';$('btn-hist').onclick=openHist;try{personal=await A.rpc('incidencias_personal')||[];}catch(e){personal=[];}}
   if(PortalRoles.canEdit(me))$('btn-reg').style.display='';
   U.header({title:'GRUPO EPELSA',sub:'Gestión de incidencias',icon:'🛠️',me,back:true});

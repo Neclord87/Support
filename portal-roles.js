@@ -95,8 +95,33 @@ function safe(fn){try{if(typeof window[fn]==='function')window[fn]();}catch(e){}
 
 function css(txt){var s=document.createElement('style');s.textContent=txt;document.head.appendChild(s);}
 
+/* Administrador principal: el modo edición está SIEMPRE activo (sin botón, sin PIN y sin cambiar los colores) */
+function ownerAuto(app){
+  css('#btn-logout,#edit-mode-banner{display:none!important}'+(app==='claves'?'':'#btnE{display:none!important}'));
+  window.applyEditModeStyle=function(){var h=document.querySelector('header');if(h){h.style.background='';h.style.boxShadow='';}};
+  var tries=0;
+  (function go(){
+    tries++;
+    try{
+      if(app==='claves'){
+        sessionStorage.setItem('epelsa_auth','ok');
+        if(typeof window.updateAuthUI==='function'){window.updateAuthUI();window.applyEditModeStyle();return;}
+      }else{
+        localStorage.setItem(app==='rmas'?'rma_auth':'cal_auth','ok');
+        var on=false;try{on=!!_editMode;}catch(e){}
+        if(typeof window.enterEditMode==='function'&&document.getElementById('edit-mode-banner')){
+          if(!on)window.enterEditMode();
+          window.applyEditModeStyle();
+          return;
+        }
+      }
+    }catch(e){}
+    if(tries<40)setTimeout(go,150);
+  })();
+}
+
 /* Administrador / principal: «Modo edición» con un clic, sin PIN */
-function wireEditor(app){
+function wireEditor(app,me){
   var cfg=CFG[app];
   css('.change-pin{display:none!important}');
   window.showChangePin=function(){};
@@ -119,6 +144,7 @@ function wireEditor(app){
     };
     window.reqPinConfirm=function(cb){if(cb)cb();};
   }
+  if(me&&R.isOwner(me)){ownerAuto(app);return;}
   /* El lápiz ya no pide PIN: texto del botón y registro de entradas/salidas del modo edición */
   var oUi=g('updateAuthUI');
   if(typeof oUi==='function'){
@@ -179,7 +205,7 @@ R.wire=function(app){
   Promise.resolve(p).then(function(me){
     if(!me)return;
     R.me=me;
-    if(R.canEdit(me))wireEditor(app);else wireReadOnly(app,me);
+    if(R.canEdit(me))wireEditor(app,me);else wireReadOnly(app,me);
   });
 };
 
