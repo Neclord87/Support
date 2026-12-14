@@ -14,9 +14,11 @@ window.__portalMe=PortalAuth.guard({roles:['owner','admin','tech']});})();
   header .hbrand{flex:1 1 100%;min-width:0;gap:8px}
   header .hbrand h1{font-size:15px!important;white-space:nowrap}
   header .hbrand p{font-size:10.5px!important}
-  header .hnav{flex:1 1 100%;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  header .hnav{flex:1 1 100%;display:grid!important;grid-template-columns:1fr 1fr;justify-content:stretch!important;gap:6px;padding-bottom:2px}
   header .hnav::-webkit-scrollbar{display:none}
-  header .hnav>*{flex:0 0 auto}
+  header .hnav>*{min-width:0}
+  header .hnav .nb{width:100%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px!important;padding:8px 6px!important;white-space:normal;line-height:1.15}
+  header .hnav .sb-badge,header .hnav .pal-wrap{display:none!important}
   header .nb{white-space:nowrap;font-size:12.5px;padding:7px 11px}
   body{overflow-x:hidden}
   .main,.wrap,main{max-width:100%}
@@ -3169,7 +3171,7 @@ document.addEventListener('DOMContentLoaded',async ()=>{
   </div>
 </div>
 
-<script src="portal-roles.js?v=2026-12-14d"></script>
+<script src="portal-roles.js?v=2026-12-14e"></script>
 <script>PortalRoles.wire('rmas');</script>
 </body>
 </html>
