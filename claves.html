@@ -7,7 +7,10 @@
 (function(){PortalAuth.patchFetch();
 window.__portalMe=PortalAuth.guard({roles:['owner','admin','tech']});})();
 </script>
-<style>.pal-wrap{display:none!important}
+<style>
+.bkb{display:inline-flex;align-items:center;gap:7px;padding:7px 15px 7px 10px;border-radius:999px;border:1px solid var(--bdr);background:var(--surf);color:var(--txt);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
+.bkb:hover{background:var(--blight);border-color:var(--blue);color:var(--blue)}.bkb svg{width:16px;height:16px;flex:none}
+.pal-wrap{display:none!important}
 #btnE{display:none!important}
 header .hbrand{flex:1 1 auto}#btnL{margin-left:auto}#btnL.vh+#btnF{margin-left:auto}
 .rb{border:1px solid var(--bdr);background:var(--surf);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:14px;line-height:1}.rb:hover{background:var(--hov)}
@@ -220,7 +223,7 @@ td{padding:8px 13px;vertical-align:middle}
 .ff{padding:14px 26px;border-top:1px solid var(--bdr);display:flex;justify-content:flex-end;gap:8px}
 /* Sheet */
 .swrap{max-width:960px;margin:0 auto}
-.mn-w{position:relative}.mn-b{padding:5px 9px!important;display:inline-flex;align-items:center}
+.mn-w{position:relative}.mn-b{padding:7px 11px!important;border-radius:999px!important;display:inline-flex;align-items:center}
 .mn-m{display:none;position:absolute;left:0;top:calc(100% + 6px);min-width:210px;background:var(--surf);border:1px solid var(--bdr);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:6px;z-index:50}.mn-m.on{display:block}
 .mn-m button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--txt);padding:9px 12px;border-radius:8px;font-size:13.5px;cursor:pointer;font-family:inherit}.mn-m button:hover{background:var(--blight)}
 @media print{.mn-w{display:none!important}}
@@ -497,8 +500,8 @@ body{transition:background-color .3s,color .3s}
 <div class="main" id="vs">
   <div class="swrap">
     <div class="sact">
-      <button class="btn bo bs" id="bback">← Volver</button>
-      <div class="mn-w"><button class="btn bo bs mn-b" id="mn-b" aria-label="Guardar o imprimir" title="Guardar o imprimir" onclick="event.stopPropagation();document.getElementById('mn-m').classList.toggle('on')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="bkb" id="bback" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Volver</button>
+      <div class="mn-w"><button class="btn bo bs mn-b" id="mn-b" aria-label="Guardar o imprimir" title="Guardar o imprimir" onclick="event.stopPropagation();document.getElementById('mn-m').classList.toggle('on')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/><circle cx="18" cy="12" r=".6" fill="currentColor"/></svg></button>
         <div class="mn-m" id="mn-m" onclick="event.stopPropagation()"><button onclick="document.getElementById('mn-m').classList.remove('on');dlPDF()">📄 Guardar como PDF</button><button onclick="document.getElementById('mn-m').classList.remove('on');dlDoc()">📋 Guardar como Word (.doc)</button><button onclick="document.getElementById('mn-m').classList.remove('on');window.print()">🖨️ Imprimir</button></div></div>
       <h2 id="stitle">Hoja de claves</h2>
     </div>
@@ -1697,7 +1700,7 @@ document.addEventListener('DOMContentLoaded', updateAuthUI);
   </div>
 </div>
 
-<script src="portal-roles.js?v=2026-12-15j"></script>
+<script src="portal-roles.js?v=2026-12-15k"></script>
 <script>PortalRoles.wire('claves');document.addEventListener('click',()=>{const m=document.getElementById('mn-m');if(m)m.classList.remove('on');});
 </script>
 </body>

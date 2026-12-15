@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Incidencias · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-15j">
+<link rel="stylesheet" href="portal.css?v=2026-12-15k">
 <style>
 .msg-i{border-radius:12px;padding:10px 13px;margin-bottom:9px;max-width:92%}
 .msg-i.mine{background:var(--blight);margin-left:auto;border:1px solid var(--bdr)}
@@ -82,8 +82,8 @@ body.dark .badge.p-baja{background:#14532d;color:#bbf7d0}body.dark .badge.p-norm
 <div class="ov" id="ov-h"><div class="mb" id="h-body"></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-15j"></script>
-<script src="portal-ui.js?v=2026-12-15j"></script>
+<script src="portal-roles.js?v=2026-12-15k"></script>
+<script src="portal-ui.js?v=2026-12-15k"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let unread=new Set(), me=null, personal=[], rows=[], filt=(['open','done','all','mine','minedone','free'].find(x=>x===new URLSearchParams(location.search).get('f'))||'open'), admin=false, edit=false, cur=null, myRmas=[];
