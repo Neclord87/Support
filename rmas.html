@@ -482,7 +482,7 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
   <div class="toolbar">
     <div class="sw">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      <input class="si" id="srch" placeholder="Buscar por número, serie, nombre..." oninput="curPage=1;renderList()">
+      <input autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" class="si" id="srch" name="rma-busqueda" placeholder="Buscar por número, serie, nombre..." oninput="curPage=1;renderList()">
     </div>
     <select class="sf" id="flt-status" onchange="curPage=1;renderList()">
       <option value="">Todos los estados</option>
@@ -787,7 +787,7 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
     <div style="font-size:32px;margin-bottom:6px">🔐</div>
     <h3>Acceso protegido</h3>
     <p id="pin-label" style="font-size:12px">PIN de administrador</p>
-    <input class="pin-input" id="pin-input" type="password" maxlength="8" placeholder="••••" autocomplete="off">
+    <input class="pin-input" id="pin-input" type="password" autocomplete="new-password" maxlength="8" placeholder="••••">
     <div class="pin-err" id="pin-err"></div>
     <div class="mbtns" style="justify-content:center;margin-top:16px">
       <button class="mcancel" onclick="closeOverlay('pin-overlay');_pendingAuthCb=null">Cancelar</button>
@@ -847,9 +847,9 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
     <div style="font-size:28px;margin-bottom:6px">🔑</div>
     <h3>Cambiar PIN</h3>
     <div style="display:flex;flex-direction:column;gap:10px;margin:14px 0">
-      <input class="pin-input" id="chpin-old" type="password" maxlength="8" placeholder="PIN actual" style="width:100%;box-sizing:border-box">
-      <input class="pin-input" id="chpin-new" type="password" maxlength="8" placeholder="Nuevo PIN" style="width:100%;box-sizing:border-box">
-      <input class="pin-input" id="chpin-rep" type="password" maxlength="8" placeholder="Repetir nuevo PIN" style="width:100%;box-sizing:border-box">
+      <input class="pin-input" id="chpin-old" type="password" autocomplete="new-password" maxlength="8" placeholder="PIN actual" style="width:100%;box-sizing:border-box">
+      <input class="pin-input" id="chpin-new" type="password" autocomplete="new-password" maxlength="8" placeholder="Nuevo PIN" style="width:100%;box-sizing:border-box">
+      <input class="pin-input" id="chpin-rep" type="password" autocomplete="new-password" maxlength="8" placeholder="Repetir nuevo PIN" style="width:100%;box-sizing:border-box">
     </div>
     <div class="pin-err" id="chpin-err"></div>
     <div class="mbtns" style="justify-content:center;margin-top:12px">
@@ -3171,7 +3171,7 @@ document.addEventListener('DOMContentLoaded',async ()=>{
   </div>
 </div>
 
-<script src="portal-roles.js?v=2026-12-14e"></script>
+<script src="portal-roles.js?v=2026-12-15a"></script>
 <script>PortalRoles.wire('rmas');</script>
 </body>
 </html>

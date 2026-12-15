@@ -428,7 +428,7 @@ body{transition:background-color .3s,color .3s}
   <div class="mbox" style="text-align:center;max-width:360px">
     <h3>PIN de administrador</h3>
     <p style="color:var(--muted);font-size:13px;margin:6px 0 16px">Introduce el PIN para acceder al modo edición</p>
-    <input class="pin-input" id="pin-input" type="password" maxlength="8" placeholder="••••" oninput="if(this.value.length>=4)submitPin()">
+    <input class="pin-input" id="pin-input" type="password" autocomplete="new-password" maxlength="8" placeholder="••••" oninput="if(this.value.length>=4)submitPin()">
     <div class="pin-err" id="pin-err"></div>
     <span class="change-pin" onclick="showChangePin()">Cambiar PIN</span>
     <div class="mbtns" style="justify-content:center"><button class="mcancel" onclick="closeOverlay('pin-overlay')">Cancelar</button></div>
@@ -440,9 +440,9 @@ body{transition:background-color .3s,color .3s}
   <div class="mbox" style="max-width:360px">
     <h3>🔐 Cambiar PIN</h3>
     <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
-      <div class="fg"><label>PIN actual</label><input class="pin-input" id="chpin-old" type="password" maxlength="8" placeholder="••••" style="font-size:18px"></div>
-      <div class="fg"><label>Nuevo PIN</label><input class="pin-input" id="chpin-new" type="password" maxlength="8" placeholder="••••" style="font-size:18px"></div>
-      <div class="fg"><label>Repetir nuevo PIN</label><input class="pin-input" id="chpin-rep" type="password" maxlength="8" placeholder="••••" style="font-size:18px"></div>
+      <div class="fg"><label>PIN actual</label><input class="pin-input" id="chpin-old" type="password" autocomplete="new-password" maxlength="8" placeholder="••••" style="font-size:18px"></div>
+      <div class="fg"><label>Nuevo PIN</label><input class="pin-input" id="chpin-new" type="password" autocomplete="new-password" maxlength="8" placeholder="••••" style="font-size:18px"></div>
+      <div class="fg"><label>Repetir nuevo PIN</label><input class="pin-input" id="chpin-rep" type="password" autocomplete="new-password" maxlength="8" placeholder="••••" style="font-size:18px"></div>
     </div>
     <div class="pin-err" id="chpin-err"></div>
     <div class="mbtns"><button class="mcancel" onclick="closeOverlay('chpin-overlay')">Cancelar</button><button class="mconfirm blue" onclick="submitChangePIN()">Guardar PIN</button></div>
@@ -1968,7 +1968,7 @@ async function setMiDept(){
   catch(e){showToast(e.message,'err');}
 }
 </script>
-<script src="portal-roles.js?v=2026-12-14e"></script>
+<script src="portal-roles.js?v=2026-12-15a"></script>
 <script>PortalRoles.wire('calendario');</script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-14e">
+<link rel="stylesheet" href="portal.css?v=2026-12-15a">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -65,8 +65,8 @@ body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body
 <div id="toast"></div>
 <div id="selbar"><span id="sel-n">0 seleccionadas</span><button class="btn sm" id="sel-all">Todas</button><button class="btn sm" id="sel-no">Cancelar</button><button class="btn sm" id="sel-del" style="background:#dc2626;color:#fff;border-color:#dc2626">🗑 Eliminar</button></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-14e"></script>
-<script src="portal-ui.js?v=2026-12-14e"></script>
+<script src="portal-roles.js?v=2026-12-15a"></script>
+<script src="portal-ui.js?v=2026-12-15a"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
@@ -330,7 +330,7 @@ async function openConv(id){
   U.header({title:'GRUPO EPELSA',sub:'Ayuda · Chat',icon:'💬',me,back:true});
   A.rpc('portal_latido').catch(()=>{});
   $('root').innerHTML=(EMB||ISMOB()?'':'<div class="wc"><span id="wcl" style="margin-right:auto"></span><button class="wb" id="minb" title="Minimizar (volver a la ventana pequeña)" aria-label="Minimizar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 11h10"/></svg></button><button class="wb x" id="xb" title="Cerrar el chat" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div>')+'<div class="sp2"><div id="colL"><div class="tabs"><button class="btn sm on" data-tab="conv">💬 Conversaciones <span id="cnt" class="muted"></span></button><button class="btn sm" data-tab="ct">'+(staff?'👥 Contactos':'🟢 Personal en línea')+'</button><button class="wb" id="seltog" title="Borrar conversaciones…" aria-label="Borrar conversaciones" style="display:none">🗑</button>'+(ISMOB()?'<button class="wb x" id="xbm" title="Cerrar el chat" aria-label="Cerrar" style="flex:none"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button>':'')+'</div>'+
-    '<input id="hq" placeholder="Buscar…" style="width:100%;margin-bottom:8px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)"><div class="lst" id="lst"></div></div>'+
+    '<input autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" id="hq" placeholder="Buscar…" style="width:100%;margin-bottom:8px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)"><div class="lst" id="lst"></div></div>'+
     '<div id="pane"><div class="muted" style="padding:40px 10px;text-align:center">'+(staff?'Elige una conversación o un contacto.':'👋 Elige a alguien del personal que esté en línea para escribirle.<br>Si tu consulta necesita seguimiento, <a href="incidencias.html?nueva=1">abre una incidencia</a>.')+'</div></div></div>';
   if($('xb'))$('xb').onclick=()=>{location.href='index.html';};
   if($('minb'))$('minb').onclick=()=>{let ref='';try{ref=document.referrer;}catch(e){}

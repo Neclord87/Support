@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Registro de incidencias · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-14e">
+<link rel="stylesheet" href="portal.css?v=2026-12-15a">
 <style>
 .flt{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
 .flt label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:3px;font-weight:600}
@@ -49,7 +49,7 @@
     </div>
 
     <div id="t-reg" style="display:none">
-      <input id="q" placeholder="Buscar por nº, asunto, distribuidor o persona…" style="width:100%;margin-bottom:10px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)">
+      <input autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" id="q" placeholder="Buscar por nº, asunto, distribuidor o persona…" style="width:100%;margin-bottom:10px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)">
       <div style="overflow-x:auto"><table class="t"><thead><tr><th>Nº</th><th>Asunto</th><th>Distribuidor</th><th>Creada</th><th>Asignada a</th><th>Resuelta por</th><th>Cerrada</th><th>Duración</th></tr></thead><tbody id="tb-reg"></tbody></table></div>
       <div id="empty" class="empty" style="display:none">No hay incidencias con estos filtros.</div>
       <div class="tools"><span class="sub" id="count"></span><span style="flex:1"></span><button class="btn sm" id="csv">⬇ Exportar CSV</button></div>
@@ -58,8 +58,8 @@
 </main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-14e"></script>
-<script src="portal-ui.js?v=2026-12-14e"></script>
+<script src="portal-roles.js?v=2026-12-15a"></script>
+<script src="portal-ui.js?v=2026-12-15a"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 let all=[],view=[];

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usuarios · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-14e">
+<link rel="stylesheet" href="portal.css?v=2026-12-15a">
 <style>
 .u-in{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);width:100%;min-width:140px}
 .u-in:disabled{opacity:.55}
@@ -24,7 +24,7 @@ tr.chg td{background:var(--blight)}
   <div class="card" style="padding:18px">
     <div class="toolbar">
       <div class="chips" id="chips"></div>
-      <input id="q" class="grow" placeholder="Buscar por nombre, correo o empresa…">
+      <input autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" id="q" class="grow" placeholder="Buscar por nombre, correo o empresa…">
       <button class="btn sm" id="reload">↻ Actualizar</button>
     </div>
     <p class="muted" style="font-size:12px;margin-bottom:10px">El <b>distribuidor</b> asignado decide qué RMAs ve el usuario en «Mis RMAs» (se compara sin acentos ni mayúsculas). Elige uno de la lista de la web de RMAs o escríbelo.</p>
@@ -49,8 +49,8 @@ tr.chg td{background:var(--blight)}
 </div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-14e"></script>
-<script src="portal-ui.js?v=2026-12-14e"></script>
+<script src="portal-roles.js?v=2026-12-15a"></script>
+<script src="portal-ui.js?v=2026-12-15a"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let me=null, rows=[], filt='pending', delId=null;
