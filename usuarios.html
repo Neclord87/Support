@@ -4,9 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usuarios · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-15f">
+<link rel="stylesheet" href="portal.css?v=2026-12-15g">
 <style>
-.u-in{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);width:100%;min-width:140px}
+
+.wrap{max-width:min(1760px,98vw)}
+.t select.u-in{min-width:128px}
+.tw{overflow:auto;-webkit-overflow-scrolling:touch}
+@media(min-width:701px){
+  .tw{max-height:calc(100vh - 270px)}
+  .t thead th{position:sticky;top:0;background:var(--surf);z-index:3}
+  .t th:first-child,.t td:first-child{position:sticky;left:0;z-index:2;background:var(--surf);box-shadow:6px 0 8px -6px rgba(0,0,0,.18)}
+  .t th:last-child,.t td:last-child{position:sticky;right:0;z-index:2;background:var(--surf);box-shadow:-6px 0 8px -6px rgba(0,0,0,.18)}
+  .t thead th:first-child,.t thead th:last-child{z-index:4}
+  .t tr:hover td:first-child,.t tr:hover td:last-child{background:var(--hov)}
+  body.dark .t tr:hover td:first-child,body.dark .t tr:hover td:last-child{background:var(--blight)}
+  .t tr.chg td:first-child,.t tr.chg td:last-child{background:var(--blight)}
+}
+.u-in{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);width:100%;min-width:110px}
 .u-in:disabled{opacity:.55}
 tr.chg td{background:var(--blight)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -28,7 +42,7 @@ tr.chg td{background:var(--blight)}
       <button class="btn sm" id="reload">↻ Actualizar</button>
     </div>
     <p class="muted" style="font-size:12px;margin-bottom:10px">El <b>distribuidor</b> asignado decide qué RMAs ve el usuario en «Mis RMAs» (se compara sin acentos ni mayúsculas). Elige uno de la lista de la web de RMAs o escríbelo.</p>
-    <div style="overflow-x:auto"><table class="t">
+    <div class="tw"><table class="t">
       <thead><tr><th>Usuario</th><th>Empresa indicada</th><th>Distribuidor asignado</th><th>Rol</th><th>Departamento</th><th>Estado</th><th>Contraseña</th><th>Alta</th><th></th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
@@ -49,8 +63,8 @@ tr.chg td{background:var(--blight)}
 </div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-15f"></script>
-<script src="portal-ui.js?v=2026-12-15f"></script>
+<script src="portal-roles.js?v=2026-12-15g"></script>
+<script src="portal-ui.js?v=2026-12-15g"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let me=null, rows=[], filt='pending', delId=null;
