@@ -46,7 +46,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .phd{background:linear-gradient(135deg,var(--hd1),var(--hd2),var(--hd3));border-bottom:3px solid var(--acc);box-shadow:0 2px 14px var(--hdsh);color:#fff;position:sticky;top:0;z-index:100}
 body.dark .phd{background:linear-gradient(135deg,var(--hdd1),var(--hdd2),var(--hdd3))}
-.phd-in{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.phd-in{max-width:min(1760px,97vw);margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .phd h1{font-size:18px;font-weight:700;letter-spacing:.2px;display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0}
 .phd .sp{flex:1}
 .phd h1 small{font-size:11px;font-weight:500;opacity:.8;display:block}
@@ -54,7 +54,7 @@ body.dark .phd{background:linear-gradient(135deg,var(--hdd1),var(--hdd2),var(--h
 .nb:hover{background:rgba(255,255,255,.26)}
 .who{font-size:12px;opacity:.92;text-align:right;line-height:1.25}
 .who b{display:block;font-size:13px}
-.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+.wrap{max-width:min(1760px,97vw);margin:0 auto;padding:22px 18px 60px}
 .card{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;box-shadow:var(--sh)}
 .btn{border:1px solid var(--bdr);background:var(--surf);color:var(--txt);border-radius:9px;padding:8px 14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;text-decoration:none}
 .btn:hover{border-color:var(--blue);color:var(--blue)}
@@ -115,3 +115,5 @@ body.dark table.t tr:hover td{background:var(--blight)}
 .phd .pal-btn{font-size:22px;padding:8px 15px;border-radius:10px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5)}
 .phd .pal-btn:hover,.phd .pal-btn.open{background:rgba(255,255,255,.34)}
 .phd .nb.off{padding:8px 11px;border-radius:10px}
+
+@media(min-width:1400px){table.t{font-size:14.5px}table.t th{font-size:11.5px}.wrap{padding-left:24px;padding-right:24px}}

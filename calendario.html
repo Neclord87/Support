@@ -59,7 +59,7 @@ header{background:linear-gradient(135deg,var(--hd1),var(--hd2),var(--hd3));borde
 .hnav{display:flex;gap:5px;flex-wrap:nowrap;align-items:center}
 .nb{padding:6px 11px;border-radius:7px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;border:none;white-space:nowrap}
 .ng{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18)}.ng:hover,.ng.on{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4)}
-.main{max-width:1600px;margin:0 auto;padding:22px 20px}
+.main{max-width:min(1760px,97vw);margin:0 auto;padding:22px 20px}
 #vl,#vc,#vu,#vs{display:none}#vl.on,#vc.on,#vu.on,#vs.on{display:block}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border:none;border-radius:var(--r);font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap}
 .bb{background:var(--blue);color:#fff}.bb:hover{background:var(--blue2)}
@@ -1970,7 +1970,7 @@ async function setMiDept(){
   catch(e){showToast(e.message,'err');}
 }
 </script>
-<script src="portal-roles.js?v=2026-12-15l"></script>
+<script src="portal-roles.js?v=2026-12-15m"></script>
 <script>PortalRoles.wire('calendario');</script>
 </body>
 </html>

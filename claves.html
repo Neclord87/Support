@@ -13,7 +13,7 @@ window.__portalMe=PortalAuth.guard({roles:['owner','admin','tech']});})();
 .pal-wrap{display:none!important}
 #btnE{display:none!important}
 header .hbrand{flex:1 1 auto}#btnL{margin-left:auto}#btnL.vh+#btnF{margin-left:auto}
-.rb{border:1px solid var(--bdr);background:var(--surf);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:14px;line-height:1}.rb:hover{background:var(--hov)}
+td.c-act{white-space:nowrap}.rb{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:32px;border:1px solid var(--bdr);background:var(--surf);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:14px;line-height:1}.rb:hover{background:var(--hov)}
 @media(max-width:820px){.ts tbody td.c-act{grid-column:1/-1;display:flex;justify-content:flex-end}.ts tbody td.c-act::before{display:none}}
 
 @media(max-width:700px){
@@ -164,7 +164,7 @@ header{background:linear-gradient(135deg,var(--hd1),var(--hd2),var(--hd3));borde
 .ng:hover,.ng.on{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4)}
 .ns{background:#fff;color:var(--hd1)}.ns:hover{background:var(--hov)}
 /* Layout */
-.main{max-width:1280px;margin:0 auto;padding:26px 22px}
+.main{max-width:min(1760px,97vw);margin:0 auto;padding:26px 22px}
 #vl,#vf,#vs,#ve{display:none}
 .vh{display:none!important}
 #vl.on,#vf.on,#vs.on,#ve.on{display:block}
@@ -457,7 +457,7 @@ body{transition:background-color .3s,color .3s}
       <th onclick="setSort('NIF')" style="cursor:pointer;user-select:none" id="th-NIF">NIF</th>
       <th onclick="setSort('Telefono')" style="cursor:pointer;user-select:none" id="th-Telefono">Teléfono</th>
       <th onclick="setSort('Pais')" style="cursor:pointer;user-select:none" id="th-Pais">País</th>
-      <th id="th-act" style="display:none;width:110px"></th>
+      <th id="th-act" style="display:none;width:132px"></th>
     </tr></thead><tbody id="tbody"></tbody></table>
   </div><div class="pg" id="pager"></div></div>
 </div>
@@ -1067,7 +1067,7 @@ function rowEdit(i){
   c[3].innerHTML=inp('re_f',r.NIF,'NIF');
   c[4].innerHTML=inp('re_t',r.Telefono,'Teléfono');
   c[5].innerHTML=inp('re_p',r.Pais,'País');
-  c[6].innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="rb" title="Guardar" onclick="rowSave(${i})">💾</button><button class="rb" title="Cancelar" onclick="renderTbl()">✕</button>${OWNER?`<button class="rb" title="Eliminar" onclick="rowDel(${i})">🗑️</button>`:''}</div>`;
+  c[6].innerHTML=`<div style="display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end"><button class="rb" title="Guardar" aria-label="Guardar" onclick="rowSave(${i})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button><button class="rb" title="Cancelar" onclick="renderTbl()">✕</button>${OWNER?`<button class="rb" title="Eliminar" onclick="rowDel(${i})">🗑️</button>`:''}</div>`;
   document.getElementById('re_n').focus();
 }
 function rowSave(i){
@@ -1700,7 +1700,7 @@ document.addEventListener('DOMContentLoaded', updateAuthUI);
   </div>
 </div>
 
-<script src="portal-roles.js?v=2026-12-15l"></script>
+<script src="portal-roles.js?v=2026-12-15m"></script>
 <script>PortalRoles.wire('claves');document.addEventListener('click',()=>{const m=document.getElementById('mn-m');if(m)m.classList.remove('on');});
 </script>
 </body>
