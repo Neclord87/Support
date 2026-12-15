@@ -60,8 +60,8 @@ function drawRing(cur){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-15a',
-  appVersion:'2.8.8',
+  version:'2026-12-15b',
+  appVersion:'2.9.0',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -114,6 +114,7 @@ const UI={
       (me&&opts.logout?'<button class="nb off" id="btn-out" title="Cerrar sesión" aria-label="Cerrar sesión"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>':'')+
       '</div>';
     if(opts.pal)UI.mountPal();
+    try{if(window.PortalRoles&&PortalRoles.menu)PortalRoles.menu(me);}catch(e){}
     const out=document.getElementById('btn-out');
     if(out)out.onclick=()=>UI.confirmOut();
     initTheme();syncMode();

@@ -199,12 +199,86 @@ function wireReadOnly(app,me){
     b.title=cfg.note?'Tu perfil es Empleado: puedes ver todo y, además, '+cfg.note.split(': ')[1]+'. No puedes modificar ni eliminar lo demás.':'Tu perfil es Empleado: puedes ver todo, pero no modificar ni eliminar.';nav.insertBefore(b,nav.firstChild);}
 }
 
+
+/* ══════════════ MENÚ DESPLEGABLE COMÚN (☰) ══════════════
+   Un solo menú para todas las páginas: Inicio, aplicaciones según el rol, Ajustes y Cerrar sesión.
+   Se coloca delante del logo de la cabecera (R.menu(me)). */
+var MENU_ORDER=['incidencias','mis-rmas','rmas','claves','calendario','documentacion','actualizaciones'];
+var MENU_ADM=['usuarios','avisos','basedatos','regincidencias','actividad'];
+var MENU_NAME={claves:'Hojas de claves',avisos:'Configuración email',rmas:'Gestión de RMAs'};
+function mcss(){
+  if(document.getElementById('pm-css'))return;
+  var st=document.createElement('style');st.id='pm-css';
+  st.textContent=
+  '#pm-btn{flex:0 0 auto;width:38px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;padding:0;margin-right:2px}'+
+  '#pm-btn:hover{background:rgba(255,255,255,.24)}'+
+  '#pm-ov{position:fixed;inset:0;z-index:9800;background:rgba(8,12,24,.55);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .2s}'+
+  '#pm-ov.on{opacity:1;pointer-events:auto}'+
+  '#pm-dr{position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);z-index:9801;background:var(--surf,#fff);color:var(--txt,#0f172a);box-shadow:8px 0 40px rgba(0,0,0,.35);transform:translateX(-102%);transition:transform .22s ease;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif}'+
+  '#pm-dr.on{transform:none}'+
+  '#pm-dr .pm-h{padding:16px 16px 14px;color:#fff;background:linear-gradient(135deg,var(--hd1,#1e3a8a),var(--hd2,#1d4ed8),var(--hd3,#0369a1));display:flex;align-items:center;gap:10px}'+
+  '#pm-dr .pm-h img{height:30px;width:30px;object-fit:contain;filter:brightness(0) invert(1)}'+
+  '#pm-dr .pm-h b{display:block;font-size:14px;line-height:1.2}#pm-dr .pm-h span{display:block;font-size:11.5px;opacity:.85}'+
+  '#pm-dr .pm-x{margin-left:auto;background:rgba(255,255,255,.15);border:0;color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px}'+
+  '#pm-dr nav{flex:1;overflow-y:auto;padding:8px}'+
+  '#pm-dr a,#pm-dr button.pm-i{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;padding:11px 12px;border-radius:10px;color:inherit;text-decoration:none;font:600 14px Inter,system-ui,sans-serif;border:0;background:none;cursor:pointer}'+
+  '#pm-dr a:hover,#pm-dr button.pm-i:hover{background:var(--hov,rgba(0,0,0,.06))}'+
+  '#pm-dr a.cur{background:var(--blight,rgba(37,99,235,.12));color:var(--blue,#1d4ed8)}'+
+  '#pm-dr .pm-ic{width:26px;text-align:center;font-size:18px;flex:0 0 26px;display:inline-flex;justify-content:center}'+
+  '#pm-dr .pm-sep{margin:10px 12px 4px;font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted,#64748b)}'+
+  '#pm-dr .pm-f{padding:8px;border-top:1px solid var(--bdr,#e2e8f0)}'+
+  '#pm-dr .pm-out{color:#b91c1c!important}'+
+  'body.pm-lock{overflow:hidden}'+
+  '@media(max-width:600px){#pm-btn{width:36px;height:34px}}';
+  document.head.appendChild(st);
+}
+function mclose(){var o=document.getElementById('pm-ov'),d=document.getElementById('pm-dr');if(o)o.classList.remove('on');if(d)d.classList.remove('on');document.body.classList.remove('pm-lock');}
+function mopen(){var o=document.getElementById('pm-ov'),d=document.getElementById('pm-dr');if(!o||!d)return;o.classList.add('on');d.classList.add('on');document.body.classList.add('pm-lock');}
+R.menu=function(me){
+  if(!me||!me.role||!A||!A.appsFor)return;
+  var host=document.querySelector('#hdr .phd-in')||document.querySelector('header .hbrand');
+  if(!host)return;
+  mcss();
+  var old=document.getElementById('pm-btn');if(old)old.remove();
+  ['pm-ov','pm-dr'].forEach(function(i){var n=document.getElementById(i);if(n)n.remove();});
+  var file=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+  var e=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var apps=A.appsFor(me.role).filter(function(a){return a.id!=='ayuda';});
+  var main=apps.filter(function(a){return MENU_ADM.indexOf(a.id)<0;}).sort(function(a,b){var x=MENU_ORDER.indexOf(a.id),y=MENU_ORDER.indexOf(b.id);return (x<0?99:x)-(y<0?99:y);});
+  var adm=apps.filter(function(a){return MENU_ADM.indexOf(a.id)>=0;}).sort(function(a,b){return MENU_ADM.indexOf(a.id)-MENU_ADM.indexOf(b.id);});
+  var item=function(href,ic,txt){return '<a href="'+href+'"'+(href.toLowerCase()===file?' class="cur"':'')+'><span class="pm-ic">'+ic+'</span>'+e(txt)+'</a>';};
+  var h='<div class="pm-h"><img src="logo.png" alt=""><div><b>'+e(me.nombre||me.email||'')+'</b><span>'+e(R.label(me))+'</span></div><button class="pm-x" id="pm-x" aria-label="Cerrar menú">✕</button></div><nav>'+
+    item('index.html','🏠','Inicio')+
+    main.map(function(a){return item(a.file,a.icon,MENU_NAME[a.id]||a.name);}).join('')+
+    (adm.length?'<div class="pm-sep">Administración</div>'+adm.map(function(a){return item(a.file,a.icon,MENU_NAME[a.id]||a.name);}).join(''):'')+
+    '</nav><div class="pm-f">'+
+    ((me.role==='owner'||me.role==='admin')?item('ajustes.html','⚙️','Ajustes'):'')+
+    '<button class="pm-i pm-out" id="pm-out"><span class="pm-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.4 6.8a8 8 0 1 0 11.2 0"/></svg></span>Cerrar sesión</button></div>';
+  var ov=document.createElement('div');ov.id='pm-ov';
+  var dr=document.createElement('aside');dr.id='pm-dr';dr.setAttribute('aria-label','Menú');dr.innerHTML=h;
+  document.body.appendChild(ov);document.body.appendChild(dr);
+  var b=document.createElement('button');b.id='pm-btn';b.type='button';b.title='Menú';b.setAttribute('aria-label','Abrir menú');
+  b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
+  host.insertBefore(b,host.firstChild);
+  b.onclick=function(ev){ev.stopPropagation();mopen();};
+  ov.onclick=mclose;document.getElementById('pm-x').onclick=mclose;
+  dr.addEventListener('click',function(ev){if(ev.target.closest('a'))mclose();});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape')mclose();});
+  document.getElementById('pm-out').onclick=function(){mclose();
+    if(window.PortalUI&&PortalUI.confirmOut)PortalUI.confirmOut();
+    else if(confirm('¿Está seguro que desea cerrar la sesión?')){Promise.resolve(A.signOut()).catch(function(){}).then(function(){location.replace(A.HOME);});}};
+  // limpiar la cabecera: la casa, Ajustes y el cierre de sesión pasan al menú
+  css('#btn-home,#hdr .phd-in>a[href="ajustes.html"],#hdr #btn-out,#hdr .phd-in>a[href="index.html"].nb{display:none!important}'+
+      '#hdr .who{display:none!important}');
+};
+
 R.wire=function(app){
   var cfg=CFG[app];if(!cfg)return;
   var p=window.__portalMe||A.getProfile();
   Promise.resolve(p).then(function(me){
     if(!me)return;
     R.me=me;
+    R.menu(me);
     if(R.canEdit(me))wireEditor(app,me);else wireReadOnly(app,me);
   });
 };
