@@ -86,8 +86,11 @@ td{padding:8px 12px;vertical-align:middle}
 .cal-nv{display:flex;align-items:center;justify-content:center;gap:10px;flex:0 1 auto;min-width:0}
 .cal-nav.ar{width:38px;height:36px;padding:0;font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .cal-flt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-@media(min-width:700px){.cal-header #cal-view-sel{position:absolute;right:16px;top:50%;transform:translateY(-50%)}}
-@media(max-width:600px){.cal-flt{flex:1 1 100%;flex-wrap:nowrap}.cal-flt .flab{display:none}.cal-flt select{flex:1 1 0;min-width:0;width:100%;font-size:12.5px!important;padding:8px 10px!important}.cal-nv{flex:1 1 100%}.cal-header #cal-view-sel{padding:6px 12px!important}.cal-header h2{min-width:0;flex:1}}
+.cal-header{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}
+.cal-l{display:flex;align-items:center;gap:8px;justify-self:start}.cal-r{display:flex;align-items:center;gap:8px;justify-self:end;flex-wrap:wrap;justify-content:flex-end}
+.cal-r .export-wrap{display:flex}.cal-r .btn{white-space:nowrap}.fl{display:inline-block;vertical-align:-2px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:none}
+@media(max-width:1100px){.cal-header{grid-template-columns:1fr!important}.cal-l,.cal-r{justify-self:stretch}.cal-nv{order:-1;justify-self:center}.cal-r{justify-content:flex-start}}
+@media(max-width:600px){.cal-r{flex-direction:column;align-items:stretch}.cal-r .export-wrap .btn{width:100%}.cal-flt{flex:1 1 100%;flex-wrap:nowrap}.cal-flt .flab{display:none}.cal-flt select{flex:1 1 0;min-width:0;width:100%;font-size:12.5px!important;padding:8px 10px!important}.cal-nv{flex:1 1 100%}.cal-header #cal-view-sel{padding:6px 12px!important}.cal-header h2{min-width:0;flex:1}}
 .cal-nav{background:none;border:1px solid var(--bdr);border-radius:8px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--txt);transition:all .14s;font-family:'Inter',sans-serif}
 .cal-nav:hover{border-color:var(--blue);color:var(--blue);background:var(--blight)}
 .cal-nav.on{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -338,47 +341,45 @@ body{transition:background-color .3s,color .3s}
 
 <!-- ══ VISTA: CALENDARIO ══ -->
 <div class="main" id="vc">
-  <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
-    <!-- Title with legend icon -->
-    <div style="display:flex;align-items:center;gap:8px;flex:1">
-      <div style="position:relative;display:inline-flex">
-        <button style="background:none;border:none;font-size:22px;cursor:pointer;line-height:1;padding:0" id="legend-cal-btn" onclick="toggleLegend(event)" title="Tipos de leyenda">📅</button>
-        <div class="legend-popup" id="legend-popup" style="bottom:auto;top:calc(100%+8px);left:0;transform:none">
+  <div class="cal-wrap">
+    <div class="cal-header">
+      <div class="cal-l">
+        <select id="cal-view-sel" onchange="onCalViewChange()" style="padding:6px 10px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:12.5px;outline:none;cursor:pointer">
+          <option value="monthly">Vista mensual</option>
+          <option value="annual">Vista anual</option>
+          <option value="daily">Vista diaria</option>
+        </select>
+        <div style="position:relative;display:inline-flex">
+        <button class="cal-nav" style="width:34px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center" id="legend-cal-btn" onclick="toggleLegend(event)" title="Leyenda" aria-label="Leyenda"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
+        <div class="legend-popup" id="legend-popup" style="bottom:auto;top:calc(100% + 8px);left:0;transform:none">
           <div class="legend-popup-arrow-up"></div>
           <h4>Tipos de leyenda</h4>
           <div class="lp-row"><span style="font-size:16px">🏖️</span><span>Vacaciones</span></div>
           <div class="lp-row"><span style="font-size:16px">🕐</span><span>Asuntos propios</span></div>
           <div class="lp-row"><span style="font-size:16px">🩺</span><span>Cita médica</span></div>
-          <div class="lp-row"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#db2777;flex-shrink:0"></span><span>Festivo nacional</span></div>
-          <div class="lp-row"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#7c3aed;flex-shrink:0"></span><span>Festivo CAM (Madrid)</span></div>
+          <div class="lp-row"><svg class="fl" viewBox="0 0 30 20" width="20" height="14" aria-hidden="true"><rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/></svg><span>Festivo Nacional</span></div>
+          <div class="lp-row"><svg class="fl" viewBox="0 0 30 20" width="20" height="14" aria-hidden="true"><rect width="30" height="20" fill="#c8102e"/><circle cx="7" cy="6" r="1.5" fill="#fff"/><circle cx="12" cy="6" r="1.5" fill="#fff"/><circle cx="18" cy="6" r="1.5" fill="#fff"/><circle cx="23" cy="6" r="1.5" fill="#fff"/><circle cx="9.5" cy="12.5" r="1.5" fill="#fff"/><circle cx="15" cy="12.5" r="1.5" fill="#fff"/><circle cx="20.5" cy="12.5" r="1.5" fill="#fff"/></svg><span>Festivo Regional</span></div>
           <div id="legend-user-rows" style="margin-top:4px"></div>
-        </div>
+        </div></div>
       </div>
-      <span style="font-size:18px;font-weight:700;color:var(--navy)">Calendario de Empleo</span>
-    </div>
-    <div class="export-wrap" id="cal-holiday-btn-wrap" style="display:none">
-      <button class="btn bb" onclick="openAddHoliday()">📌 Añadir festivo</button>
-    </div>
-    <div class="cal-flt"><span class="flab">Departamento:</span>
-    <select id="cal-dept-filter" onchange="onCalDeptChange()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none">
-      <option value="">Todos los departamentos</option>
-    </select>
-    <select id="cal-user-filter" onchange="renderCalendar()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none">
-      <option value="">Todos los usuarios</option>
-    </select></div>
-  </div>
-  <div class="cal-wrap">
-    <div class="cal-header">
       <div class="cal-nv">
         <button class="cal-nav ar" onclick="changeMonth(-1)" aria-label="Anterior" title="Anterior">‹</button>
         <h2 id="cal-title"></h2>
         <button class="cal-nav ar" onclick="changeMonth(1)" aria-label="Siguiente" title="Siguiente">›</button>
       </div>
-      <select id="cal-view-sel" onchange="onCalViewChange()" style="padding:5px 9px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;outline:none;cursor:pointer">
-        <option value="monthly">Vista mensual</option>
-        <option value="annual">Vista anual</option>
-        <option value="daily">Vista diaria</option>
-      </select>
+      <div class="cal-r">
+        <div class="export-wrap" id="cal-holiday-btn-wrap" style="display:none">
+          <button class="btn bb" onclick="openAddHoliday()">📌 Añadir festivo</button>
+        </div>
+        <div class="cal-flt">
+          <select id="cal-dept-filter" onchange="onCalDeptChange()" aria-label="Departamento" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none">
+            <option value="">Todos los departamentos</option>
+          </select>
+          <select id="cal-user-filter" onchange="renderCalendar()" aria-label="Usuario" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none">
+            <option value="">Todos los usuarios</option>
+          </select>
+        </div>
+      </div>
     </div>
     <div id="cal-body"></div>
   </div>
@@ -590,8 +591,8 @@ body{transition:background-color .3s,color .3s}
       <div class="fg">
         <label>Tipo de festivo</label>
         <select id="hol-type" style="padding:8px 11px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none">
-          <option value="nacional">🇪🇸 Festivo nacional</option>
-          <option value="madrid">🏛️ Festivo Comunidad de Madrid</option>
+          <option value="nacional">Festivo Nacional</option>
+          <option value="madrid">Festivo Regional</option>
         </select>
       </div>
       <div class="fg">
@@ -828,6 +829,8 @@ let _calDay=new Date().getDate();
 function getUserColor(uid){const u=getUsers().find(x=>x.id===uid);return u?u.color:'#6b7280';}
 function getUserName(uid){const u=getUsers().find(x=>x.id===uid);return u?u.name:'(usuario)';}
 function evIcon(t){return t==='vacaciones'?'🏖️':t==='asunto'?'🕐':'🩺';}
+const FLAG_ES='<svg class="fl" viewBox="0 0 30 20" width="20" height="14" aria-hidden="true"><rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/></svg>';
+const FLAG_MAD='<svg class="fl" viewBox="0 0 30 20" width="20" height="14" aria-hidden="true"><rect width="30" height="20" fill="#c8102e"/><circle cx="7" cy="6" r="1.5" fill="#fff"/><circle cx="12" cy="6" r="1.5" fill="#fff"/><circle cx="18" cy="6" r="1.5" fill="#fff"/><circle cx="23" cy="6" r="1.5" fill="#fff"/><circle cx="9.5" cy="12.5" r="1.5" fill="#fff"/><circle cx="15" cy="12.5" r="1.5" fill="#fff"/><circle cx="20.5" cy="12.5" r="1.5" fill="#fff"/></svg>';
 function evLabel(t){return t==='vacaciones'?'Vacaciones':t==='asunto'?'Asuntos propios':'Cita médica';}
 function evColor(type,userColor){
   const col=userColor||'#6b7280';
@@ -881,8 +884,8 @@ function renderMonthlyView(container){
     if(filterDept) evs=evs.filter(e=>{const u=getUsers().find(x=>x.id===e.userId);return u&&u.dept===filterDept;});
     if(filterUser) evs=evs.filter(e=>e.userId===filterUser);
     let holHtml='';
-    if(holType==='nacional'){const nm=getHolidayName(cell.date)||'Festivo nacional';holHtml=`<div class="cal-event ev-nat" title="${esc(nm)}">🇪🇸 ${esc(nm)}</div>`;}
-    else if(holType==='madrid'){const nm=getHolidayName(cell.date)||'Festivo CAM';holHtml=`<div class="cal-event ev-reg" title="${esc(nm)}">🏛️ ${esc(nm)}</div>`;}
+    if(holType==='nacional'){const nm=getHolidayName(cell.date)||'Festivo Nacional';holHtml=`<div class="cal-event ev-nat" title="${esc(nm)}">${FLAG_ES} ${esc(nm)}</div>`;}
+    else if(holType==='madrid'){const nm=getHolidayName(cell.date)||'Festivo Regional';holHtml=`<div class="cal-event ev-reg" title="${esc(nm)}">${FLAG_MAD} ${esc(nm)}</div>`;}
     const evHtml=evs.slice(0,2).map(ev=>{
       const uc=getUserColor(ev.userId);
       const {col,bg}=evColor(ev.type,uc);
@@ -929,7 +932,7 @@ function renderAnnualView(container){
       // Holiday bars
       const holBar=holType==='nacional'?`<span style="flex:1;background:#db277788;min-width:3px"></span>`:holType==='madrid'?`<span style="flex:1;background:#7c3aed88;min-width:3px"></span>`:'';
       const barsHtml=(bars||holBar)?`<div class="mini-ev-bars">${bars||holBar}</div>`:'';
-      const names=[...evs.map(e=>getUserName(e.userId)+' ('+evLabel(e.type)+')'),holType==='nacional'?'Festivo nacional':holType==='madrid'?'Festivo CAM':''].filter(Boolean).join(', ');
+      const names=[...evs.map(e=>getUserName(e.userId)+' ('+evLabel(e.type)+')'),holType==='nacional'?'Festivo Nacional':holType==='madrid'?'Festivo Regional':''].filter(Boolean).join(', ');
       let bgCls=wknd?' weekend':'';
       if(holType==='nacional') bgCls=' hol-nat';
       else if(holType==='madrid') bgCls=' hol-reg';
@@ -1071,7 +1074,7 @@ function openDayDetail(dateStr){
     const holColor=holType==='nacional'?'#db2777':'#7c3aed';
     const editBtn=(_editMode&&manualHol)?`<button class="btn bo bs" style="margin-left:auto;padding:3px 9px" onclick="editHoliday('${manualHol.id}');closeOverlay('day-overlay')">✏️</button>`:'';
     html+=`<div class="ev-item" style="border-left:4px solid ${holColor};background:${holType==='nacional'?'#fce7f3':'#ede9fe'}">
-      <span style="font-size:15px">${holType==='nacional'?'🇪🇸':'🏛️'}</span>
+      <span style="font-size:15px">${holType==='nacional'?FLAG_ES:FLAG_MAD}</span>
       <div style="flex:1"><div style="font-weight:600;color:${holColor};font-size:13px">${esc(holName||'Festivo')}</div>
       <div style="font-size:11px;color:var(--muted)">No computa en días de vacaciones</div></div>
       ${editBtn}
@@ -1970,7 +1973,7 @@ async function setMiDept(){
   catch(e){showToast(e.message,'err');}
 }
 </script>
-<script src="portal-roles.js?v=2026-12-15m"></script>
+<script src="portal-roles.js?v=2026-12-15n"></script>
 <script>PortalRoles.wire('calendario');</script>
 </body>
 </html>
