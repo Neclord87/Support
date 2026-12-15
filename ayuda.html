@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-15g">
+<link rel="stylesheet" href="portal.css?v=2026-12-15h">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -72,8 +72,8 @@ body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body
 <div id="toast"></div>
 <div id="selbar"><span id="sel-n">0 seleccionadas</span><button class="btn sm" id="sel-all">Todas</button><button class="btn sm" id="sel-no">Cancelar</button><button class="btn sm" id="sel-del" style="background:#dc2626;color:#fff;border-color:#dc2626">🗑 Eliminar</button></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-15g"></script>
-<script src="portal-ui.js?v=2026-12-15g"></script>
+<script src="portal-roles.js?v=2026-12-15h"></script>
+<script src="portal-ui.js?v=2026-12-15h"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
@@ -271,10 +271,10 @@ function cfgToggle(){
     p.innerHTML='<h4>Ajustes del chat</h4>'+
     '<label class="cr"><span>🔔 Notificaciones<small id="cfg-n"></small></span><input type="checkbox" id="cfg-snd"></label>'+
     '<div class="cs">Mi estado</div>'+
-    '<button class="co" data-est="auto"><i style="background:#22c55e"></i><span>Disponible<small>Piloto verde</small></span></button>'+
-    '<button class="co" data-est="no_molestar"><i style="background:#ef4444"></i><span>No molestar<small>Piloto rojo y sin avisos ni sonidos</small></span></button>'+
-    '<button class="co" data-est="invisible"><i style="background:#9ca3af"></i><span>Invisible<small>Te ven desconectado</small></span></button>'+
-    '<div class="cs"></div><button class="co" id="cfg-del"><b>🗑</b><span>Eliminar conversaciones…<small>Elige una o varias</small></span></button>';
+    '<button class="co" data-est="auto"><i style="background:#22c55e"></i><span>Disponible</span></button>'+
+    '<button class="co" data-est="no_molestar"><i style="background:#ef4444"></i><span>No molestar</span></button>'+
+    '<button class="co" data-est="invisible"><i style="background:#9ca3af"></i><span>Invisible</span></button>'+
+    '<div class="cs"></div><button class="co" id="cfg-del"><b>🗑</b><span>Eliminar conversaciones</span></button>';
     document.body.appendChild(p);
     $('cfg-snd').onchange=ev=>{U.setSound(ev.target.checked);if(ev.target.checked)U.drop();paintEst();};
   }
