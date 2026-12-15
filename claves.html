@@ -1040,10 +1040,10 @@ function renderTbl(){
 
 
 // ════════ EDICIÓN DIRECTA EN LA LISTA (solo Administrador principal) ════════
-let OWN=false;
+let OWN=false,OWNER=false;
 Promise.resolve(window.__portalMe).then(me=>{
-  if(me&&me.role==='owner'){
-    OWN=true;
+  if(me&&(me.role==='owner'||me.role==='admin')){
+    OWN=true;OWNER=me.role==='owner';
     const th=document.getElementById('th-act');if(th)th.style.display='';
     const e=document.getElementById('btnE');if(e)e.style.setProperty('display','none','important');
     if(typeof renderTbl==='function')renderTbl();
@@ -1064,7 +1064,7 @@ function rowEdit(i){
   c[3].innerHTML=inp('re_f',r.NIF,'NIF');
   c[4].innerHTML=inp('re_t',r.Telefono,'Teléfono');
   c[5].innerHTML=inp('re_p',r.Pais,'País');
-  c[6].innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="rb" title="Guardar" onclick="rowSave(${i})">💾</button><button class="rb" title="Cancelar" onclick="renderTbl()">✕</button><button class="rb" title="Eliminar" onclick="rowDel(${i})">🗑️</button></div>`;
+  c[6].innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="rb" title="Guardar" onclick="rowSave(${i})">💾</button><button class="rb" title="Cancelar" onclick="renderTbl()">✕</button>${OWNER?`<button class="rb" title="Eliminar" onclick="rowDel(${i})">🗑️</button>`:''}</div>`;
   document.getElementById('re_n').focus();
 }
 function rowSave(i){
@@ -1697,7 +1697,7 @@ document.addEventListener('DOMContentLoaded', updateAuthUI);
   </div>
 </div>
 
-<script src="portal-roles.js?v=2026-12-15c"></script>
+<script src="portal-roles.js?v=2026-12-15d"></script>
 <script>PortalRoles.wire('claves');document.addEventListener('click',()=>{const m=document.getElementById('mn-m');if(m)m.classList.remove('on');});
 </script>
 </body>

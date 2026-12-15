@@ -120,6 +120,16 @@ function ownerAuto(app){
   })();
 }
 
+
+/* Administrador: edita pero no borra (solo el Administrador principal elimina) */
+function noDelete(app){
+  var deny=function(){R.toast('🚫 Solo el Administrador principal puede eliminar.');};
+  var names=app==='rmas'?['confirmDeleteRMA','doDeleteRMA','catDelete']:['openDel','confirmDel','openBulkDel','confirmBulkDel','rowDel'];
+  names.forEach(function(n){if(typeof window[n]==='function')window[n]=deny;});
+  css('#d-del-btn,.cat-x,.btn-del,#bulk-bar,.bulk-bar,[onclick^="confirmDeleteRMA("],[onclick^="catDelete("],[onclick^="rowDel("],[onclick^="openDel("],[onclick^="openBulkDel("],[onclick*="confirmDeleteRMA"]{display:none!important}');
+  window.__noDelete=true;
+}
+
 /* Administrador / principal: «Modo edición» con un clic, sin PIN */
 function wireEditor(app,me){
   var cfg=CFG[app];
@@ -144,7 +154,11 @@ function wireEditor(app,me){
     };
     window.reqPinConfirm=function(cb){if(cb)cb();};
   }
-  if(me&&R.isOwner(me)){ownerAuto(app);return;}
+  if(me&&(R.isOwner(me)||(me.role==='admin'&&(app==='rmas'||app==='claves')))){
+    ownerAuto(app);
+    if(!R.isOwner(me))noDelete(app);
+    return;
+  }
   /* El lápiz ya no pide PIN: texto del botón y registro de entradas/salidas del modo edición */
   var oUi=g('updateAuthUI');
   if(typeof oUi==='function'){
@@ -228,6 +242,12 @@ function mcss(){
   '#pm-dr .pm-sep{margin:10px 12px 4px;font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted,#64748b)}'+
   '#pm-dr .pm-f{padding:8px;border-top:1px solid var(--bdr,#e2e8f0)}'+
   '#pm-dr .pm-out{color:#b91c1c!important}'+
+  '#pm-dr .pm-gh{display:flex;align-items:center;gap:2px}#pm-dr .pm-gh a{flex:1}'+
+  '#pm-dr .pm-chev{flex:0 0 auto;width:38px;height:38px;border-radius:10px;border:0;background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}'+
+  '#pm-dr .pm-chev:hover{background:var(--hov,rgba(0,0,0,.06))}#pm-dr .pm-chev svg{transition:transform .2s}'+
+  '#pm-dr .pm-grp.open .pm-chev svg{transform:rotate(180deg)}'+
+  '#pm-dr .pm-sub{display:none;margin:2px 0 4px 18px;padding-left:8px;border-left:2px solid var(--bdr,#e2e8f0)}#pm-dr .pm-grp.open .pm-sub{display:block}'+
+  '#pm-dr .pm-sub a{font-weight:500;font-size:13.5px;padding:9px 10px}'+
   'body.pm-lock{overflow:hidden}'+
   '@media(max-width:600px){#pm-btn{width:36px;height:34px}}';
   document.head.appendChild(st);
@@ -246,13 +266,16 @@ R.menu=function(me){
   var apps=A.appsFor(me.role).filter(function(a){return a.id!=='ayuda';});
   var main=apps.filter(function(a){return MENU_ADM.indexOf(a.id)<0;}).sort(function(a,b){var x=MENU_ORDER.indexOf(a.id),y=MENU_ORDER.indexOf(b.id);return (x<0?99:x)-(y<0?99:y);});
   var adm=apps.filter(function(a){return MENU_ADM.indexOf(a.id)>=0;}).sort(function(a,b){return MENU_ADM.indexOf(a.id)-MENU_ADM.indexOf(b.id);});
+  var adminOpen=MENU_ADM.some(function(i){var a=apps.filter(function(x){return x.id===i;})[0];return a&&a.file.toLowerCase()===file;});
   var item=function(href,ic,txt){return '<a href="'+href+'"'+(href.toLowerCase()===file?' class="cur"':'')+'><span class="pm-ic">'+ic+'</span>'+e(txt)+'</a>';};
   var h='<div class="pm-h"><img src="logo.png" alt=""><div><b>'+e(me.nombre||me.email||'')+'</b><span>'+e(R.label(me))+'</span></div><button class="pm-x" id="pm-x" aria-label="Cerrar menú">✕</button></div><nav>'+
     item('index.html','🏠','Inicio')+
     main.map(function(a){return item(a.file,a.icon,MENU_NAME[a.id]||a.name);}).join('')+
-    (adm.length?'<div class="pm-sep">Administración</div>'+adm.map(function(a){return item(a.file,a.icon,MENU_NAME[a.id]||a.name);}).join(''):'')+
+    (adm.length||me.role==='owner'||me.role==='admin'?
+      '<div class="pm-grp'+(adminOpen?' open':'')+'"><div class="pm-gh"><a href="ajustes.html"'+(file==='ajustes.html'?' class="cur"':'')+'><span class="pm-ic">⚙️</span>Ajustes de Administrador</a>'+
+      '<button type="button" class="pm-chev" id="pm-chev" aria-label="Desplegar o plegar" aria-expanded="'+(adminOpen?'true':'false')+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>'+
+      '<div class="pm-sub">'+adm.map(function(a){return item(a.file,a.icon,MENU_NAME[a.id]||a.name);}).join('')+'</div></div>':'')+
     '</nav><div class="pm-f">'+
-    ((me.role==='owner'||me.role==='admin')?item('ajustes.html','⚙️','Ajustes'):'')+
     '<button class="pm-i pm-out" id="pm-out"><span class="pm-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.4 6.8a8 8 0 1 0 11.2 0"/></svg></span>Cerrar sesión</button></div>';
   var ov=document.createElement('div');ov.id='pm-ov';
   var dr=document.createElement('aside');dr.id='pm-dr';dr.setAttribute('aria-label','Menú');dr.innerHTML=h;
@@ -262,13 +285,15 @@ R.menu=function(me){
   host.insertBefore(b,host.firstChild);
   b.onclick=function(ev){ev.stopPropagation();mopen();};
   ov.onclick=mclose;document.getElementById('pm-x').onclick=mclose;
+  var ch=document.getElementById('pm-chev');
+  if(ch)ch.onclick=function(ev){ev.stopPropagation();var g=ch.closest('.pm-grp');var o=g.classList.toggle('open');ch.setAttribute('aria-expanded',o?'true':'false');};
   dr.addEventListener('click',function(ev){if(ev.target.closest('a'))mclose();});
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape')mclose();});
   document.getElementById('pm-out').onclick=function(){mclose();
     if(window.PortalUI&&PortalUI.confirmOut)PortalUI.confirmOut();
     else if(confirm('¿Está seguro que desea cerrar la sesión?')){Promise.resolve(A.signOut()).catch(function(){}).then(function(){location.replace(A.HOME);});}};
   // limpiar la cabecera: la casa, Ajustes y el cierre de sesión pasan al menú
-  css('#btn-home,#hdr .phd-in>a[href="ajustes.html"],#hdr #btn-out,#hdr .phd-in>a[href="index.html"].nb{display:none!important}'+
+  css('#btn-home,#hdr .phd-in>a[href="ajustes.html"],'+(file==='index.html'||file===''?'':'#hdr #btn-out,')+'#hdr .phd-in>a[href="index.html"].nb{display:none!important}'+
       '#hdr .who{display:none!important}');
 };
 
@@ -279,7 +304,7 @@ R.wire=function(app){
     if(!me)return;
     R.me=me;
     R.menu(me);
-    if(R.isOwner(me))wireEditor(app,me);else wireReadOnly(app,me);
+    if(R.isOwner(me)||(me.role==='admin'&&(app==='rmas'||app==='claves')))wireEditor(app,me);else wireReadOnly(app,me);
   });
 };
 
