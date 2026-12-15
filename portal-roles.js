@@ -172,7 +172,7 @@ function wireReadOnly(app,me){
   safe('lockEditing');safe('updateAuthUI');
   var banner=document.getElementById('edit-mode-banner');if(banner)banner.style.display='none';
 
-  var msg='Tu perfil (Empleado) no permite esta acción.';
+  var msg='Tu perfil ('+R.label(me)+') no permite esta acción. Solo el Administrador principal edita.';
   var deny=function(){R.toast('👁 '+msg);};
   /* 2) cualquier petición de edición se rechaza */
   window.reqAuth=deny;window.reqPinConfirm=deny;window.showChangePin=function(){};
@@ -186,7 +186,7 @@ function wireReadOnly(app,me){
   /* 3) se ocultan los botones de acción y se desactivan los campos que cambian datos */
   var sel=block.map(function(n){return '[onclick^="'+n+'("]';}).concat(['[onclick^="reqAuth("]','[onclick^="reqPinConfirm("]','.change-pin'])
     .concat(cfg.hide.filter(function(id){return keep.indexOf(id)<0;}).map(function(id){return '#'+id;})).join(',');
-  css(sel+'{display:none!important}.ro-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:5px 10px;font:600 11.5px Inter,system-ui,sans-serif;white-space:nowrap}');
+  css(sel+'{display:none!important}.ro-badge{display:none!important;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:5px 10px;font:600 11.5px Inter,system-ui,sans-serif;white-space:nowrap}');
   var chg=block.map(function(n){return '[onchange^="'+n+'("]';}).join(',');
   function lock(){
     try{document.querySelectorAll(chg).forEach(function(el){el.disabled=true;el.style.pointerEvents='none';});}catch(e){}
@@ -279,7 +279,7 @@ R.wire=function(app){
     if(!me)return;
     R.me=me;
     R.menu(me);
-    if(R.canEdit(me))wireEditor(app,me);else wireReadOnly(app,me);
+    if(R.isOwner(me))wireEditor(app,me);else wireReadOnly(app,me);
   });
 };
 
