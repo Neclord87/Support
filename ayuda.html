@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-15e">
+<link rel="stylesheet" href="portal.css?v=2026-12-15f">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -48,7 +48,14 @@ body.selm .hi .ck{display:block}body.selm .hi.sel{background:var(--blight)}body.
 /*.inp textarea*/.inpx{max-height:120px;resize:none;padding:10px 12px;border:1px solid var(--bdr);border-radius:12px;background:var(--surf);color:var(--txt);font:inherit;outline:none}
 .sp2{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px}.sp2>div{min-width:0}
 .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}.tabs .on{background:var(--blue);color:#fff;border-color:var(--blue)}.wb.on{background:#dc2626!important;border-color:#dc2626!important;color:#fff}
-.od{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9ca3af;margin-right:6px}.od.on{background:#22c55e}
+#cfgp{position:fixed;top:56px;right:10px;z-index:9500;width:min(290px,calc(100vw - 20px));background:var(--surf);color:var(--txt);border:1px solid var(--bdr);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.3);padding:10px;display:none}#cfgp.on{display:block}
+body.emb #cfgp{top:8px}
+#cfgp h4{margin:2px 4px 8px;font-size:14px}#cfgp small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);margin-top:1px}
+#cfgp .cr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 6px;font-size:13.5px;font-weight:600}#cfgp .cr input{width:20px;height:20px;accent-color:var(--blue)}
+#cfgp .cs{margin:8px 6px 4px;font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--bdr);padding-top:8px}
+#cfgp .co{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:inherit;padding:8px 8px;border-radius:10px;cursor:pointer;font:600 13.5px inherit}#cfgp .co:hover{background:var(--hov,rgba(0,0,0,.06))}
+#cfgp .co i{flex:0 0 12px;height:12px;border-radius:50%}#cfgp .co b{flex:0 0 12px;font-size:14px;line-height:1}#cfgp .co.on{background:var(--blight,rgba(37,99,235,.12));outline:1px solid var(--blue)}
+.od{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9ca3af;margin-right:6px}.od.on{background:#22c55e}.od.dnd{background:#ef4444}
 .hi .r{font-size:11px;color:var(--muted)}.note{font-size:12px;padding:6px 10px;border-radius:8px;margin-top:8px}.note.w{background:#fef3c7;color:#92400e}.note.i{background:var(--blight);color:var(--muted)}
 .lst{border:1px solid var(--bdr);border-radius:12px;overflow-y:auto;height:calc(100vh - 210px);min-height:420px;background:var(--surf)}
 .hi{padding:10px 12px;border-bottom:1px solid var(--bdr);cursor:pointer}
@@ -65,8 +72,8 @@ body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body
 <div id="toast"></div>
 <div id="selbar"><span id="sel-n">0 seleccionadas</span><button class="btn sm" id="sel-all">Todas</button><button class="btn sm" id="sel-no">Cancelar</button><button class="btn sm" id="sel-del" style="background:#dc2626;color:#fff;border-color:#dc2626">🗑 Eliminar</button></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-15e"></script>
-<script src="portal-ui.js?v=2026-12-15e"></script>
+<script src="portal-roles.js?v=2026-12-15f"></script>
+<script src="portal-ui.js?v=2026-12-15f"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
@@ -81,6 +88,7 @@ const hhmm=s=>new Date(s).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-d
 const dayLbl=s=>{const d=new Date(s),t=new Date();const same=(a,b)=>a.toDateString()===b.toDateString();const y=new Date(t.getTime()-864e5);return same(d,t)?'Hoy':same(d,y)?'Ayer':d.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});};
 const fsize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const cur=()=>convs.find(c=>c.id===conv)||{};
+const OD=c=>c.piloto==='dnd'?' dnd':(c.en_linea?' on':'');
 const sub=c=>[c.departamento,staff&&c.rol?ROL[c.rol]:'',staff&&c.empresa?c.empresa:''].filter(Boolean).join(' · ');
 
 const urlc={};
@@ -233,7 +241,10 @@ function wireInput(){
 document.addEventListener('click',e=>{const pv=e.target.closest('img.pv');if(pv){const m=msgs.find(x=>String(x.id)===pv.dataset.m);if(m)lightbox(m);return;}
   if(!e.target.closest('#emo-p,#emo')){const ep=$('emo-p');if(ep)ep.classList.remove('on');}
   if(e.target.closest('#xbm')){closeChat();return;}
-  if(e.target.closest('#seltog')){toggleSel();return;}
+  if(e.target.closest('#cfg')){cfgToggle();return;}
+  if(!e.target.closest('#cfgp'))cfgHide();
+  if(e.target.closest('#cfg-del')){cfgHide();tab='conv';toggleSel(true);return;}
+  const eo=e.target.closest('[data-est]');if(eo){setEst(eo.dataset.est);return;}
   if(e.target.closest('#sel-no')){toggleSel(false);return;}
   if(e.target.closest('#sel-all')){const all=convs.filter(match).map(c=>c.id);if(all.every(i=>sel.has(i)))sel.clear();else all.forEach(i=>sel.add(i));drawList();return;}
   if(e.target.closest('#sel-del')){if(sel.size)askDel([...sel]);return;}
@@ -242,6 +253,34 @@ document.addEventListener('click',e=>{const pv=e.target.closest('img.pv');if(pv)
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;drawList();return;}
   const h=e.target.closest('[data-c]');if(h){const id=+h.dataset.c;if(selMode){sel.has(id)?sel.delete(id):sel.add(id);drawList();}else openConv(id);}
   const k=e.target.closest('[data-k]');if(k)startWith(k.dataset.k);});
+
+
+/* ── Ajustes del chat: notificaciones, estado y eliminar conversaciones ── */
+function cfgHide(){const p=$('cfgp');if(p)p.classList.remove('on');}
+function paintEst(){
+  const e=U.estado(),col=e==='no_molestar'?'#ef4444':e==='invisible'?'#9ca3af':'#22c55e';
+  const d=$('cfg-d');if(d)d.style.background=col;
+  document.querySelectorAll('[data-est]').forEach(b=>b.classList.toggle('on',b.dataset.est===(e||'auto')));
+  const t=$('cfg-snd');if(t){t.checked=U.soundOn();t.disabled=e==='no_molestar';}
+  const n=$('cfg-n');if(n)n.textContent=e==='no_molestar'?'Silenciadas por «No molestar»':(U.soundOn()?'Activadas':'Desactivadas');
+}
+async function setEst(v){await U.setEstado(v);paintEst();try{parent.postMessage({t:'hlp-est'},'*');}catch(e){}}
+function cfgToggle(){
+  let p=$('cfgp');
+  if(!p){p=document.createElement('div');p.id='cfgp';
+    p.innerHTML='<h4>Ajustes del chat</h4>'+
+    '<label class="cr"><span>🔔 Notificaciones<small id="cfg-n"></small></span><input type="checkbox" id="cfg-snd"></label>'+
+    '<div class="cs">Mi estado</div>'+
+    '<button class="co" data-est="auto"><i style="background:#22c55e"></i><span>Disponible<small>Piloto verde</small></span></button>'+
+    '<button class="co" data-est="no_molestar"><i style="background:#ef4444"></i><span>No molestar<small>Piloto rojo y sin avisos ni sonidos</small></span></button>'+
+    '<button class="co" data-est="invisible"><i style="background:#9ca3af"></i><span>Invisible<small>Te ven desconectado</small></span></button>'+
+    '<div class="cs"></div><button class="co" id="cfg-del"><b>🗑</b><span>Eliminar conversaciones…<small>Elige una o varias</small></span></button>';
+    document.body.appendChild(p);
+    $('cfg-snd').onchange=ev=>{U.setSound(ev.target.checked);if(ev.target.checked)U.drop();paintEst();};
+  }
+  paintEst();p.classList.toggle('on');
+}
+window.addEventListener('message',ev=>{if(ev.data&&ev.data.t==='hlp-cfg')cfgToggle();});
 
 /* ── Borrar conversación ── */
 let selMode=false,sel=new Set();
@@ -290,15 +329,14 @@ function drawList(){
   let h='';
   if(tab==='conv'){
     const items=convs.filter(match);
-    h=items.map(c=>'<div class="hi'+(conv===c.id&&!selMode?' on':'')+(sel.has(c.id)?' sel':'')+'" data-c="'+c.id+'"><span class="ck"></span><b>'+(c.sin_leer?'<span class="dot"></span>':'')+'<span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre)+'</b>'+
-      '<div class="r">'+esc(sub(c))+'</div><div class="u">'+(c.mio?'Tú: ':'')+esc(c.ultimo_texto||'')+'</div></div>').join('')||'<div class="muted" style="padding:16px;font-size:13px">'+(staff?'Aún no hay conversaciones. Abre una desde «Contactos».':'Aún no tienes conversaciones. Mira quién está en línea en «Personal en línea».')+'</div>';
+    h=items.map(c=>'<div class="hi'+(conv===c.id&&!selMode?' on':'')+(sel.has(c.id)?' sel':'')+'" data-c="'+c.id+'"><span class="ck"></span><b>'+(c.sin_leer?'<span class="dot"></span>':'')+'<span class="od'+OD(c)+'"></span>'+esc(c.nombre)+'</b>'+
+      '<div class="u">'+(c.mio?'Tú: ':'')+esc(c.ultimo_texto||'')+'</div></div>').join('')||'<div class="muted" style="padding:16px;font-size:13px">'+(staff?'Aún no hay conversaciones. Abre una desde «Contactos».':'Aún no tienes conversaciones. Mira quién está en línea en «Personal en línea».')+'</div>';
   }else{
     const items=cts.filter(match);
-    h=items.map(c=>'<div class="hi" data-k="'+c.id+'"><b><span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre)+'</b><div class="r">'+esc(sub(c))+'</div></div>').join('')||'<div class="muted" style="padding:16px;font-size:13px">'+(staff?'No hay contactos.':'Ahora mismo no hay nadie del personal en línea. Vuelve a probar en un momento o abre una incidencia.')+'</div>';
+    h=items.map(c=>'<div class="hi" data-k="'+c.id+'"><b><span class="od'+OD(c)+'"></span>'+esc(c.nombre)+'</b></div>').join('')||'<div class="muted" style="padding:16px;font-size:13px">'+(staff?'No hay contactos.':'Ahora mismo no hay nadie del personal en línea. Vuelve a probar en un momento o abre una incidencia.')+'</div>';
   }
   l.innerHTML=h;
-  const st=$('seltog');if(st)st.style.display=tab==='conv'&&convs.length?'':'none';
-  const sbar=$('selbar');if(sbar){sbar.classList.toggle('on',selMode&&tab==='conv');$('sel-n').textContent=sel.size+' seleccionada'+(sel.size===1?'':'s');$('sel-del').disabled=!sel.size;}
+    const sbar=$('selbar');if(sbar){sbar.classList.toggle('on',selMode&&tab==='conv');$('sel-n').textContent=sel.size+' seleccionada'+(sel.size===1?'':'s');$('sel-del').disabled=!sel.size;}
   const n=convs.filter(c=>c.sin_leer).length;if($('cnt'))$('cnt').textContent=n?n+' sin leer':'';
 }
 async function loadConvs(){
@@ -312,7 +350,7 @@ async function loadConvs(){
   drawList();
 }
 async function loadContacts(){try{cts=await A.rpc('chat_contactos')||[];}catch(e){cts=[];}if(tab==='ct')drawList();}
-function headHTML(c){return '<div style="flex:1;min-width:0"><b><span class="od'+(c.en_linea?' on':'')+'"></span>'+esc(c.nombre||'')+'</b><div class="muted" style="font-size:12px">'+esc(sub(c))+(staff&&c.email?(sub(c)?' · ':'')+esc(c.email):'')+' · '+(c.en_linea?'en línea':'fuera de línea')+'</div></div>';}
+function headHTML(c){return '<div style="flex:1;min-width:0"><b><span class="od'+OD(c)+'"></span>'+esc(c.nombre||'')+'</b></div>';}
 async function startWith(id){
   try{const cid=await A.rpc('chat_abrir',{p_otro:id});await loadConvs();tab='conv';await openConv(+cid);}catch(e){U.toast(e.message,'err');}
 }
@@ -329,9 +367,10 @@ async function openConv(id){
   me=await A.guard({roles:PortalRoles.ALL});staff=PortalRoles.isStaff(me);
   U.header({title:'GRUPO EPELSA',sub:'Ayuda · Chat',icon:'💬',me,back:true});
   A.rpc('portal_latido').catch(()=>{});
-  $('root').innerHTML=(EMB||ISMOB()?'':'<div class="wc"><span id="wcl" style="margin-right:auto"></span><button class="wb" id="minb" title="Minimizar (volver a la ventana pequeña)" aria-label="Minimizar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 11h10"/></svg></button><button class="wb x" id="xb" title="Cerrar el chat" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div>')+'<div class="sp2"><div id="colL"><div class="tabs"><button class="btn sm on" data-tab="conv">💬 Conversaciones <span id="cnt" class="muted"></span></button><button class="btn sm" data-tab="ct">'+(staff?'👥 Contactos':'🟢 Personal en línea')+'</button><button class="wb" id="seltog" title="Borrar conversaciones…" aria-label="Borrar conversaciones" style="display:none">🗑</button>'+(ISMOB()?'<button class="wb x" id="xbm" title="Cerrar el chat" aria-label="Cerrar" style="flex:none"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button>':'')+'</div>'+
+  $('root').innerHTML=(EMB||ISMOB()?'':'<div class="wc"><span id="wcl" style="margin-right:auto"></span><button class="wb" id="minb" title="Minimizar (volver a la ventana pequeña)" aria-label="Minimizar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 11h10"/></svg></button><button class="wb x" id="xb" title="Cerrar el chat" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div>')+'<div class="sp2"><div id="colL"><div class="tabs"><button class="btn sm on" data-tab="conv">💬 Conversaciones <span id="cnt" class="muted"></span></button><button class="btn sm" data-tab="ct">'+(staff?'👥 Contactos':'🟢 Personal en línea')+'</button><button class="wb" id="cfg" title="Ajustes del chat" aria-label="Ajustes del chat" style="position:relative;'+(EMB?'display:none':'')+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><i id="cfg-d" style="position:absolute;right:-2px;top:-2px;width:9px;height:9px;border-radius:50%;border:2px solid var(--surf,#fff);background:#22c55e"></i></button>'+(ISMOB()?'<button class="wb x" id="xbm" title="Cerrar el chat" aria-label="Cerrar" style="flex:none"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button>':'')+'</div>'+
     '<input autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" id="hq" placeholder="Buscar…" style="width:100%;margin-bottom:8px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)"><div class="lst" id="lst"></div></div>'+
     '<div id="pane"><div class="muted" style="padding:40px 10px;text-align:center">'+(staff?'Elige una conversación o un contacto.':'👋 Elige a alguien del personal que esté en línea para escribirle.<br>Si tu consulta necesita seguimiento, <a href="incidencias.html?nueva=1">abre una incidencia</a>.')+'</div></div></div>';
+  paintEst();
   if($('xb'))$('xb').onclick=()=>{location.href='index.html';};
   if($('minb'))$('minb').onclick=()=>{let ref='';try{ref=document.referrer;}catch(e){}
     let ok=false;try{ok=ref&&new URL(ref).origin===location.origin&&!/ayuda\.html/.test(ref);}catch(e){}
