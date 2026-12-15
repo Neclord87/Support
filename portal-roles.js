@@ -124,9 +124,9 @@ function ownerAuto(app){
 /* Administrador: edita pero no borra (solo el Administrador principal elimina) */
 function noDelete(app){
   var deny=function(){R.toast('🚫 Solo el Administrador principal puede eliminar.');};
-  var names=app==='rmas'?['confirmDeleteRMA','doDeleteRMA','catDelete']:['openDel','confirmDel','openBulkDel','confirmBulkDel','rowDel'];
+  var names=app==='rmas'?['confirmDeleteRMA','doDeleteRMA','catDelete']:app==='calendario'?['deleteCurrentEvent','deleteCurrentHoliday','deleteCurrentUser','quickDeleteEvent','confirmDelete']:['openDel','confirmDel','openBulkDel','confirmBulkDel','rowDel'];
   names.forEach(function(n){if(typeof window[n]==='function')window[n]=deny;});
-  css('#d-del-btn,.cat-x,.btn-del,#bulk-bar,.bulk-bar,[onclick^="confirmDeleteRMA("],[onclick^="catDelete("],[onclick^="rowDel("],[onclick^="openDel("],[onclick^="openBulkDel("],[onclick*="confirmDeleteRMA"]{display:none!important}');
+  css('#d-del-btn,.cat-x,.btn-del,#bulk-bar,.bulk-bar,[onclick^="confirmDeleteRMA("],[onclick^="catDelete("],[onclick^="rowDel("],[onclick^="openDel("],[onclick^="openBulkDel("],[onclick*="confirmDeleteRMA"],#ev-del-btn,#usr-del-btn,#hol-del-btn,[onclick^="quickDeleteEvent("],[onclick^="deleteCurrent"]{display:none!important}');
   window.__noDelete=true;
 }
 
@@ -154,7 +154,7 @@ function wireEditor(app,me){
     };
     window.reqPinConfirm=function(cb){if(cb)cb();};
   }
-  if(me&&(R.isOwner(me)||(me.role==='admin'&&(app==='rmas'||app==='claves')))){
+  if(me&&(R.isOwner(me)||(me.role==='admin'))){
     ownerAuto(app);
     if(!R.isOwner(me))noDelete(app);
     return;
@@ -304,7 +304,7 @@ R.wire=function(app){
     if(!me)return;
     R.me=me;
     R.menu(me);
-    if(R.isOwner(me)||(me.role==='admin'&&(app==='rmas'||app==='claves')))wireEditor(app,me);else wireReadOnly(app,me);
+    if(R.isOwner(me)||(me.role==='admin'))wireEditor(app,me);else wireReadOnly(app,me);
   });
 };
 
