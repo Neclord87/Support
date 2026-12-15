@@ -4,8 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Registro de incidencias · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-15i">
+<link rel="stylesheet" href="portal.css?v=2026-12-15j">
 <style>
+.bkb{display:inline-flex;align-items:center;gap:7px;padding:7px 15px 7px 10px;border-radius:999px;border:1px solid var(--bdr);background:var(--surf);color:var(--txt);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
+.bkb:hover{background:var(--blight);border-color:var(--blue);color:var(--blue)}.bkb svg{width:16px;height:16px;flex:none}
+
 .flt{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
 .flt label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:3px;font-weight:600}
 .flt select,.flt input{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);font-size:12.5px}
@@ -27,6 +30,7 @@
 <header id="hdr"></header>
 <main class="wrap">
   <div class="card" style="padding:18px">
+    <a class="bkb" href="incidencias.html" style="margin-bottom:12px" aria-label="Volver a incidencias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Volver a incidencias</a>
     <p class="muted" style="font-size:12.5px;margin-bottom:12px">📈 Quién ha llevado cada incidencia, cuántas tiene pendientes o resueltas cada persona y cuánto se tarda en resolverlas. Los datos se calculan a partir de las incidencias y su historial.</p>
     <div class="flt">
       <div><label>Periodo (fecha de creación)</label><select id="f-per"><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="180">Últimos 6 meses</option><option value="365" selected>Últimos 12 meses</option><option value="0">Todo el histórico</option><option value="x">Personalizado…</option></select></div>
@@ -58,8 +62,8 @@
 </main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-15i"></script>
-<script src="portal-ui.js?v=2026-12-15i"></script>
+<script src="portal-roles.js?v=2026-12-15j"></script>
+<script src="portal-ui.js?v=2026-12-15j"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 let all=[],view=[];
