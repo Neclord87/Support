@@ -60,8 +60,8 @@ function drawRing(cur){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const UI={
-  version:'2026-12-15h',
-  appVersion:'2.10.1',
+  version:'2026-12-15i',
+  appVersion:'2.10.2',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}

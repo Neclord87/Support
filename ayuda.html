@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-15h">
+<link rel="stylesheet" href="portal.css?v=2026-12-15i">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -72,8 +72,8 @@ body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body
 <div id="toast"></div>
 <div id="selbar"><span id="sel-n">0 seleccionadas</span><button class="btn sm" id="sel-all">Todas</button><button class="btn sm" id="sel-no">Cancelar</button><button class="btn sm" id="sel-del" style="background:#dc2626;color:#fff;border-color:#dc2626">🗑 Eliminar</button></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-15h"></script>
-<script src="portal-ui.js?v=2026-12-15h"></script>
+<script src="portal-roles.js?v=2026-12-15i"></script>
+<script src="portal-ui.js?v=2026-12-15i"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
@@ -279,7 +279,17 @@ function cfgToggle(){
     $('cfg-snd').onchange=ev=>{U.setSound(ev.target.checked);if(ev.target.checked)U.drop();paintEst();};
   }
   paintEst();p.classList.toggle('on');
+  if(p.classList.contains('on'))cfgPlace(p);
 }
+/* El panel se abre pegado al botón ⚙ (debajo de él); dentro de la ventana pequeña va arriba a la derecha, junto al ⚙ del encabezado */
+function cfgPlace(p){
+  const g=$('cfg');if(!g||EMB||!g.offsetParent){p.style.top='';p.style.left='';p.style.right='';return;}
+  const r=g.getBoundingClientRect(),w=p.offsetWidth||290;
+  p.style.right='auto';
+  p.style.top=Math.round(r.bottom+8)+'px';
+  p.style.left=Math.round(Math.max(8,Math.min(r.left-4,innerWidth-w-8)))+'px';
+}
+window.addEventListener('resize',()=>{const p=$('cfgp');if(p&&p.classList.contains('on'))cfgPlace(p);});
 window.addEventListener('message',ev=>{if(ev.data&&ev.data.t==='hlp-cfg')cfgToggle();});
 
 /* ── Borrar conversación ── */
