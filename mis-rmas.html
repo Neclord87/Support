@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mis RMAs · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-15o">
+<link rel="stylesheet" href="portal.css?v=2026-12-16a">
 <style>
 .ann{border-left:3px solid var(--blue);background:var(--blight);border-radius:0 9px 9px 0;padding:9px 12px;margin-bottom:8px}
 .ann .h{font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
@@ -62,7 +62,7 @@ body.dark .note.ok{background:#14532d;color:#bbf7d0}body.dark .note.no{backgroun
     <section id="p-r">
       <div class="toolbar">
         <input autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" id="q" class="grow" placeholder="Buscar por nº de RMA, modelo o nº de serie…">
-        <select id="fe"><option value="">Todos los estados</option><option>Abierto</option><option>En observación</option><option>Cerrado</option></select>
+        <select id="fe"><option value="">Todos los estados</option><option>Abierto</option><option>En revisión</option><option>Cerrado</option></select>
         <button class="btn sm" id="reload">↻ Actualizar</button>
       </div>
       <div id="count" class="muted" style="font-size:12px;margin-bottom:8px"></div>
@@ -125,12 +125,13 @@ body.dark .note.ok{background:#14532d;color:#bbf7d0}body.dark .note.no{backgroun
 <div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-15o"></script>
-<script src="portal-ui.js?v=2026-12-15o"></script>
+<script src="portal-roles.js?v=2026-12-16a"></script>
+<script src="portal-ui.js?v=2026-12-16a"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let me=null, rows=[], sols=[], files=[], tab='r';
-const ST={'Abierto':'b-ok','En observación':'b-warn','Cerrado':'b-gray'};
+const ST={'Abierto':'b-ok','En revisión':'b-warn','Cerrado':'b-gray'};
+const normEst=e=>e==='En observación'?'En revisión':e;
 const SB={'Pendiente':'b-amb','Aprobada':'b-ok','Rechazada':'b-warn'};
 
 function models(r){
@@ -163,7 +164,7 @@ function render(){
 }
 function lastNews(r){const an=r.anotaciones||[];return an.length?an[an.length-1]:null;}
 function stepper(est){
-  const S=[['Abierto','📥','Recibido'],['En observación','🔍','En observación'],['Cerrado','✔','Cerrado']];
+  const S=[['Abierto','📥','Recibido'],['En revisión','🔍','En revisión'],['Cerrado','✔','Cerrado']];
   let cur=S.findIndex(x=>x[0]===est);if(cur<0)cur=0;
   return '<div class="steps">'+S.map((x,i)=>{
     const cl=est==='Cerrado'||i<cur?'done':i===cur?'now'+(i===1?' obs':''):'';
@@ -328,7 +329,7 @@ document.addEventListener('click',e=>{
 async function load(){
   const [a,b]=await Promise.allSettled([A.rpc('mis_rmas'),
     A.rest('rma_solicitudes?select=id,created_at,num_serie,modelos,contacto,fallo,descripcion,estado,motivo_rechazo,rma_id,resuelta_at&order=created_at.desc')]);
-  if(a.status==='fulfilled'){rows=a.value||[];render();}
+  if(a.status==='fulfilled'){rows=(a.value||[]).map(r=>({...r,estado:normEst(r.estado)}));render();}
   else{$('empty').style.display='';$('empty').textContent='No se pudieron cargar tus RMAs: '+a.reason.message;$('tb').innerHTML='';}
   if(b.status==='fulfilled'){sols=b.value||[];renderSols();}
   else{U.toast('No se pudieron cargar tus solicitudes: '+b.reason.message,'err');}

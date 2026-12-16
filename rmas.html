@@ -88,10 +88,24 @@ header{background:linear-gradient(135deg,var(--hd1),var(--hd2),var(--hd3));borde
 .nr{background:#b91c1c;color:#fff;border:1px solid #991b1b}.nr:hover{background:#991b1b}
 .main{max-width:min(1760px,97vw);margin:0 auto;padding:26px 22px}
 #vl,#vn,#vd,#vs{display:none}#vl.on,#vn.on,#vd.on,#vs.on{display:block}
+
+/* Listado: filas compactas, estado a medida, cerrado en gris, columnas ajustables */
+td{padding:5px 8px}
+.numcell{display:inline-flex;align-items:center;gap:7px;max-width:100%}.numcell .has-files{flex:none}
+select.st-sel{display:inline-block;width:auto;max-width:100%;field-sizing:content;padding:2px 4px 2px 8px;font-size:11px;line-height:1.5;border-radius:999px;appearance:auto}
+tr.is-closed{background:#eceef1;color:#6b7280}tr.is-closed:hover{background:#e2e5ea}tr.is-closed .tm,tr.is-closed .c-dist{color:#6b7280}
+body.dark tr.is-closed{background:#161922;color:#7c869a}body.dark tr.is-closed:hover{background:#1c202b}
+th{position:relative}th .rz{position:absolute;top:0;right:0;width:9px;height:100%;cursor:col-resize;user-select:none;touch-action:none}
+th .rz::after{content:"";position:absolute;right:3px;top:22%;height:56%;width:2px;border-radius:2px;background:var(--bdr)}
+th .rz:hover::after,th .rz.on::after{background:var(--blue)}
+.c-desc{color:var(--muted)}
+#d-closed{display:none;margin:0 0 12px;padding:9px 14px;border-radius:10px;background:#eceef1;border:1px solid #cbd0d8;color:#4b5563;font-size:13px}
+#d-closed b{color:#111827}body.dark #d-closed{background:#1a1d27;border-color:#2e3347;color:#94a3b8}body.dark #d-closed b{color:#e2e8f0}
+@media(max-width:820px){.ts tbody td.c-desc{grid-column:1/-1}.ts tbody td.c-act{display:none}.ts tbody td:nth-child(1){grid-column:1}}
 /* Status badges */
 .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
 .b-abi{background:#dcfce7;color:#14532d;border:1px solid #86efac}
-.b-obs{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+.b-obs{background:#ffedd5;color:#9a3412;border:1px solid #fdba74}
 .b-cer{background:#e5e7eb;color:#4b5563;border:1px solid #9ca3af}
 select.st-sel{display:block;width:100%;max-width:140px;padding-left:6px;padding-right:2px;text-overflow:ellipsis;cursor:pointer;font-family:inherit;outline-offset:2px}
 select.st-sel option{background:#fff;color:#111827}
@@ -490,7 +504,7 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
     <select class="sf" id="flt-status" onchange="curPage=1;renderList()">
       <option value="">Todos los estados</option>
       <option value="Abierto">🟢 Abierto</option>
-      <option value="En observación">🔴 En observación</option>
+      <option value="En revisión">🟠 En revisión</option>
       <option value="Cerrado">⚪ Cerrado</option>
     </select>
     <div class="export-wrap">
@@ -519,14 +533,14 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
   <div class="ibar" id="ibar"></div>
   <div class="tc"><div class="ts">
     <table><colgroup>
-      <col style="width:10%"> <!-- N° RMA -->
-      <col style="width:9%">  <!-- Fecha apertura -->
-      <col style="width:11%"> <!-- Estado -->
-      <col style="width:13%"> <!-- Distribuidor -->
-      <col style="width:10%"> <!-- Nº Serie -->
+      <col style="width:13%"> <!-- N° RMA -->
+      <col style="width:8%">  <!-- Fecha apertura -->
+      <col style="width:10%"> <!-- Estado -->
+      <col style="width:12%"> <!-- Distribuidor -->
+      <col style="width:9%">  <!-- Nº Serie -->
       <col style="width:13%"> <!-- Modelo -->
-      <col style="width:27%"> <!-- Motivo RMA -->
-      <col style="width:7%">  <!-- Acción -->
+      <col style="width:17%"> <!-- Motivo RMA -->
+      <col style="width:18%"> <!-- Descripción -->
     </colgroup><thead><tr id="thead-row">
       <th onclick="setSort('id')" style="cursor:pointer;user-select:none;white-space:nowrap">N° RMA <span class="sort-icon sort-none">⇅</span></th>
       <th onclick="setSort('fecha')" style="cursor:pointer;user-select:none;white-space:nowrap">Fecha apertura <span class="sort-icon sort-active">↓</span></th>
@@ -535,7 +549,7 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
       <th onclick="setSort('serie')" style="cursor:pointer;user-select:none;white-space:nowrap">Nº Serie <span class="sort-icon sort-none">⇅</span></th>
       <th onclick="setSort('modelo')" style="cursor:pointer;user-select:none;white-space:nowrap">Modelo <span class="sort-icon sort-none">⇅</span></th>
       <th onclick="setSort('fallo')" style="cursor:pointer;user-select:none;white-space:nowrap">Motivo RMA <span class="sort-icon sort-none">⇅</span></th>
-      <th></th>
+      <th>Descripción</th>
     </tr></thead><tbody id="tbody"></tbody></table>
   </div><div class="pg" id="pager"></div></div>
 </div>
@@ -600,7 +614,7 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
         <select class="sf" id="st-estado" onchange="stRender()">
           <option value="">Todos</option>
           <option value="Abierto">🟢 Abierto</option>
-          <option value="En observación">🔴 En observación</option>
+          <option value="En revisión">🟠 En revisión</option>
           <option value="Cerrado">⚪ Cerrado</option>
         </select>
       </label>
@@ -684,7 +698,7 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
           <select id="d-status" onchange="changeState(this.value)"
             style="font-size:12px;padding:5px 10px;min-width:150px;border-radius:8px;border:1px solid var(--bdr)">
             <option value="Abierto">🟢 Abierto</option>
-            <option value="En observación">🔴 En observación</option>
+            <option value="En revisión">🟠 En revisión</option>
             <option value="Cerrado">⚪ Cerrado</option>
           </select>
           <div style="flex:1"></div>
@@ -697,6 +711,7 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
             💾 Guardar cambios
           </button>
         </div>
+        <div id="d-closed"></div>
         <div class="dbody">
             
           </div>
@@ -944,12 +959,38 @@ function refreshCounterInput(){
   input.value = peekRMANum().n;
 }
 
+
+// ══════════════ QUIÉN CIERRA ══════════════
+let ME=null;
+Promise.resolve(window.__portalMe).then(m=>{ME=m||null;}).catch(()=>{});
+function whoName(){
+  if(!ME)return 'Usuario';
+  const lab=(window.PortalRoles&&PortalRoles.label)?PortalRoles.label(ME):'';
+  return (ME.nombre||ME.email||'Usuario')+(lab?' ('+lab+')':'');
+}
+function stampState(r,val){
+  const {fecha,hora}=nowDatetime();
+  if(val==='Cerrado'){
+    r.cerrado_por=whoName();r.cerrado_uid=ME&&ME.id||null;r.cerrado_fecha=fecha;r.cerrado_hora=hora;
+    (r.anotaciones=r.anotaciones||[]).push({fecha,hora,departamento:'Sistema',texto:'RMA cerrado por '+whoName()});
+  }else if(r.estado==='Cerrado'||r.cerrado_por){
+    (r.anotaciones=r.anotaciones||[]).push({fecha,hora,departamento:'Sistema',texto:'RMA reabierto ('+val+') por '+whoName()});
+    delete r.cerrado_por;delete r.cerrado_uid;delete r.cerrado_fecha;delete r.cerrado_hora;
+  }
+}
+function showClosed(r){
+  const b=document.getElementById('d-closed');if(!b)return;
+  if(r&&r.estado==='Cerrado'&&r.cerrado_por){b.style.display='block';b.innerHTML='🔒 Cerrado por <b>'+esc(r.cerrado_por)+'</b> el '+fmt(r.cerrado_fecha)+(r.cerrado_hora?' a las '+esc(r.cerrado_hora):'');}
+  else if(r&&r.estado==='Cerrado'){b.style.display='block';b.innerHTML='🔒 RMA cerrado';}
+  else b.style.display='none';
+}
+
 // ══════════════ STATUS ══════════════
-const STATES = ['Abierto','En observación','Cerrado'];
-const STATE_CLASS = {'Abierto':'b-abi','En observación':'b-obs','Cerrado':'b-cer'};
-const STATE_DOT   = {'Abierto':'#16a34a','En observación':'#dc2626','Cerrado':'#6b7280'};
+const STATES = ['Abierto','En revisión','Cerrado'];
+const STATE_CLASS = {'Abierto':'b-abi','En revisión':'b-obs','Cerrado':'b-cer'};
+const STATE_DOT   = {'Abierto':'#16a34a','En revisión':'#ea580c','Cerrado':'#6b7280'};
 // Estados antiguos de los RMA ya guardados
-const STATE_OLD   = {'En trámite':'Abierto','En reparación':'En observación','Finalizado':'Cerrado'};
+const STATE_OLD   = {'En trámite':'Abierto','En reparación':'En revisión','En observación':'En revisión','Finalizado':'Cerrado'};
 function badge(estado){ return `<span class="badge ${STATE_CLASS[estado]||'b-cls'}">${estado||'—'}</span>`; }
 
 // ══════════════ NAVIGATION ══════════════
@@ -1051,6 +1092,7 @@ function clipIcon(r){
 }
 function rowOpen(e,id){if(e.target.closest('select,button,a,input,label'))return;openRMA(id);}
 function renderList(){
+  try{const raw=localStorage.getItem(LS)||'';if(raw.includes('En observaci')||raw.includes('En reparaci')){saveRMAs(getRMAs());}}catch(e){}
   renderStats();
   updateSortHeaders();
   const q=document.getElementById('srch').value.trim().toLowerCase();
@@ -1059,7 +1101,7 @@ function renderList(){
   filtered=all.filter(r=>{
     if(fs && r.estado!==fs) return false;
     if(!q) return true;
-    return [r.id,r.num_serie,r.cliente,r.modelo,r.fallo].some(v=>v&&v.toLowerCase().includes(q));
+    return [r.id,r.num_serie,r.cliente,r.modelo,r.fallo,r.descripcion].some(v=>v&&v.toLowerCase().includes(q));
   });
   const tot=filtered.length, mp=Math.max(1,Math.ceil(tot/PG));
   if(curPage>mp)curPage=mp;
@@ -1067,18 +1109,49 @@ function renderList(){
   document.getElementById('ibar').innerHTML=`<strong>${tot}</strong> registros${q?` para "<strong>${esc(q)}</strong>"`:''}`;
   const tb=document.getElementById('tbody');
   if(!sl.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:50px;color:var(--muted)">Sin resultados</td></tr>';renderPg(0,1);return;}
-  tb.innerHTML=sl.map(r=>`<tr onclick="rowOpen(event,'${r.id}')" title="Abrir ${r.id}">
-    <td data-l="N° RMA"><span class="rma-num${r.estado==='Cerrado'?' closed':''}">${r.id}</span></td>
+  tb.innerHTML=sl.map(r=>`<tr class="${r.estado==='Cerrado'?'is-closed':''}" onclick="rowOpen(event,'${r.id}')" title="Abrir ${r.id}">
+    <td data-l="N° RMA"><span class="numcell"><span class="rma-num${r.estado==='Cerrado'?' closed':''}">${r.id}</span>${clipIcon(r)}</span></td>
     <td class="tm" data-l="Apertura">${fmt(r.fecha_apertura)}</td>
     <td data-l="Estado"><select class="badge st-sel ${STATE_CLASS[r.estado]||'b-cls'}" aria-label="Estado de ${r.id}" onchange="changeListState(this,'${r.id}')">${STATES.map(s=>`<option value="${s}"${s===r.estado?' selected':''}>${s}</option>`).join('')}</select></td>
     <td data-l="Distribuidor" class="c-dist">${esc(r.cliente||'—')}</td>
     <td class="tm" data-l="Nº Serie" style="font-weight:600">${esc(r.num_serie||'—')}</td>
     <td data-l="Modelo">${esc(r.modelo?modTxt(r):'—')}</td>
-    <td data-l="Motivo" class="c-fallo">${esc(r.fallo||'—')}</td>
-    <td class="c-act"><div class="row-actions">${clipIcon(r)}</div></td>
+    <td data-l="Motivo" class="c-fallo" title="${esc(r.fallo||'')}">${esc(r.fallo||'—')}</td>
+    <td data-l="Descripción" class="c-desc" title="${esc(r.descripcion||'')}">${esc(r.descripcion||'—')}</td>
   </tr>`).join('');
   renderPg(tot,mp);
 }
+
+
+// ══════════════ COLUMNAS AJUSTABLES ══════════════
+(function(){
+  const KEY='rma_cols_v1',mq=window.matchMedia('(min-width:821px)');
+  const tbl=()=>document.querySelector('#vl table');
+  function apply(w){const t=tbl();if(!t)return;const cols=t.querySelectorAll('col');
+    if(!mq.matches||!w||w.length!==cols.length){cols.forEach((c,i)=>{c.style.width=c.dataset.w||c.style.width;});t.style.width='';t.style.minWidth='';return;}
+    cols.forEach((c,i)=>c.style.width=w[i]+'px');t.style.width=w.reduce((a,b)=>a+b,0)+'px';t.style.minWidth='100%';}
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
+  function init(){
+    const t=tbl();if(!t||t.dataset.rz)return;t.dataset.rz='1';
+    t.querySelectorAll('col').forEach(c=>c.dataset.w=c.style.width);
+    t.querySelectorAll('thead th').forEach((th,i)=>{
+      const h=document.createElement('span');h.className='rz';h.title='Arrastra para ajustar · doble clic para restablecer';th.appendChild(h);
+      h.addEventListener('click',e=>e.stopPropagation());
+      h.addEventListener('dblclick',e=>{e.stopPropagation();localStorage.removeItem(KEY);apply(null);});
+      h.addEventListener('pointerdown',e=>{
+        e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);h.classList.add('on');
+        const ths=[...t.querySelectorAll('thead th')];const w=ths.map(x=>Math.round(x.getBoundingClientRect().width));
+        const x0=e.clientX,w0=w[i];
+        const mv=ev=>{w[i]=Math.max(60,w0+ev.clientX-x0);apply(w);};
+        const up=()=>{h.classList.remove('on');h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);localStorage.setItem(KEY,JSON.stringify(w));};
+        h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);
+      });
+    });
+    apply(load());
+  }
+  window.addEventListener('resize',()=>apply(load()));
+  document.addEventListener('DOMContentLoaded',init);if(document.readyState!=='loading')init();
+})();
 
 function renderPg(tot,mp){
   const bar=document.getElementById('pager');
@@ -1229,6 +1302,7 @@ function updateStateBadge(estado){
   b.className=`badge ${STATE_CLASS[estado]||'b-cls'}`;
   b.style.background='';b.style.color='';b.style.border='';
   b.textContent=estado||'—';
+  try{showClosed(curRMA);}catch(e){}
 }
 // Cerrar un RMA, o cambiar uno ya cerrado, requiere PIN (salvo en modo edición)
 function withStatePin(from,to,cb){
@@ -1242,7 +1316,7 @@ function changeListState(sel,id){
   sel.value=rma.estado;  // se mantiene el estado actual hasta validar el PIN
   withStatePin(rma.estado,val,()=>{
     const all=getRMAs(), r=all.find(x=>sameRMA(x,rma));
-    if(r){r.estado=val;r.fecha_mod=today();saveRMAs(all);showToast(`${id}: ${val}`);}
+    if(r){stampState(r,val);r.estado=val;r.fecha_mod=today();saveRMAs(all);showToast(`${id}: ${val}`);}
     renderList();
   });
 }
@@ -1255,9 +1329,11 @@ function changeState(val){
   withStatePin(from,val,()=>{ if(curRMA===rma){sel.value=val;applyState(val);} });
 }
 function applyState(val){
+  stampState(curRMA,val);
   curRMA.estado=val;
   curRMA.fecha_mod=today();
   updateStateBadge(val);
+  showClosed(curRMA);try{renderAnnotations();}catch(e){}
   renderLabel();
   // Save immediately (state always saves without extra confirmation)
   const all=getRMAs();
@@ -2007,7 +2083,7 @@ function exportPDFList(){
     doc.setFillColor(idx%2===0?255:248,idx%2===0?255:250,idx%2===0?255:252);
     doc.rect(ML,y-3,W-ML-MR,rh,'F');
     x=ML;
-    var STATE_C={'Abierto':[22,163,74],'En observaci\u00f3n':[220,38,38],'Cerrado':[107,114,128]};
+    var STATE_C={'Abierto':[22,163,74],'En revisi\u00f3n':[234,88,12],'Cerrado':[107,114,128]};
     var mid=y+rh/2-1;
     doc.setFont('courier','bold');doc.setFontSize(6.5);doc.setTextColor(26,86,219);
     doc.text(r.id||'',x+1,mid);x+=cols[0][1]*scale;
@@ -3175,7 +3251,7 @@ document.addEventListener('DOMContentLoaded',async ()=>{
   </div>
 </div>
 
-<script src="portal-roles.js?v=2026-12-15o"></script>
+<script src="portal-roles.js?v=2026-12-16a"></script>
 <script>PortalRoles.wire('rmas');</script>
 </body>
 </html>
