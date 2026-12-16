@@ -89,6 +89,17 @@ td{padding:8px 12px;vertical-align:middle}
 .cal-header{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}
 .cal-l{display:flex;align-items:center;gap:8px;justify-self:start}.cal-r{display:flex;align-items:center;gap:8px;justify-self:end;flex-wrap:wrap;justify-content:flex-end}
 .cal-r .export-wrap{display:flex}.cal-r .btn{white-space:nowrap}.fl{display:inline-block;vertical-align:-2px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:none}
+@media(max-width:700px){
+  .utbl,.utbl tbody{display:block;width:100%}.utbl thead{display:none}
+  .utbl tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 14px;border-bottom:1px solid var(--bdr);position:relative}
+  .utbl tr:last-child{border-bottom:0}
+  .utbl td{padding:0!important;text-align:left!important;min-width:0}
+  .utbl td[data-l]::before{content:attr(data-l);display:block;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600}
+  .utbl .u-dot{position:absolute;left:14px;top:17px}
+  .utbl .u-name{grid-column:1/-1;padding-left:22px!important;font-size:15px}
+  .utbl .u-mail{grid-column:1/-1;word-break:break-all}
+  .utbl .u-act{grid-column:1/-1}.utbl .u-act .btn{width:100%;justify-content:center;padding:9px}
+}
 @media(max-width:1100px){.cal-header{grid-template-columns:1fr 1fr!important;gap:10px}.cal-l,.cal-r,.cal-flt{display:contents!important}.cal-nv{grid-column:1/-1;order:-1;justify-self:center}.cal-header select,.cal-header .export-wrap,.cal-header .export-wrap .btn{width:100%;min-width:0;box-sizing:border-box}.cal-header select{padding:9px 10px!important;font-size:13px!important}.cal-header .export-wrap .btn{justify-content:center;padding:9px 10px}}
 @media(max-width:600px){.cal-flt{flex:1 1 100%}.cal-flt .flab{display:none}.cal-flt select{flex:1 1 0;min-width:0;width:100%;font-size:12.5px!important;padding:8px 10px!important}.cal-nv{flex:1 1 100%}.cal-header #cal-view-sel{padding:6px 12px!important}.cal-header h2{min-width:0;flex:1}}
 .cal-nav{background:none;border:1px solid var(--bdr);border-radius:8px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--txt);transition:all .14s;font-family:'Inter',sans-serif}
@@ -402,7 +413,7 @@ body{transition:background-color .3s,color .3s}
     <button class="btn bb" id="add-user-btn" style="display:none" onclick="openAddUser()">➕ Nuevo usuario</button>
   </div>
   <div class="tc">
-    <table>
+    <table class="utbl">
       <thead><tr>
         <th style="width:36px"></th>
         <th>Nombre</th><th>Departamento</th><th>Email</th>
@@ -1550,15 +1561,15 @@ function renderUsers(){
   const tbody=document.getElementById('users-tbody');
   if(!users.length){tbody.innerHTML='<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--muted)">Sin usuarios en este departamento.</td></tr>';return;}
   tbody.innerHTML=users.map(u=>`<tr>
-    <td><span class="color-dot" style="background:${u.color}"></span></td>
-    <td style="font-weight:600">${esc(u.name)}</td>
-    <td style="color:var(--muted)">${esc(u.dept)}</td>
-    <td style="color:var(--muted)">${esc(u.email||'—')}</td>
-    <td style="text-align:center">${u.vacDays||22}</td>
-    <td style="text-align:center">${u.asuntoHours||180}</td>
-    <td style="text-align:center">${u.medicaHours||16}</td>
-    <td style="text-align:center">${u.year||new Date().getFullYear()}</td>
-    ${_editMode?`<td><button class="btn bo bs" onclick="editUser('${u.id}')">✏️ Editar</button></td>`:''}
+    <td class="u-dot"><span class="color-dot" style="background:${u.color}"></span></td>
+    <td class="u-name" style="font-weight:600">${esc(u.name)}</td>
+    <td data-l="Departamento" style="color:var(--muted)">${esc(u.dept)}</td>
+    <td data-l="Email" class="u-mail" style="color:var(--muted)">${esc(u.email||'—')}</td>
+    <td data-l="Vacaciones (días)" style="text-align:center">${u.vacDays||22}</td>
+    <td data-l="Asuntos propios (h)" style="text-align:center">${u.asuntoHours||180}</td>
+    <td data-l="Cita médica (h)" style="text-align:center">${u.medicaHours||16}</td>
+    <td data-l="Año" style="text-align:center">${u.year||new Date().getFullYear()}</td>
+    ${_editMode?`<td class="u-act"><button class="btn bo bs" onclick="editUser('${u.id}')">✏️ Editar</button></td>`:''}
   </tr>`).join('');
 }
 
@@ -1961,7 +1972,7 @@ async function setMiDept(){
   catch(e){showToast(e.message,'err');}
 }
 </script>
-<script src="portal-roles.js?v=2026-12-16a"></script>
+<script src="portal-roles.js?v=2026-12-16b"></script>
 <script>PortalRoles.wire('calendario');</script>
 </body>
 </html>
