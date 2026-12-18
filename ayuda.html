@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ayuda · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-18f">
+<link rel="stylesheet" href="portal.css?v=2026-12-18g">
 <style>
 .cht{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px}
 .stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -61,7 +61,7 @@ body.emb #cfgp{top:8px}
 .hi{padding:10px 12px;border-bottom:1px solid var(--bdr);cursor:pointer}
 .hi:hover,.hi.on{background:var(--blight)}
 .hi b{font-size:13px}.hi .u{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dot{display:inline-block;min-width:8px;height:8px;border-radius:50%;background:#dc2626;margin-right:6px;animation:pls 1.8s ease-in-out infinite}
+.hi{display:flex;align-items:center;gap:10px}.hi .hm{flex:1;min-width:0}.hi .hm .u{margin-top:1px}.hi .bd{flex:0 0 auto;background:#16a34a;color:#fff;border-radius:999px;min-width:21px;height:21px;padding:0 6px;font:700 11.5px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center}.hi.unr .u{color:var(--txt);font-weight:600}
 body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body.emb .card{border:0;border-radius:0;box-shadow:none;padding:10px!important}body.emb .cht{height:calc(100vh - 80px);min-height:0}body.emb .sp2{grid-template-columns:1fr}body.emb .lst{height:calc(100vh - 130px);min-height:0}
 @media(max-width:800px){.sp2{grid-template-columns:1fr}.lst{height:calc(100vh - 290px);height:calc(100dvh - 290px);min-height:240px}.m{max-width:92%}.cht{height:calc(100vh - 250px);height:calc(100dvh - 250px);min-height:300px}}
 </style>
@@ -72,8 +72,8 @@ body.emb #hdr{display:none}body.emb .wrap{padding:0;max-width:none;margin:0}body
 <div id="toast"></div>
 <div id="selbar"><span id="sel-n">0 seleccionadas</span><button class="btn sm" id="sel-all">Todas</button><button class="btn sm" id="sel-no">Cancelar</button><button class="btn sm" id="sel-del" style="background:#dc2626;color:#fff;border-color:#dc2626">🗑 Eliminar</button></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-18f"></script>
-<script src="portal-ui.js?v=2026-12-18f"></script>
+<script src="portal-roles.js?v=2026-12-18g"></script>
+<script src="portal-ui.js?v=2026-12-18g"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 const EMB=new URLSearchParams(location.search).get('embed')==='1';if(EMB)document.body.classList.add('emb');
@@ -340,8 +340,8 @@ function drawList(){
   let h='';
   if(tab==='conv'){
     const items=convs.filter(match);
-    h=items.map(c=>'<div class="hi'+(conv===c.id&&!selMode?' on':'')+(sel.has(c.id)?' sel':'')+'" data-c="'+c.id+'"><span class="ck"></span><b>'+(c.sin_leer?'<span class="dot"></span>':'')+'<span class="od'+OD(c)+'"></span>'+esc(c.nombre)+'</b>'+
-      '<div class="u">'+(c.mio?'Tú: ':'')+esc(c.ultimo_texto||'')+'</div></div>').join('')||'<div class="muted" style="padding:16px;font-size:13px">'+(staff?'Aún no hay conversaciones. Abre una desde «Contactos».':'Aún no tienes conversaciones. Mira quién está en línea en «Personal en línea».')+'</div>';
+    h=items.map(c=>{const nn=c.sin_leer?(+c.no_leidos||1):0;return '<div class="hi'+(conv===c.id&&!selMode?' on':'')+(sel.has(c.id)?' sel':'')+(nn?' unr':'')+'" data-c="'+c.id+'"><span class="ck"></span><div class="hm"><b><span class="od'+OD(c)+'"></span>'+esc(c.nombre)+'</b>'+
+      '<div class="u">'+(c.mio?'Tú: ':'')+esc(c.ultimo_texto||'')+'</div></div>'+(nn?'<span class="bd">'+(nn>99?'99+':nn)+'</span>':'')+'</div>';}).join('')||'<div class="muted" style="padding:16px;font-size:13px">'+(staff?'Aún no hay conversaciones. Abre una desde «Contactos».':'Aún no tienes conversaciones. Mira quién está en línea en «Personal en línea».')+'</div>';
   }else{
     const items=cts.filter(match);
     h=items.map(c=>'<div class="hi" data-k="'+c.id+'"><b><span class="od'+OD(c)+'"></span>'+esc(c.nombre)+'</b></div>').join('')||'<div class="muted" style="padding:16px;font-size:13px">'+(staff?'No hay contactos.':'Ahora mismo no hay nadie del personal en línea. Vuelve a probar en un momento o abre una incidencia.')+'</div>';
