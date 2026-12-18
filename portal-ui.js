@@ -61,7 +61,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 
 const UI={
   version:'2026-12-16a',
-  appVersion:'2.12.4',
+  appVersion:'2.12.7',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -145,7 +145,8 @@ const UI={
         o.start(t+d);o2.start(t+d);o.stop(t+d+.6);o2.stop(t+d+.6);});
     }catch(e){}
   },
-  // Ventana flotante «¿Necesitas ayuda?» (chat con Soporte) · abajo a la izquierda en todas las páginas
+  chatBadge(n){UI._n=n;const t=n>9?'9+':n;const b=document.getElementById('pm-btn');if(b)b.classList.toggle('hasn',n>0&&!UI.dnd());const m=document.getElementById('pm-chatn');if(m){m.textContent=n>0?t:'';m.style.display=n>0?'inline-flex':'none';}},
+  // Ventana flotante «Chatea ahora con nosotros» (chat interno con Soporte) · abajo a la izquierda. En las páginas de trabajo (__portalLite) no hay botón flotante: se abre desde el menú ☰ y avisa si llegan mensajes
   help(me){
     if(!me||window.self!==window.top||/(^|\/)ayuda\.html$/.test(location.pathname)||document.getElementById('hlp-btn'))return;
     if(me.status&&me.status!=='approved')return;
@@ -157,9 +158,11 @@ const UI={
       '#hlp-win .hh{background:var(--blue,#1d4ed8);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px;font:700 13px Inter,system-ui,sans-serif}#hlp-win .hh span{flex:1;line-height:1.25}#hlp-win .hh button,#hlp-win .hh a{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:13px;text-decoration:none}#hlp-win iframe{flex:1;border:0;width:100%;background:transparent}'+
       'body:has(.ov.open) #hlp-btn,body:has(.overlay.open) #hlp-btn,body:has(.modal-bg.open) #hlp-btn{display:none!important}'+
       '@media(max-width:600px){#hlp-win{left:8px;right:8px;top:8px;bottom:62px;width:auto;max-width:none;height:auto;max-height:none}}';
+    if(window.__portalLite)st.textContent+='#hlp-btn{display:none!important}';
+    st.textContent+='#hlp-note{position:fixed;left:16px;bottom:16px;z-index:9002;display:flex;align-items:center;gap:9px;background:var(--blue,#1d4ed8);color:#fff;border:0;border-radius:14px;padding:11px 16px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:hlpIn .25s ease-out}@keyframes hlpIn{from{opacity:0;transform:translateY(10px)}}#hlp-note u{text-underline-offset:2px;opacity:.9}';
     document.head.appendChild(st);
-    const b=document.createElement('button');b.id='hlp-btn';b.title='¿Necesitas ayuda? Habla con Soporte online';b.innerHTML='💬 <span>¿Necesitas ayuda?</span><i class="n" id="hlp-n"></i>';
-    const w=document.createElement('div');w.id='hlp-win';w.innerHTML='<div class="hh"><span>¿Necesitas ayuda?<br><small style="font-weight:500;opacity:.9">Habla con Soporte online</small></span><button id="hlp-s" title="Ajustes del chat" aria-label="Ajustes del chat" style="position:relative"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><i id="hlp-sd" style="position:absolute;right:-2px;top:-2px;width:9px;height:9px;border-radius:50%;border:2px solid #fff;background:#22c55e"></i></button><a href="ayuda.html" title="Ampliar a pantalla completa" aria-label="Ampliar"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" style="display:block"><rect x="2" y="2" width="10" height="10" rx="1.5"/></svg></a><button id="hlp-x" title="Cerrar" aria-label="Cerrar"><svg width="13" height="13" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div><iframe title="Chat con Soporte" allow="microphone"></iframe>';
+    const b=document.createElement('button');b.id='hlp-btn';b.title='Chat interno del portal: habla con Soporte online';b.innerHTML='💬 <span>Chatea ahora con nosotros</span><i class="n" id="hlp-n"></i>';
+    const w=document.createElement('div');w.id='hlp-win';w.innerHTML='<div class="hh"><span>Chatea ahora con nosotros<br><small style="font-weight:500;opacity:.9">Chat interno del portal · Soporte online</small></span><button id="hlp-s" title="Ajustes del chat" aria-label="Ajustes del chat" style="position:relative"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><i id="hlp-sd" style="position:absolute;right:-2px;top:-2px;width:9px;height:9px;border-radius:50%;border:2px solid #fff;background:#22c55e"></i></button><a href="ayuda.html" title="Ampliar a pantalla completa" aria-label="Ampliar"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" style="display:block"><rect x="2" y="2" width="10" height="10" rx="1.5"/></svg></a><button id="hlp-x" title="Cerrar" aria-label="Cerrar"><svg width="13" height="13" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div><iframe title="Chat con Soporte" allow="microphone"></iframe>';
     document.body.appendChild(b);document.body.appendChild(w);
     const fr=w.querySelector('iframe'),sb=document.getElementById('hlp-s');
     UI.paintHelp=()=>{const e=UI.estado(),d=document.getElementById('hlp-sd');if(d)d.style.background=e==='no_molestar'?'#ef4444':e==='invisible'?'#9ca3af':'#22c55e';if(e==='no_molestar'){const n=document.getElementById('hlp-n');if(n)n.style.display='none';}};UI.paintHelp();
@@ -167,9 +170,12 @@ const UI={
     window.addEventListener('message',ev=>{if(ev.source===fr.contentWindow&&ev.data&&ev.data.t==='hlp-est')UI.paintHelp();});
     let last=0;
     ['click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{try{if(UI._ac&&UI._ac.state==='suspended')UI._ac.resume();else if(!UI._ac&&UI.soundOn()){const C=window.AudioContext||window.webkitAudioContext;if(C)UI._ac=new C();}}catch(e){}},{once:true,capture:true}));
-    const setN=(n,silent)=>{if(!silent&&n>last&&!w.classList.contains('open'))UI.drop();last=n;const e=document.getElementById('hlp-n');e.textContent=n>9?'9+':n;e.style.display=n>0&&!w.classList.contains('open')&&!UI.dnd()?'flex':'none';};
+    const note=()=>{if(!window.__portalLite||UI.dnd())return;let x=document.getElementById('hlp-note');if(x)x.remove();x=document.createElement('button');x.id='hlp-note';x.innerHTML='💬 <span>Tienes un mensaje nuevo de Soporte</span> <u>Abrir chat</u>';x.onclick=()=>{x.remove();UI.chatOpen();};document.body.appendChild(x);setTimeout(()=>x.remove(),9000);};
+    const setN=(n,silent)=>{if(!silent&&n>last&&!w.classList.contains('open')){UI.drop();note();}last=n;UI.chatBadge&&UI.chatBadge(n);const e=document.getElementById('hlp-n');e.textContent=n>9?'9+':n;e.style.display=n>0&&!w.classList.contains('open')&&!UI.dnd()?'flex':'none';};
     const toggle=open=>{w.classList.toggle('open',open);if(open){fr.src='ayuda.html?embed=1';setN(0);}else{fr.src='about:blank';poll(true);}};
     const mob=()=>window.matchMedia('(max-width:600px)').matches;   // en móvil el chat siempre va a pantalla completa
+    UI.chatOpen=()=>{if(mob()){location.href='ayuda.html';return;}const x=document.getElementById('hlp-note');if(x)x.remove();toggle(true);};
+    UI._n=0;
     b.onclick=()=>{if(mob()){location.href='ayuda.html';return;}toggle(!w.classList.contains('open'));};document.getElementById('hlp-x').onclick=()=>toggle(false);
     const poll=async(silent)=>{if(document.hidden||w.classList.contains('open'))return;
       try{setN(+(await PortalAuth.rpc('chat_nuevas'))||0,silent);}catch(e){}};
@@ -186,8 +192,9 @@ const UI={
   closeOv(id){document.getElementById(id).classList.remove('open');}
 };
 window.PortalUI=UI;
-initDark();   // modo noche antes de pintar para evitar parpadeo
-document.addEventListener('DOMContentLoaded',()=>{initDark();initTheme();});
+if(window.self===window.top&&!/(^|\/)ayuda\.html$/.test(location.pathname)){try{sessionStorage.setItem('epelsa_last',location.href);}catch(e){}}   // última página visitada: a ella vuelve el chat a pantalla completa al cerrarlo
+if(!window.__portalLite){initDark();   // modo noche antes de pintar para evitar parpadeo
+document.addEventListener('DOMContentLoaded',()=>{initDark();initTheme();});}
 document.addEventListener('click',closePal);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePal();document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'));}});
 })();

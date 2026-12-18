@@ -225,7 +225,7 @@ function mcss(){
   var st=document.createElement('style');st.id='pm-css';
   st.textContent=
   '#pm-btn{flex:0 0 auto;width:38px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;padding:0;margin-right:2px}'+
-  '#pm-btn:hover{background:rgba(255,255,255,.24)}'+
+  '#pm-btn:hover{background:rgba(255,255,255,.24)}#pm-btn{position:relative}#pm-btn.hasn::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ef4444;border:2px solid #fff}#pm-chatn{margin-left:auto;background:#ef4444;color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 6px;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center}'+
   '#pm-ov{position:fixed;inset:0;z-index:9800;background:rgba(8,12,24,.55);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .2s}'+
   '#pm-ov.on{opacity:1;pointer-events:auto}'+
   '#pm-dr{position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);z-index:9801;background:var(--surf,#fff);color:var(--txt,#0f172a);box-shadow:8px 0 40px rgba(0,0,0,.35);transform:translateX(-102%);transition:transform .22s ease;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif}'+
@@ -271,6 +271,7 @@ R.menu=function(me){
   var h='<div class="pm-h"><img src="logo.png" alt=""><div><b>'+e(me.nombre||me.email||'')+'</b><span>'+e(R.label(me))+'</span></div><button class="pm-x" id="pm-x" aria-label="Cerrar menú">✕</button></div><nav>'+
     item('index.html','🏠','Inicio')+
     main.map(function(a){return item(a.file,a.icon,MENU_NAME[a.id]||a.name);}).join('')+
+    (file==='ayuda.html'?'':'<button type="button" class="pm-i" id="pm-chat"><span class="pm-ic">💬</span>Chat con Soporte<span id="pm-chatn"></span></button>')+
     (adm.length||me.role==='owner'||me.role==='admin'?
       '<div class="pm-grp'+(adminOpen?' open':'')+'"><div class="pm-gh"><a href="ajustes.html"'+(file==='ajustes.html'?' class="cur"':'')+'><span class="pm-ic">⚙️</span>Ajustes de Administrador</a>'+
       '<button type="button" class="pm-chev" id="pm-chev" aria-label="Desplegar o plegar" aria-expanded="'+(adminOpen?'true':'false')+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>'+
@@ -289,6 +290,8 @@ R.menu=function(me){
   if(ch)ch.onclick=function(ev){ev.stopPropagation();var g=ch.closest('.pm-grp');var o=g.classList.toggle('open');ch.setAttribute('aria-expanded',o?'true':'false');};
   dr.addEventListener('click',function(ev){if(ev.target.closest('a'))mclose();});
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape')mclose();});
+  var pc=document.getElementById('pm-chat');if(pc)pc.onclick=function(){mclose();if(window.PortalUI&&PortalUI.chatOpen)PortalUI.chatOpen();else location.href='ayuda.html';};
+  if(window.PortalUI&&PortalUI.chatBadge)PortalUI.chatBadge(PortalUI._n||0);
   document.getElementById('pm-out').onclick=function(){mclose();
     if(window.PortalUI&&PortalUI.confirmOut)PortalUI.confirmOut();
     else if(confirm('¿Está seguro que desea cerrar la sesión?')){Promise.resolve(A.signOut()).catch(function(){}).then(function(){location.replace(A.HOME);});}};
@@ -304,6 +307,7 @@ R.wire=function(app){
     if(!me)return;
     R.me=me;
     R.menu(me);
+    try{if(window.PortalUI&&PortalUI.help)PortalUI.help(me);}catch(e){}
     if(R.isOwner(me)||(me.role==='admin'))wireEditor(app,me);else wireReadOnly(app,me);
   });
 };
