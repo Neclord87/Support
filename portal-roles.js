@@ -271,7 +271,6 @@ R.menu=function(me){
   var h='<div class="pm-h"><img src="logo.png" alt=""><div><b>'+e(me.nombre||me.email||'')+'</b><span>'+e(R.label(me))+'</span></div><button class="pm-x" id="pm-x" aria-label="Cerrar menú">✕</button></div><nav>'+
     item('index.html','🏠','Inicio')+
     main.map(function(a){return item(a.file,a.icon,MENU_NAME[a.id]||a.name);}).join('')+
-    (file==='ayuda.html'?'':'<button type="button" class="pm-i" id="pm-chat"><span class="pm-ic">💬</span>Chat con Soporte<span id="pm-chatn"></span></button>')+
     (adm.length||me.role==='owner'||me.role==='admin'?
       '<div class="pm-grp'+(adminOpen?' open':'')+'"><div class="pm-gh"><a href="ajustes.html"'+(file==='ajustes.html'?' class="cur"':'')+'><span class="pm-ic">⚙️</span>Ajustes de Administrador</a>'+
       '<button type="button" class="pm-chev" id="pm-chev" aria-label="Desplegar o plegar" aria-expanded="'+(adminOpen?'true':'false')+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>'+
@@ -290,7 +289,6 @@ R.menu=function(me){
   if(ch)ch.onclick=function(ev){ev.stopPropagation();var g=ch.closest('.pm-grp');var o=g.classList.toggle('open');ch.setAttribute('aria-expanded',o?'true':'false');};
   dr.addEventListener('click',function(ev){if(ev.target.closest('a'))mclose();});
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape')mclose();});
-  var pc=document.getElementById('pm-chat');if(pc)pc.onclick=function(){mclose();if(window.PortalUI&&PortalUI.chatOpen)PortalUI.chatOpen();else location.href='ayuda.html';};
   if(window.PortalUI&&PortalUI.chatBadge)PortalUI.chatBadge(PortalUI._n||0);
   document.getElementById('pm-out').onclick=function(){mclose();
     if(window.PortalUI&&PortalUI.confirmOut)PortalUI.confirmOut();
