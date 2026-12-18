@@ -61,7 +61,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 
 const UI={
   version:'2026-12-16a',
-  appVersion:'2.12.8',
+  appVersion:'2.12.9',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
@@ -152,6 +152,7 @@ const UI={
     if(me.status&&me.status!=='approved')return;
     const adm=me.role==='owner'||me.role==='admin';
     const lite=!!window.__portalLite||!/(^|\/)(index\.html)?$/.test(location.pathname);   // el botón del chat solo está en la página de inicio; en el resto solo avisa
+    if(lite)return;   // fuera de la página de inicio no hay botón, ni avisos, ni consulta de mensajes
     const st=document.createElement('style');
     st.textContent='#hlp-btn{position:fixed;left:16px;bottom:16px;z-index:9000;display:flex;align-items:center;gap:7px;background:var(--blue,#1d4ed8);color:#fff;border:0;border-radius:999px;padding:9px 14px;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28)}#hlp-btn:hover{filter:brightness(1.1)}'+
       '#hlp-btn .n{background:#dc2626;color:#fff;border-radius:999px;min-width:18px;height:18px;padding:0 5px;font-size:11px;display:none;align-items:center;justify-content:center;animation:hlpP 2.2s ease-in-out infinite}@keyframes hlpP{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}'+
