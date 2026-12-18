@@ -970,7 +970,7 @@ function sv(v){
   if(v==='e')v='l'; // la edición solo existe en línea y para el Administrador principal
   ['l','f','s','e'].forEach(x=>document.getElementById('v'+x).classList.toggle('on',x===v));
   ['btnL','btnE'].forEach(id=>document.getElementById(id).classList.toggle('on',false));
-  document.getElementById('btnL').classList.toggle('vh',v==='l'||v==='s');document.getElementById('btnF').classList.toggle('vh',v==='f'||v==='s');
+  document.getElementById('btnL').classList.toggle('vh',v==='l'||v==='s'||v==='f');document.getElementById('btnF').classList.toggle('vh',v==='f'||v==='s');
   if(v==='l'){document.getElementById('btnL').classList.add('on');renderTbl();}
   if(v==='e'){document.getElementById('btnE').classList.add('on');renderEdit();}
   if(v==='f') uprev();
@@ -1701,8 +1701,8 @@ document.addEventListener('DOMContentLoaded', updateAuthUI);
 </div>
 
 <script>window.__portalLite=1;</script>
-<script src="portal-ui.js?v=2026-12-18g"></script>
-<script src="portal-roles.js?v=2026-12-18g"></script>
+<script src="portal-ui.js?v=2026-12-18i"></script>
+<script src="portal-roles.js?v=2026-12-18i"></script>
 <script>PortalRoles.wire('claves');document.addEventListener('click',()=>{const m=document.getElementById('mn-m');if(m)m.classList.remove('on');});
 </script>
 </body>

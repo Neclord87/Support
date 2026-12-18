@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Incidencias · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-18g">
+<link rel="stylesheet" href="portal.css?v=2026-12-18i">
 <style>
 .msg-i{border-radius:12px;padding:10px 13px;margin-bottom:9px;max-width:92%}
 .msg-i.mine{background:var(--blight);margin-left:auto;border:1px solid var(--bdr)}
@@ -15,6 +15,14 @@
 .kv b{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding-top:2px}
 .bkb{display:inline-flex;align-items:center;gap:7px;padding:7px 15px 7px 10px;border-radius:999px;border:1px solid var(--bdr);background:var(--surf);color:var(--txt);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
 .bkb:hover{background:var(--blight);border-color:var(--blue);color:var(--blue)}.bkb svg{width:16px;height:16px;flex:none}
+.srch{width:210px;flex:0 0 auto;transition:width .2s;padding-left:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:9px center!important}
+.srch:focus{width:340px}
+.fbar{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;margin:2px 0 14px;padding:10px 12px;background:var(--surf);border:1px solid var(--bdr);border-radius:12px}
+.fgp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.chip{border:1px solid var(--bdr);background:var(--card,#fff);color:var(--txt);border-radius:999px;padding:5px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;margin-right:5px;transition:.12s}
+.chip:hover{border-color:var(--blue)}.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip b{font-weight:700;opacity:.75;margin-left:4px}
+@media(max-width:700px){.srch,.srch:focus{width:150px}.fbar{padding:9px}}
 .dtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .dtop h1{font-size:20px;margin:0;color:var(--navy);flex:1;min-width:200px;line-height:1.25}
 .dgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
@@ -66,14 +74,14 @@ body.dark .badge.p-baja{background:#14532d;color:#bbf7d0}body.dark .badge.p-norm
   <div class="card" style="padding:18px">
     <div class="toolbar">
       <button class="btn pri" id="btn-new">＋ Nueva incidencia</button>
-      <select id="fview" class="btn sm" style="display:none" title="Mostrar"></select>
-      <select id="sortby" class="btn sm" style="display:none" title="Ordenar por"><option value="estado">Ordenar: Estado (agrupado)</option><option value="fecha">Ordenar: Última actividad</option><option value="num">Ordenar: Nº de ticket</option><option value="dist">Ordenar: Distribuidor</option><option value="pri">Ordenar: Prioridad</option></select>
-      <input autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" id="q" class="grow" placeholder="Buscar por nº de incidencia, asunto, modelo, serie…">
+      <input autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" id="q" class="srch" placeholder="Buscar…" title="Buscar por nº de incidencia, asunto, modelo, serie, distribuidor…">
+      <span class="grow"></span>
       <button class="btn sm" id="reload">↻ Actualizar</button>
       <button class="btn sm" id="btn-hist" style="display:none" title="Mis incidencias resueltas y pendientes">📊 Mi historial</button>
       <a class="btn sm" id="btn-reg" href="registro_incidencias.html" style="display:none;text-decoration:none" title="Registro de incidencias y estadísticas">📈 Registro</a>
       <button class="btn sm" id="btn-edit" style="display:none" title="Solo el administrador principal">✏️ Modo edición</button>
     </div>
+    <div class="fbar" id="fbar" style="display:none"><div class="fgp"><span class="fl">Estado</span><span id="fe"></span></div><div class="fgp"><span class="fl">Asignación</span><span id="fa"></span></div><span class="grow"></span><div class="fgp"><span class="fl">Ordenar</span><select id="sortby" class="btn sm" title="Ordenar por"><option value="estado">Estado (agrupado)</option><option value="fecha">Última actividad</option><option value="num">Nº de ticket</option><option value="dist">Distribuidor</option><option value="pri">Prioridad</option></select></div></div>
     <div style="overflow-x:auto"><table class="t">
       <thead><tr id="thr"></tr></thead><tbody id="tb"></tbody>
     </table></div>
@@ -99,11 +107,11 @@ body.dark .badge.p-baja{background:#14532d;color:#bbf7d0}body.dark .badge.p-norm
 <div class="ov" id="ov-h"><div class="mb" id="h-body"></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-18g"></script>
-<script src="portal-ui.js?v=2026-12-18g"></script>
+<script src="portal-roles.js?v=2026-12-18i"></script>
+<script src="portal-ui.js?v=2026-12-18i"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
-let unread=new Set(), me=null, personal=[], rows=[], filt=(['open','done','all','mine','minedone','free'].find(x=>x===new URLSearchParams(location.search).get('f'))||'open'), admin=false, edit=false, cur=null, myRmas=[];
+let unread=new Set(), me=null, personal=[], rows=[], fE=new Set(['Pendiente','Por confirmar']), fA=new Set(), admin=false, edit=false, cur=null, myRmas=[];
 const MAXF=5, MAXB=5*1024*1024, EXT=/\.(png|jpe?g|gif|webp|pdf|txt|log|csv|zip|docx?|xlsx?)$/i;
 const fsize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
@@ -147,6 +155,10 @@ const FILTERS=[['open','Activas'],['mine','Mías (abiertas)'],['free','Sin asign
 const isOpen=r=>r.estado!=='Resuelto';
 const mineOpen=r=>isOpen(r)&&me&&r.asignado_a===me.id;
 const mineDone=r=>!isOpen(r)&&me&&(r.cerrado_por===me.id||(!r.cerrado_por&&r.asignado_a===me.id));
+(function(){const f=new URLSearchParams(location.search).get('f');   // enlaces antiguos de avisos: ?f=open|done|all|mine|minedone|free
+  if(f==='done'){fE=new Set(['Resuelto']);}else if(f==='all'){fE=new Set();}else if(f==='mine'){fA=new Set(['mine']);}else if(f==='minedone'){fE=new Set(['Resuelto']);fA=new Set(['mine']);}else if(f==='free'){fA=new Set(['free']);}})();
+const asgOf=(r,k)=>k==='mine'?(isOpen(r)?mineOpen(r):mineDone(r)):k==='free'?!r.asignado_a:!!r.asignado_a&&!(isOpen(r)?mineOpen(r):mineDone(r));
+const passE=r=>!fE.size||fE.has(r.estado), passA=r=>!fA.size||[...fA].some(k=>asgOf(r,k));
 const inF=(r,k)=>k==='all'||(k==='open'?isOpen(r):k==='mine'?mineOpen(r):k==='free'?isOpen(r)&&!r.asignado_a:k==='minedone'?mineDone(r):k==='reab'?!!r.reabierta_de:!isOpen(r));
 function whoCell(r){
   if(!isOpen(r)){const n=r.cerrado_nombre||r.asignado_nombre;return n?'<span class="who">✅ '+(me&&(r.cerrado_por===me.id)?'Tú':esc(n))+'</span>':'<span class="muted">—</span>';}
@@ -176,9 +188,11 @@ function sorted(list){
   return list.sort((x,y)=>(ESTADOS.indexOf(x.estado)-ESTADOS.indexOf(y.estado))||String(y.updated_at).localeCompare(String(x.updated_at)));
 }
 function render(){
-  if(admin)$('fview').innerHTML=FILTERS.map(([k,n])=>'<option value="'+k+'"'+(filt===k?' selected':'')+'>'+n+' ('+rows.filter(r=>inF(r,k)).length+')</option>').join('');
+  if(admin){const chip=(g,k,n,c,on)=>'<button type="button" class="chip'+(on?' on':'')+'" data-g="'+g+'" data-k="'+k+'" aria-pressed="'+on+'">'+n+'<b>'+c+'</b></button>';
+    $('fe').innerHTML=[['Pendiente','Pendiente de respuesta'],['Por confirmar','Esperando respuesta'],['Resuelto','Resueltas']].map(([k,n])=>chip('e',k,n,rows.filter(r=>r.estado===k&&passA(r)).length,fE.has(k))).join('');
+    $('fa').innerHTML=[['mine','Mías'],['free','Sin asignar'],['other','De otros']].map(([k,n])=>chip('a',k,n,rows.filter(r=>asgOf(r,k)&&passE(r)).length,fA.has(k))).join('');}
   const q=$('q').value.trim().toLowerCase().replace(/^#/,'');
-  const list=sorted(rows.filter(r=>(!admin||inF(r,filt))&&(!q||[r.id,r.asunto,r.rma_id,r.user_email,r.distribuidor,r.modelo,r.num_serie,r.categoria].some(v=>String(v||'').toLowerCase().includes(q)))));
+  const list=sorted(rows.filter(r=>(!admin||(passE(r)&&passA(r)))&&(!q||[r.id,r.asunto,r.rma_id,r.user_email,r.distribuidor,r.modelo,r.num_serie,r.categoria].some(v=>String(v||'').toLowerCase().includes(q)))));
   const cols=7+(admin?2:0)+(delMode?1:0);
   $('thr').innerHTML='<th>Nº</th><th>Fecha</th><th>Asunto</th>'+(admin?'<th>Distribuidor</th>':'')+'<th>Modelo</th>'+(admin?'<th>Prioridad</th>':'')+'<th>'+(admin?'Asignado a':'Atendida por')+'</th><th>Estado</th><th>Actualizada</th>'+(delMode?'<th></th>':'');
   let html='',last=null;const sm=seenMap();
@@ -186,7 +200,7 @@ function render(){
   const rest=admin?list.filter(r=>!mineOpen(r)):list;
   const rowH=r=>{
     return '<tr class="row'+(isOpen(r)?'':' res')+(unread.has(+r.id)?' unr':'')+(isNew(r,sm)?' blink':'')+'" data-id="'+r.id+'">';};
-  if(top.length&&filt!=='mine')html+='<tr class="grp"><td colspan="'+cols+'" class="mark">📌 ASIGNADAS A TI · '+top.length+(top.some(r=>isNew(r,sm))?' · <span style="color:#b45309">hay nuevas sin abrir</span>':'')+'</td></tr>';
+  if(top.length&&!(fA.size===1&&fA.has('mine')))html+='<tr class="grp"><td colspan="'+cols+'" class="mark">📌 ASIGNADAS A TI · '+top.length+(top.some(r=>isNew(r,sm))?' · <span style="color:#b45309">hay nuevas sin abrir</span>':'')+'</td></tr>';
   top.concat(rest).forEach(r=>{
     if(admin&&sortby==='estado'&&!mineOpen(r)&&r.estado!==last){last=r.estado;const n=rest.filter(x=>x.estado===r.estado).length;
       html+='<tr class="grp"><td colspan="'+cols+'" style="background:var(--surf);font-weight:700;font-size:12px;letter-spacing:.3px"><span class="badge '+EB[r.estado]+'">'+EI[r.estado]+esc(ELBL[r.estado]||r.estado)+'</span> <span class="muted">'+n+'</span></td></tr>';}
@@ -362,7 +376,7 @@ $('f-n').onsubmit=async e=>{
   }catch(err){U.toast(err.message,'err');}finally{b.disabled=false;}
 };
 $('btn-new').onclick=()=>U.openOv('ov-n');
-$('fview').onchange=()=>{filt=$('fview').value;render();};
+$('fbar').addEventListener('click',ev=>{const c=ev.target.closest('.chip');if(!c)return;const S=c.dataset.g==='e'?fE:fA;S.has(c.dataset.k)?S.delete(c.dataset.k):S.add(c.dataset.k);render();});
 $('sortby').onchange=()=>{sortby=$('sortby').value;render();};
 $('n-mod').onchange=()=>{const o=$('n-mod').value==='__otro';$('n-mod2').style.display=o?'':'none';$('n-mod2').required=o;};
 $('btn-edit').onclick=()=>{delMode=!delMode;$('btn-edit').classList.toggle('pri',delMode);$('btn-edit').textContent=delMode?'✏️ Salir del modo edición':'✏️ Modo edición';render();if(delMode)U.toast('Modo edición: aparece 🗑 para eliminar incidencias (con confirmación)');};
@@ -389,7 +403,7 @@ document.addEventListener('click',e=>{
   if(admin){$('btn-hist').style.display='';$('btn-hist').onclick=openHist;try{personal=await A.rpc('incidencias_personal')||[];}catch(e){personal=[];}}
   if(PortalRoles.canEdit(me))$('btn-reg').style.display='';
   U.header({title:'GRUPO EPELSA',sub:'Gestión de incidencias',icon:'🛠️',me,back:true});
-  if(admin){$('fview').style.display='';$('sortby').style.display='';}
+  if(admin){$('fbar').style.display='';}
   loadModelos();
   if(!admin){try{myRmas=await A.rpc('mis_rmas')||[];}catch(e){myRmas=[];}
     if(myRmas.length){$('n-rmaw').style.display='';$('n-rma').innerHTML='<option value="">— Ninguno —</option>'+myRmas.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.id)+' · '+esc(x.estado||'')+(x.modelo?' · '+esc(x.modelo):'')+(x.num_serie?' · S/N '+esc(x.num_serie):'')+'</option>').join('');}}
