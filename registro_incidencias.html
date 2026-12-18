@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Registro de incidencias · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-18a">
+<link rel="stylesheet" href="portal.css?v=2026-12-18b">
 <style>
 .bkb{display:inline-flex;align-items:center;gap:7px;padding:7px 15px 7px 10px;border-radius:999px;border:1px solid var(--bdr);background:var(--surf);color:var(--txt);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
 .bkb:hover{background:var(--blight);border-color:var(--blue);color:var(--blue)}.bkb svg{width:16px;height:16px;flex:none}
@@ -62,8 +62,8 @@
 </main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-18a"></script>
-<script src="portal-ui.js?v=2026-12-18a"></script>
+<script src="portal-roles.js?v=2026-12-18b"></script>
+<script src="portal-ui.js?v=2026-12-18b"></script>
 <script>
 const $=id=>document.getElementById(id),U=PortalUI,esc=U.esc,A=PortalAuth;
 let all=[],view=[];
@@ -130,7 +130,7 @@ function drawStats(){
   $('c-mon').innerHTML=svgMonths(L);
   const cats=['Consulta','Hardware','Software','Etiquetas','Otros'].map((n,i)=>({n,v:L.filter(r=>r.categoria===n).length,c:CATC[i]}));
   $('c-cat').innerHTML=svgDonut(cats);
-  $('c-est').innerHTML=svgDonut(['Pendiente','Por confirmar','Resuelto'].map(n=>({n,v:L.filter(r=>r.estado===n).length,c:COL.est[n]})));
+  $('c-est').innerHTML=svgDonut(['Pendiente','Por confirmar','Resuelto'].map(n=>({n:({'Pendiente':'Pendiente de respuesta','Por confirmar':'Esperando respuesta'})[n]||n,v:L.filter(r=>r.estado===n).length,c:COL.est[n]})));
   $('tb-who').innerHTML=people.map(p=>'<tr><td><b>'+esc(p.n)+'</b></td><td>'+(p.a+p.b)+'</td><td>'+p.b+'</td><td>'+p.a+'</td><td>'+Math.round(100*p.a/(p.a+p.b))+'%</td><td>'+fh(avg(p.d))+'</td></tr>').join('')||'<tr><td colspan="6" class="muted">Aún no hay incidencias asignadas en este periodo.</td></tr>';
 }
 function drawReg(){
